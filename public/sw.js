@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bomboane-bloc-v4';
+const CACHE_NAME = 'bomboane-bloc-v5';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,8 @@ const STATIC_ASSETS = [
   './ghicitori.json',
   './icons/icon-192.svg',
   './icons/icon-512.svg',
+  './audio/voce/Combo_mutare.mp3.m4a',
+  './audio/voce/nivel_nou.mp3.m4a',
 ];
 
 self.addEventListener('install', (event) => {
