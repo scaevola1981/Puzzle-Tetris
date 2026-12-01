@@ -44,6 +44,7 @@ import {
   rotatePieceCW,
 } from '../engine/gameLogic';
 import { soundEngine } from '../engine/sound';
+import { voiceEngine } from '../engine/voice';
 import { loadClassicSave, saveClassicSave } from '../services/storage';
 import {
   RoomConnection,
@@ -228,8 +229,12 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   // Countdown timer for timed campaign levels
   useEffect(() => {
     if (mode !== 'campaign' || secondsLeft === null || endState !== 'none') return;
+    if (secondsLeft === 15) {
+      voiceEngine.speak('pressure');
+    }
     if (secondsLeft <= 0) {
       soundEngine.playGameOver();
+      voiceEngine.speak('gameover', { force: true });
       setEndState('gameover');
       setEndReason('Timpul a expirat!');
       return;
@@ -293,6 +298,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     // Check if opponent lost
     if (opponent && !opponent.alive && roomState.status === 'finished') {
       soundEngine.playVictory();
+      voiceEngine.speak('victory', { force: true });
       setEndState('victory');
       setEndReason(`${opponent.name} a rămas fără mutări!`);
       onUpdateProfile((prev) => ({
@@ -310,6 +316,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     for (const trap of incoming) {
       processedTrapIdsRef.current.add(trap.id);
       soundEngine.playTrapReceived();
+      voiceEngine.speak('pressure');
       triggerShake();
       const info = TRAP_INFO_RO[trap.type];
       spawnPopup(`${info.emoji} ${info.name}!`, 'danger', 50, 35, `De la ${trap.fromName}`);
@@ -459,6 +466,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
 
         if (result.hadColorExplosion) {
           soundEngine.playColorExplosion();
+          voiceEngine.speak('color_explosion');
           triggerShake();
           setColorExplosionFx(true);
           window.setTimeout(() => setColorExplosionFx(false), 800);
@@ -467,6 +475,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           setLiveAnnouncement(`Explozie de culoare! Ai câștigat ${result.pointsEarned} puncte.`);
         } else if (result.totalLines >= 2) {
           soundEngine.playLineClear(result.totalLines);
+          voiceEngine.speak('combo');
           triggerShake();
           triggerBanner(`🔥 Combo x${result.totalLines}!`);
           spawnPopup(`+${result.pointsEarned}`, 'gold', 50, 42, `${result.totalLines} Linii deodată!`);
@@ -532,6 +541,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           const [s1, s2, s3] = campaignLevel.prag_stele;
           const starsEarned = nextScore >= s3 ? 3 : nextScore >= s2 ? 2 : nextScore >= s1 ? 1 : 1;
           soundEngine.playVictory();
+          voiceEngine.speak('victory', { force: true });
           setEndState('victory');
           setEndReason(`Ai deblocat artefactul „${campaignLevel.nume_artefact}”!`);
           onUpdateProfile((prev) => {
@@ -553,17 +563,43 @@ export const GameScreen: React.FC<GameScreenProps> = ({
 
         if (campaignLevel.limita_mutari && nextMoves >= campaignLevel.limita_mutari) {
           soundEngine.playGameOver();
+          voiceEngine.speak('gameover', { force: true });
           setEndState('gameover');
           setEndReason('Ai rămas fără mutări!');
           return;
+        }
+
+        if (
+          campaignLevel.limita_mutari &&
+          campaignLevel.limita_mutari - nextMoves <= 4 &&
+          result.totalLines === 0
+        ) {
+          voiceEngine.speak('pressure');
         }
       }
 
       // Standard Game Over check (no remaining piece fits in any rotation)
       if (noMovesLeft) {
         soundEngine.playGameOver();
+        voiceEngine.speak('gameover', { force: true });
         setEndState('gameover');
         setEndReason('Nu mai încape nicio piesă pe tablă (nici rotită).');
+        return;
+      }
+
+      // Supportive encouragement if the board is getting tight (>= 72% occupied)
+      if (result.totalLines === 0) {
+        let filledCount = 0;
+        for (let r = 0; r < BOARD_SIZE; r++) {
+          for (let c = 0; c < BOARD_SIZE; c++) {
+            if (result.newGrid[r][c].color !== null || result.newGrid[r][c].obstacle) {
+              filledCount++;
+            }
+          }
+        }
+        if (filledCount >= 46) {
+          voiceEngine.speak('pressure');
+        }
       }
     },
     [
@@ -588,6 +624,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   // Pointer handlers for Tray Slots (Tap to rotate 90° CW, Drag to place)
   const handleTrayPointerDown = (e: React.PointerEvent, index: number) => {
     soundEngine.unlock();
+    voiceEngine.unlock();
     if (endState !== 'none') return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     const piece = tray[index];

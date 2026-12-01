@@ -58,3 +58,10 @@ Act as a Senior Mobile Game Developer and Web Game Architect. Design and build a
       "prag_stele": [500, 1000, 1800]
     }
   ]
+
+  # Voice Commentary & Encouragement System (Romanian Voice / TTS)
+Add a warm, enthusiastic Romanian voice commentary system (`ro-RO`) that reacts naturally to milestones and tension without becoming repetitive:
+- **Level / Objective Completed:** Varied celebratory lines in Romanian (e.g., *"Bravo!"*, *"Superb, ai trecut mai departe!"*, *"Foarte tare!"*).
+- **Combos & Big Plays:** Energetic praise lines for multi-line combos or Color Match bonuses (e.g., *"Ești un geniu!"*, *"Ești cel mai tare!"*, *"Ce mutare!"*).
+- **Encouragement Under Pressure:** Supportive lines when moves/time run low, the grid is nearly full, or a trap hits (e.g., *"Hai că poți!"*, *"Nu te opri, găsești tu locul!"*).
+- **Smart Pacing & Toggle:** Randomize phrases within each category, enforce a cooldown between spoken lines so voice never spams or overlaps awkwardly, unlock speech synthesis on first touch for iOS Safari, and provide an independent **Voce Încurajatoare** toggle in Romanian Settings.

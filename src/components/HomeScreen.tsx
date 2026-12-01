@@ -3,6 +3,8 @@ import {
   Compass,
   Crown,
   Gamepad2,
+  Mic,
+  MicOff,
   Share,
   Sparkles,
   Star,
@@ -23,6 +25,7 @@ interface HomeScreenProps {
   onOpenMultiplayer: () => void;
   onOpenProfile: () => void;
   onToggleSound: () => void;
+  onToggleVoice: () => void;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
@@ -34,6 +37,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenMultiplayer,
   onOpenProfile,
   onToggleSound,
+  onToggleVoice,
 }) => {
   const totalStars = Object.values(profile.campaignProgress).reduce((s, p) => s + p.stars, 0);
   const isStandalone =
@@ -60,18 +64,39 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </span>
         </button>
 
-        <button
-          type="button"
-          className="icon-pill-btn"
-          onClick={onToggleSound}
-          aria-label={profile.soundEnabled ? 'Dezactivează sunetul' : 'Activează sunetul'}
-        >
-          {profile.soundEnabled ? (
-            <Volume2 size={21} aria-hidden="true" />
-          ) : (
-            <VolumeX size={21} aria-hidden="true" />
-          )}
-        </button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button
+            type="button"
+            className="icon-pill-btn"
+            onClick={onToggleVoice}
+            aria-label={
+              profile.voiceEnabled
+                ? 'Dezactivează vocea încurajatoare'
+                : 'Activează vocea încurajatoare'
+            }
+            title="Voce Încurajatoare"
+          >
+            {profile.voiceEnabled ? (
+              <Mic size={20} color="#4ADE80" aria-hidden="true" />
+            ) : (
+              <MicOff size={20} aria-hidden="true" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            className="icon-pill-btn"
+            onClick={onToggleSound}
+            aria-label={profile.soundEnabled ? 'Dezactivează sunetul' : 'Activează sunetul'}
+            title="Efecte Sonore"
+          >
+            {profile.soundEnabled ? (
+              <Volume2 size={21} aria-hidden="true" />
+            ) : (
+              <VolumeX size={21} aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </header>
 
       {/* Hero Logo */}

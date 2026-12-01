@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Cloud, Copy, Download, RefreshCw, Save, Upload } from 'lucide-react';
+import { Cloud, Copy, Download, Mic, MicOff, RefreshCw, Save, Upload, Volume2 } from 'lucide-react';
 import { PlayerProfile } from '../types/game';
 import {
   exportProfileBackupString,
@@ -9,6 +9,7 @@ import {
   syncProfileToCloud,
 } from '../services/storage';
 import { soundEngine } from '../engine/sound';
+import { voiceEngine } from '../engine/voice';
 import { CandyModal } from './CandyModal';
 
 interface ProfileModalProps {
@@ -95,8 +96,67 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   };
 
   return (
-    <CandyModal open={open} title="Profilul Meu &amp; Salvare" onClose={onClose}>
+    <CandyModal open={open} title="Profil, Setări &amp; Salvare" onClose={onClose}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {/* Voice & Audio Settings */}
+        <div
+          style={{
+            padding: 12,
+            borderRadius: 16,
+            background: 'rgba(255, 255, 255, 0.08)',
+            border: '1px solid rgba(255, 255, 255, 0.16)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              {profile.voiceEnabled ? (
+                <Mic size={18} color="#4ADE80" aria-hidden="true" />
+              ) : (
+                <MicOff size={18} color="#94A3B8" aria-hidden="true" />
+              )}
+              <div>
+                <div style={{ fontWeight: 800, fontSize: '0.94rem' }}>Voce Încurajatoare</div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  Comentarii entuziaste în limba română
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={profile.voiceEnabled}
+              className={`candy-btn ${profile.voiceEnabled ? 'candy-btn-green' : 'candy-btn-ghost'}`}
+              style={{ padding: '7px 14px', fontSize: '0.84rem', flexShrink: 0 }}
+              onClick={() => {
+                soundEngine.playClick();
+                const nextVoice = !profile.voiceEnabled;
+                voiceEngine.setEnabled(nextVoice);
+                onUpdateProfile({ ...profile, voiceEnabled: nextVoice });
+              }}
+            >
+              {profile.voiceEnabled ? 'Activă' : 'Oprită'}
+            </button>
+          </div>
+
+          {profile.voiceEnabled && (
+            <button
+              type="button"
+              className="candy-btn candy-btn-ghost"
+              style={{ width: '100%', padding: '7px 12px', fontSize: '0.82rem' }}
+              onClick={() => {
+                voiceEngine.testVoice();
+                setStatusMsg('Se redă vocea încurajatoare în română...');
+              }}
+            >
+              <Volume2 size={15} aria-hidden="true" />
+              Testează Vocea
+            </button>
+          )}
+        </div>
+
         {/* Name */}
         <div>
           <label
