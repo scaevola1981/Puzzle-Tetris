@@ -34,9 +34,11 @@ import {
   canPieceFitAnywhere,
   canPlacePiece,
   countRemainingObstacles,
+  createCampaignGrid,
   createEmptyGrid,
   createSeededRng,
   generatePieceBatch,
+  getCampaignRandomBlockCount,
   isGameOver,
   placePieceAndClear,
   rotatePieceCW,
@@ -118,7 +120,10 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       if (saved) return saved.grid;
     }
     if (mode === 'campaign' && campaignLevel) {
-      return createEmptyGrid(campaignLevel.obstacole_initiale);
+      return createCampaignGrid(
+        campaignLevel.obstacole_initiale,
+        getCampaignRandomBlockCount(campaignLevel.nivel, campaignLevel.blocuri_initiale_random)
+      );
     }
     return createEmptyGrid();
   });
@@ -202,7 +207,12 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   useEffect(() => {
     if (mode === 'campaign' && campaignLevel) {
       initRng();
-      setGrid(createEmptyGrid(campaignLevel.obstacole_initiale));
+      setGrid(
+        createCampaignGrid(
+          campaignLevel.obstacole_initiale,
+          getCampaignRandomBlockCount(campaignLevel.nivel, campaignLevel.blocuri_initiale_random)
+        )
+      );
       setTray(generatePieceBatch(rngRef.current, campaignLevel.culoare_tinta));
       setScore(0);
       setMovesMade(0);
@@ -647,7 +657,10 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     initRng();
     setGrid(
       mode === 'campaign' && campaignLevel
-        ? createEmptyGrid(campaignLevel.obstacole_initiale)
+        ? createCampaignGrid(
+            campaignLevel.obstacole_initiale,
+            getCampaignRandomBlockCount(campaignLevel.nivel, campaignLevel.blocuri_initiale_random)
+          )
         : createEmptyGrid()
     );
     setTray(generatePieceBatch(rngRef.current, campaignLevel?.culoare_tinta ?? null));

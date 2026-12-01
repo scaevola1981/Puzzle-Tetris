@@ -83,6 +83,60 @@ export function createEmptyGrid(obstacles: ObstacleCoord[] = []): Grid {
   return grid;
 }
 
+/**
+ * Creates a Campaign board with initial obstacles + progressive random candy blocks
+ * while ensuring no row or column starts already full.
+ */
+export function createCampaignGrid(
+  obstacles: ObstacleCoord[] = [],
+  randomBlocksCount = 0,
+  rng: () => number = Math.random
+): Grid {
+  const grid = createEmptyGrid(obstacles);
+  if (randomBlocksCount <= 0) return grid;
+
+  const candidates: Array<{ r: number; c: number }> = [];
+  for (let r = 0; r < BOARD_SIZE; r++) {
+    for (let c = 0; c < BOARD_SIZE; c++) {
+      if (grid[r][c].color === null && !grid[r][c].obstacle) {
+        candidates.push({ r, c });
+      }
+    }
+  }
+
+  // Fisher-Yates shuffle
+  for (let i = candidates.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+  }
+
+  let placed = 0;
+  for (const { r, c } of candidates) {
+    if (placed >= randomBlocksCount) break;
+
+    // Keep every row and column at most 6 filled cells so no line starts full or trivially blocked
+    let rowFilled = 0;
+    let colFilled = 0;
+    for (let k = 0; k < BOARD_SIZE; k++) {
+      if (grid[r][k].color !== null || grid[r][k].obstacle) rowFilled++;
+      if (grid[k][c].color !== null || grid[k][c].obstacle) colFilled++;
+    }
+    if (rowFilled >= 6 || colFilled >= 6) continue;
+
+    const color = CANDY_COLORS[Math.floor(rng() * CANDY_COLORS.length)];
+    grid[r][c] = { color };
+    placed++;
+  }
+
+  return grid;
+}
+
+export function getCampaignRandomBlockCount(nivel: number, configured?: number): number {
+  if (typeof configured === 'number' && configured >= 0) return configured;
+  if (nivel <= 1) return 0;
+  return Math.min(24, (nivel - 1) * 2 + 2);
+}
+
 export function cloneGrid(grid: Grid): Grid {
   return grid.map((row) => row.map((cell) => ({ ...cell })));
 }

@@ -10,6 +10,7 @@
     "limita_mutari": 22,
     "limita_secunde": null,
     "obstacole_initiale": [],
+    "blocuri_initiale_random": 0,
     "nume_artefact": "Cristalul Apei",
     "prag_stele": [500, 1000, 1800]
   },
@@ -27,6 +28,7 @@
       { "r": 3, "c": 3, "tip": "caramel" },
       { "r": 4, "c": 4, "tip": "caramel" }
     ],
+    "blocuri_initiale_random": 4,
     "nume_artefact": "Rubinul Zmeurii",
     "prag_stele": [700, 1300, 2100]
   },
@@ -41,6 +43,7 @@
     "limita_mutari": null,
     "limita_secunde": 90,
     "obstacole_initiale": [],
+    "blocuri_initiale_random": 7,
     "nume_artefact": "Medalionul Soarelui",
     "prag_stele": [1600, 2400, 3500]
   },
@@ -60,6 +63,7 @@
       { "r": 7, "c": 0, "tip": "gheata" },
       { "r": 7, "c": 7, "tip": "gheata" }
     ],
+    "blocuri_initiale_random": 9,
     "nume_artefact": "Frunza de Smarald",
     "prag_stele": [900, 1600, 2500]
   },
@@ -77,6 +81,7 @@
       { "r": 3, "c": 0, "tip": "caramel" },
       { "r": 4, "c": 7, "tip": "caramel" }
     ],
+    "blocuri_initiale_random": 11,
     "nume_artefact": "Fulgerul de Zahăr",
     "prag_stele": [1200, 2200, 3400]
   },
@@ -98,6 +103,7 @@
       { "r": 5, "c": 2, "tip": "gheata" },
       { "r": 5, "c": 5, "tip": "gheata" }
     ],
+    "blocuri_initiale_random": 12,
     "nume_artefact": "Sceptrul de Gheață",
     "prag_stele": [1100, 1900, 2900]
   },
@@ -112,6 +118,7 @@
     "limita_mutari": 28,
     "limita_secunde": null,
     "obstacole_initiale": [],
+    "blocuri_initiale_random": 14,
     "nume_artefact": "Prisma Curcubeului",
     "prag_stele": [1000, 2000, 3200]
   },
@@ -129,6 +136,7 @@
       { "r": 1, "c": 1, "tip": "caramel" },
       { "r": 6, "c": 6, "tip": "caramel" }
     ],
+    "blocuri_initiale_random": 16,
     "nume_artefact": "Coroana de Prună",
     "prag_stele": [1400, 2400, 3800]
   },
@@ -152,6 +160,7 @@
       { "r": 5, "c": 4, "tip": "gheata" },
       { "r": 5, "c": 6, "tip": "caramel" }
     ],
+    "blocuri_initiale_random": 18,
     "nume_artefact": "Cheia Cetății",
     "prag_stele": [1600, 2700, 4200]
   },
@@ -171,6 +180,7 @@
       { "r": 4, "c": 3, "tip": "gheata" },
       { "r": 4, "c": 4, "tip": "gheata" }
     ],
+    "blocuri_initiale_random": 20,
     "nume_artefact": "Trofeul Maestrului Dulce",
     "prag_stele": [3500, 5000, 7000]
   }

@@ -30,13 +30,26 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-html,
+html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #1d0633;
+}
+
 body {
   margin: 0;
   padding: 0;
   width: 100%;
+  min-height: 100%;
   min-height: 100dvh;
-  background: radial-gradient(circle at 20% 0%, #6b21a8 0%, #3b125e 45%, #1d0633 100%);
+  min-height: -webkit-fill-available;
+  background-color: #1d0633;
+  background-image: radial-gradient(circle at 20% 0%, #6b21a8 0%, #3b125e 45%, #1d0633 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-attachment: fixed;
   color: var(--text-main);
   font-family: var(--font-body);
   overflow-wrap: break-word;
@@ -46,9 +59,12 @@ body {
 
 #root {
   width: 100%;
+  min-height: 100%;
   min-height: 100dvh;
+  min-height: -webkit-fill-available;
   display: flex;
   justify-content: center;
+  background: transparent;
 }
 
 h1,

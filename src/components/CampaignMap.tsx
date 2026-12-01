@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Award, Clock, HelpCircle, Lock, Move, Play, Sparkles, Star } from 'lucide-react';
 import { CampaignLevel, PlayerProfile } from '../types/game';
-import { COLOR_HEX, COLOR_LABELS_RO } from '../engine/gameLogic';
+import { COLOR_HEX, COLOR_LABELS_RO, getCampaignRandomBlockCount } from '../engine/gameLogic';
 import { soundEngine } from '../engine/sound';
 import { CandyModal } from './CandyModal';
 
@@ -206,6 +206,12 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
                   )}
                   {level.limita_mutari && <span>🎯 {level.limita_mutari} mutări</span>}
                   {level.limita_secunde && <span>⏱️ {level.limita_secunde}s</span>}
+                  {getCampaignRandomBlockCount(level.nivel, level.blocuri_initiale_random) > 0 && (
+                    <span>
+                      🎲 +{getCampaignRandomBlockCount(level.nivel, level.blocuri_initiale_random)}{' '}
+                      blocuri
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -305,6 +311,30 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
                 <Sparkles size={15} aria-hidden="true" />
                 Artefact: {selectedLevel.nume_artefact}
               </span>
+              {getCampaignRandomBlockCount(
+                selectedLevel.nivel,
+                selectedLevel.blocuri_initiale_random
+              ) > 0 && (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    padding: '6px 12px',
+                    borderRadius: 12,
+                    background: 'rgba(192, 107, 255, 0.22)',
+                    fontSize: '0.85rem',
+                    fontWeight: 700,
+                  }}
+                >
+                  🎲{' '}
+                  {getCampaignRandomBlockCount(
+                    selectedLevel.nivel,
+                    selectedLevel.blocuri_initiale_random
+                  )}{' '}
+                  blocuri random pe tablă
+                </span>
+              )}
             </div>
 
             <div>

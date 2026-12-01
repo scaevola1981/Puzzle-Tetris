@@ -46,6 +46,8 @@ export interface CampaignLevel {
   limita_mutari: number | null;
   limita_secunde: number | null;
   obstacole_initiale: ObstacleCoord[];
+  /** Number of random colored blocks pre-placed on the board for added difficulty */
+  blocuri_initiale_random?: number;
   nume_artefact: string;
   prag_stele: [number, number, number];
 }
