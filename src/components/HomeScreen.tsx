@@ -1,0 +1,316 @@
+import React from 'react';
+import {
+  Compass,
+  Crown,
+  Gamepad2,
+  Share,
+  Sparkles,
+  Star,
+  Swords,
+  User,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
+import { PlayerProfile } from '../types/game';
+import { soundEngine } from '../engine/sound';
+
+interface HomeScreenProps {
+  profile: PlayerProfile;
+  totalLevels: number;
+  hasClassicSave: boolean;
+  onOpenCampaign: () => void;
+  onStartClassic: (resume: boolean) => void;
+  onOpenMultiplayer: () => void;
+  onOpenProfile: () => void;
+  onToggleSound: () => void;
+}
+
+export const HomeScreen: React.FC<HomeScreenProps> = ({
+  profile,
+  totalLevels,
+  hasClassicSave,
+  onOpenCampaign,
+  onStartClassic,
+  onOpenMultiplayer,
+  onOpenProfile,
+  onToggleSound,
+}) => {
+  const totalStars = Object.values(profile.campaignProgress).reduce((s, p) => s + p.stars, 0);
+  const isStandalone =
+    typeof window !== 'undefined' &&
+    (window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16, flex: 1, justifyContent: 'space-between' }}>
+      {/* Top Bar */}
+      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <button
+          type="button"
+          className="candy-btn candy-btn-ghost"
+          style={{ padding: '8px 14px', fontSize: '0.9rem', borderRadius: 16 }}
+          onClick={() => {
+            soundEngine.playClick();
+            onOpenProfile();
+          }}
+        >
+          <User size={18} aria-hidden="true" />
+          <span style={{ maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {profile.name}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className="icon-pill-btn"
+          onClick={onToggleSound}
+          aria-label={profile.soundEnabled ? 'Dezactivează sunetul' : 'Activează sunetul'}
+        >
+          {profile.soundEnabled ? (
+            <Volume2 size={21} aria-hidden="true" />
+          ) : (
+            <VolumeX size={21} aria-hidden="true" />
+          )}
+        </button>
+      </header>
+
+      {/* Hero Logo */}
+      <section style={{ textAlign: 'center', padding: '4px 0' }}>
+        <div
+          aria-hidden="true"
+          style={{
+            display: 'inline-grid',
+            gridTemplateColumns: 'repeat(2, 34px)',
+            gap: 6,
+            padding: 10,
+            borderRadius: 20,
+            background: 'rgba(255, 255, 255, 0.12)',
+            border: '2px solid rgba(255, 255, 255, 0.25)',
+            boxShadow: '0 10px 26px rgba(0, 0, 0, 0.35)',
+            marginBottom: 12,
+          }}
+        >
+          <div className="candy-block candy-rosu" style={{ width: 34, height: 34 }} />
+          <div className="candy-block candy-galben" style={{ width: 34, height: 34 }} />
+          <div className="candy-block candy-albastru" style={{ width: 34, height: 34 }} />
+          <div className="candy-block candy-verde" style={{ width: 34, height: 34 }} />
+        </div>
+
+        <h1
+          style={{
+            fontSize: '2.25rem',
+            lineHeight: 1.05,
+            background: 'linear-gradient(180deg, #FFFFFF 0%, #FFE259 60%, #FF85B3 100%)',
+            WebkitBackgroundClip: 'text',
+            backgroundClip: 'text',
+            color: 'transparent',
+            filter: 'drop-shadow(0 4px 10px rgba(0,0,0,0.45))',
+          }}
+        >
+          Bomboane Bloc
+        </h1>
+        <p style={{ margin: '6px 0 0', fontSize: '0.94rem', color: 'var(--text-muted)', fontWeight: 700 }}>
+          Potrivește jeleuri, sparge linii &amp; declanșează Explozii de Culoare!
+        </p>
+
+        {/* Quick Stats Strip */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: 8,
+            marginTop: 14,
+          }}
+        >
+          <div className="candy-card" style={{ padding: '10px 8px', borderRadius: 18 }}>
+            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>
+              RECORD
+            </div>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 4,
+                fontSize: '1.05rem',
+                fontWeight: 900,
+                color: '#FFE259',
+              }}
+            >
+              <Crown size={15} aria-hidden="true" />
+              {profile.highScoreClassic}
+            </div>
+          </div>
+
+          <div className="candy-card" style={{ padding: '10px 8px', borderRadius: 18 }}>
+            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>
+              STELE
+            </div>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 4,
+                fontSize: '1.05rem',
+                fontWeight: 900,
+                color: '#7DD3FC',
+              }}
+            >
+              <Star size={15} fill="#7DD3FC" aria-hidden="true" />
+              {totalStars}/{totalLevels * 3}
+            </div>
+          </div>
+
+          <div className="candy-card" style={{ padding: '10px 8px', borderRadius: 18 }}>
+            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>
+              VICTORII 1v1
+            </div>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 4,
+                fontSize: '1.05rem',
+                fontWeight: 900,
+                color: '#FF85B3',
+              }}
+            >
+              <Sparkles size={15} aria-hidden="true" />
+              {profile.multiplayerWins}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Mode Buttons */}
+      <nav aria-label="Moduri de joc" style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
+        <button
+          type="button"
+          className="candy-btn candy-btn-pink"
+          style={{ width: '100%', padding: '16px 20px', fontSize: '1.15rem', justifyContent: 'space-between' }}
+          onClick={() => {
+            soundEngine.playClick();
+            onOpenCampaign();
+          }}
+        >
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+            <Compass size={23} aria-hidden="true" />
+            Campanie
+          </span>
+          <span
+            style={{
+              fontSize: '0.8rem',
+              padding: '3px 10px',
+              borderRadius: 999,
+              background: 'rgba(0,0,0,0.22)',
+            }}
+          >
+            {totalLevels} Ghicitori
+          </span>
+        </button>
+
+        {hasClassicSave ? (
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 8 }}>
+            <button
+              type="button"
+              className="candy-btn candy-btn-green"
+              style={{ padding: '16px 18px', fontSize: '1.1rem' }}
+              onClick={() => {
+                soundEngine.playClick();
+                onStartClassic(true);
+              }}
+            >
+              <Gamepad2 size={22} aria-hidden="true" />
+              Continuă Joc Clasic
+            </button>
+            <button
+              type="button"
+              className="candy-btn candy-btn-ghost"
+              style={{ padding: '14px 14px', fontSize: '0.9rem' }}
+              onClick={() => {
+                soundEngine.playClick();
+                onStartClassic(false);
+              }}
+            >
+              Joc Nou
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="candy-btn candy-btn-green"
+            style={{ width: '100%', padding: '16px 20px', fontSize: '1.15rem', justifyContent: 'space-between' }}
+            onClick={() => {
+              soundEngine.playClick();
+              onStartClassic(false);
+            }}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+              <Gamepad2 size={23} aria-hidden="true" />
+              Joc Nou (Clasic)
+            </span>
+            <span
+              style={{
+                fontSize: '0.8rem',
+                padding: '3px 10px',
+                borderRadius: 999,
+                background: 'rgba(0,0,0,0.2)',
+              }}
+            >
+              8×8 Infinit
+            </span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          className="candy-btn candy-btn-blue"
+          style={{ width: '100%', padding: '16px 20px', fontSize: '1.15rem', justifyContent: 'space-between' }}
+          onClick={() => {
+            soundEngine.playClick();
+            onOpenMultiplayer();
+          }}
+        >
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+            <Swords size={23} aria-hidden="true" />
+            Multiplayer
+          </span>
+          <span
+            style={{
+              fontSize: '0.8rem',
+              padding: '3px 10px',
+              borderRadius: 999,
+              background: 'rgba(0,0,0,0.2)',
+            }}
+          >
+            Asincron &amp; 1v1
+          </span>
+        </button>
+      </nav>
+
+      {/* iOS Safari Add to Home Screen Tip */}
+      {!isStandalone && (
+        <div
+          className="candy-card"
+          style={{
+            padding: '10px 14px',
+            borderRadius: 18,
+            fontSize: '0.8rem',
+            color: 'var(--text-muted)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+          }}
+        >
+          <Share size={18} style={{ flexShrink: 0, color: '#7DD3FC' }} aria-hidden="true" />
+          <span>
+            <strong style={{ color: '#fff' }}>Pe iPhone / iPad:</strong> apasă <em>Distribuie</em> →{' '}
+            <em>Adaugă pe ecranul principal</em> pentru mod full-screen și joc offline!
+          </span>
+        </div>
+      )}
+    </div>
+  );
+};

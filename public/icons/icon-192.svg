@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6D1D9B"/>
+      <stop offset="100%" stop-color="#2A0B47"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF5E8A"/>
+      <stop offset="100%" stop-color="#D91E5B"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4CC9FF"/>
+      <stop offset="100%" stop-color="#1976D2"/>
+    </linearGradient>
+    <linearGradient id="yellow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE652"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5DF28E"/>
+      <stop offset="100%" stop-color="#16A34A"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="44" fill="url(#bg)"/>
+  <!-- Candy 2x2 L + single block -->
+  <g transform="translate(30,30)">
+    <rect x="4" y="4" width="58" height="58" rx="16" fill="url(#red)" stroke="#FFB3C9" stroke-width="3"/>
+    <ellipse cx="26" cy="20" rx="14" ry="7" fill="#FFFFFF" opacity="0.45"/>
+    <rect x="70" y="4" width="58" height="58" rx="16" fill="url(#yellow)" stroke="#FFF3B0" stroke-width="3"/>
+    <ellipse cx="92" cy="20" rx="14" ry="7" fill="#FFFFFF" opacity="0.45"/>
+    <rect x="4" y="70" width="58" height="58" rx="16" fill="url(#blue)" stroke="#B3E8FF" stroke-width="3"/>
+    <ellipse cx="26" cy="86" rx="14" ry="7" fill="#FFFFFF" opacity="0.45"/>
+    <rect x="70" y="70" width="58" height="58" rx="16" fill="url(#green)" stroke="#B9FBC0" stroke-width="3"/>
+    <ellipse cx="92" cy="86" rx="14" ry="7" fill="#FFFFFF" opacity="0.45"/>
+  </g>
+</svg>

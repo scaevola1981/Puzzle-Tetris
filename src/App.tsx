@@ -1,0 +1,251 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  AsyncChallengeData,
+  CampaignLevel,
+  GameMode,
+  MultiplayerRoomState,
+  PlayerProfile,
+} from './types/game';
+import { loadClassicSave, loadProfile, saveProfile } from './services/storage';
+import {
+  RoomConnection,
+  decodeAsyncChallenge,
+  getChallengeCodeFromUrl,
+} from './services/multiplayer';
+import { soundEngine } from './engine/sound';
+import { HomeScreen } from './components/HomeScreen';
+import { CampaignMap } from './components/CampaignMap';
+import { MultiplayerHub } from './components/MultiplayerHub';
+import { GameScreen } from './components/GameScreen';
+import { ProfileModal } from './components/ProfileModal';
+
+type Screen = 'home' | 'campaign' | 'multiplayer' | 'game';
+
+export const App: React.FC = () => {
+  const [profile, setProfile] = useState<PlayerProfile>(() => {
+    const p = loadProfile();
+    soundEngine.setEnabled(p.soundEnabled);
+    return p;
+  });
+
+  const [screen, setScreen] = useState<Screen>('home');
+  const [gameMode, setGameMode] = useState<GameMode>('classic');
+  const [resumeClassic, setResumeClassic] = useState(false);
+
+  // Campaign state loaded dynamically from /ghicitori.json
+  const [levels, setLevels] = useState<CampaignLevel[]>([]);
+  const [levelsLoading, setLevelsLoading] = useState(true);
+  const [levelsError, setLevelsError] = useState<string | null>(null);
+  const [activeLevel, setActiveLevel] = useState<CampaignLevel | null>(null);
+
+  // Multiplayer states
+  const myPlayerId = useMemo(() => `player_${profile.recoveryCode}`, [profile.recoveryCode]);
+  const [asyncChallenge, setAsyncChallenge] = useState<AsyncChallengeData | null>(null);
+  const [roomConn, setRoomConn] = useState<RoomConnection | null>(null);
+  const [roomState, setRoomState] = useState<MultiplayerRoomState | null>(null);
+
+  // Profile modal
+  const [profileOpen, setProfileOpen] = useState(false);
+
+  // Unlock iOS Safari Web Audio on first user touch/pointer gesture
+  useEffect(() => {
+    const unlock = () => {
+      soundEngine.unlock();
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('touchstart', unlock);
+    };
+    window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('touchstart', unlock, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('touchstart', unlock);
+    };
+  }, []);
+
+  // Load external public/ghicitori.json
+  useEffect(() => {
+    let mounted = true;
+    fetch(`${import.meta.env.BASE_URL}ghicitori.json`)
+      .then((res) => {
+        if (!res.ok) throw new Error('Nu am putut încărca ghicitori.json');
+        return res.json();
+      })
+      .then((data: CampaignLevel[]) => {
+        if (!mounted) return;
+        setLevels(Array.isArray(data) ? data : []);
+        setLevelsLoading(false);
+      })
+      .catch(() => {
+        if (!mounted) return;
+        setLevelsError('Nu am putut încărca nivelurile din campanie. Reîncearcă.');
+        setLevelsLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  // Check URL for shared Asynchronous Challenge (?provocare=BB-...)
+  useEffect(() => {
+    const code = getChallengeCodeFromUrl();
+    if (!code) return;
+    const decoded = decodeAsyncChallenge(code);
+    if (decoded) {
+      setAsyncChallenge(decoded);
+      setGameMode('async_challenge');
+      setScreen('game');
+      // Clean query string without reloading
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, []);
+
+  // Register Service Worker for PWA offline caching
+  useEffect(() => {
+    if ('serviceWorker' in navigator && import.meta.env.PROD) {
+      navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
+    }
+  }, []);
+
+  const updateProfile = useCallback((updater: (prev: PlayerProfile) => PlayerProfile) => {
+    setProfile((prev) => {
+      const next = updater(prev);
+      saveProfile(next);
+      soundEngine.setEnabled(next.soundEnabled);
+      return next;
+    });
+  }, []);
+
+  const handleToggleSound = useCallback(() => {
+    soundEngine.unlock();
+    updateProfile((prev) => {
+      const nextEnabled = !prev.soundEnabled;
+      soundEngine.setEnabled(nextEnabled);
+      if (nextEnabled) soundEngine.playClick();
+      return { ...prev, soundEnabled: nextEnabled };
+    });
+  }, [updateProfile]);
+
+  const handleStartClassic = (resume: boolean) => {
+    setResumeClassic(resume);
+    setGameMode('classic');
+    setScreen('game');
+  };
+
+  const handleStartCampaignLevel = (level: CampaignLevel) => {
+    setActiveLevel(level);
+    setGameMode('campaign');
+    setScreen('game');
+  };
+
+  const handleNextCampaignLevel = () => {
+    if (!activeLevel) return;
+    const next = levels.find((l) => l.nivel === activeLevel.nivel + 1);
+    if (next) {
+      setActiveLevel(next);
+    } else {
+      setScreen('campaign');
+    }
+  };
+
+  const handleStartAsyncChallenge = (challenge: AsyncChallengeData) => {
+    setAsyncChallenge(challenge);
+    setGameMode('async_challenge');
+    setScreen('game');
+  };
+
+  const handleEnterLiveRoom = (conn: RoomConnection, room: MultiplayerRoomState) => {
+    conn.setOnUpdate(setRoomState);
+    setRoomConn(conn);
+    setRoomState(room);
+    setGameMode('multiplayer_1v1');
+    setScreen('game');
+  };
+
+  const handleExitGame = () => {
+    if (roomConn) {
+      roomConn.disconnect();
+      setRoomConn(null);
+      setRoomState(null);
+    }
+    if (gameMode === 'campaign') {
+      setScreen('campaign');
+    } else if (gameMode === 'multiplayer_1v1' || gameMode === 'async_challenge') {
+      setScreen('multiplayer');
+    } else {
+      setScreen('home');
+    }
+  };
+
+  const hasClassicSave = screen === 'home' && loadClassicSave() !== null;
+  const hasNextLevel =
+    activeLevel !== null && levels.some((l) => l.nivel === activeLevel.nivel + 1);
+
+  return (
+    <main className={`app-shell ${screen === 'game' ? 'gameplay-locked' : ''}`}>
+      {screen === 'home' && (
+        <HomeScreen
+          profile={profile}
+          totalLevels={levels.length || 10}
+          hasClassicSave={hasClassicSave}
+          onOpenCampaign={() => setScreen('campaign')}
+          onStartClassic={handleStartClassic}
+          onOpenMultiplayer={() => setScreen('multiplayer')}
+          onOpenProfile={() => setProfileOpen(true)}
+          onToggleSound={handleToggleSound}
+        />
+      )}
+
+      {screen === 'campaign' && (
+        <CampaignMap
+          levels={levels}
+          loading={levelsLoading}
+          error={levelsError}
+          profile={profile}
+          onBack={() => setScreen('home')}
+          onStartLevel={handleStartCampaignLevel}
+        />
+      )}
+
+      {screen === 'multiplayer' && (
+        <MultiplayerHub
+          profile={profile}
+          myPlayerId={myPlayerId}
+          onBack={() => setScreen('home')}
+          onStartAsyncChallenge={handleStartAsyncChallenge}
+          onEnterLiveRoom={handleEnterLiveRoom}
+        />
+      )}
+
+      {screen === 'game' && (
+        <GameScreen
+          mode={gameMode}
+          profile={profile}
+          campaignLevel={activeLevel}
+          hasNextLevel={hasNextLevel}
+          resumeClassic={resumeClassic}
+          asyncChallenge={asyncChallenge}
+          roomConnection={roomConn}
+          roomState={roomState}
+          myPlayerId={myPlayerId}
+          onExit={handleExitGame}
+          onNextLevel={handleNextCampaignLevel}
+          onToggleSound={handleToggleSound}
+          onUpdateProfile={updateProfile}
+        />
+      )}
+
+      <ProfileModal
+        open={profileOpen}
+        profile={profile}
+        onClose={() => setProfileOpen(false)}
+        onUpdateProfile={(next) => {
+          saveProfile(next);
+          soundEngine.setEnabled(next.soundEnabled);
+          setProfile(next);
+        }}
+      />
+    </main>
+  );
+};
+
+export default App;

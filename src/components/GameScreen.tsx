@@ -1,0 +1,1304 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  Clock,
+  Copy,
+  HelpCircle,
+  RotateCcw,
+  Share2,
+  Sparkles,
+  Star,
+  Swords,
+  Trophy,
+  Volume2,
+  VolumeX,
+  Zap,
+} from 'lucide-react';
+import {
+  AsyncChallengeData,
+  CampaignLevel,
+  FloatingPopup,
+  GameMode,
+  Grid,
+  MultiplayerRoomState,
+  Particle,
+  Piece,
+  PlayerProfile,
+  TrapType,
+} from '../types/game';
+import {
+  BOARD_SIZE,
+  COLOR_HEX,
+  COLOR_LABELS_RO,
+  applyTrapToGrid,
+  canPieceFitAnywhere,
+  canPlacePiece,
+  countRemainingObstacles,
+  createEmptyGrid,
+  createSeededRng,
+  generatePieceBatch,
+  isGameOver,
+  placePieceAndClear,
+  rotatePieceCW,
+} from '../engine/gameLogic';
+import { soundEngine } from '../engine/sound';
+import { loadClassicSave, saveClassicSave } from '../services/storage';
+import {
+  RoomConnection,
+  TRAP_INFO_RO,
+  buildChallengeShareUrl,
+  encodeAsyncChallenge,
+} from '../services/multiplayer';
+import { PiecePreview } from './PiecePreview';
+import { CandyModal } from './CandyModal';
+
+interface GameScreenProps {
+  mode: GameMode;
+  profile: PlayerProfile;
+  campaignLevel?: CampaignLevel | null;
+  hasNextLevel?: boolean;
+  resumeClassic?: boolean;
+  asyncChallenge?: AsyncChallengeData | null;
+  roomConnection?: RoomConnection | null;
+  roomState?: MultiplayerRoomState | null;
+  myPlayerId: string;
+  onExit: () => void;
+  onNextLevel?: () => void;
+  onToggleSound: () => void;
+  onUpdateProfile: (updater: (prev: PlayerProfile) => PlayerProfile) => void;
+}
+
+interface DragState {
+  trayIndex: number;
+  piece: Piece;
+  pointerId: number;
+  startX: number;
+  startY: number;
+  x: number;
+  y: number;
+  isDragging: boolean;
+  isTouch: boolean;
+}
+
+const TOUCH_LIFT_OFFSET_Y = 82;
+const MOUSE_LIFT_OFFSET_Y = 18;
+const DRAG_THRESHOLD_PX = 7;
+
+export const GameScreen: React.FC<GameScreenProps> = ({
+  mode,
+  profile,
+  campaignLevel,
+  hasNextLevel = false,
+  resumeClassic = false,
+  asyncChallenge,
+  roomConnection,
+  roomState,
+  myPlayerId,
+  onExit,
+  onNextLevel,
+  onToggleSound,
+  onUpdateProfile,
+}) => {
+  // Deterministic RNG for async challenge or 1v1 room
+  const rngRef = useRef<() => number>(Math.random);
+
+  const initRng = useCallback(() => {
+    if (mode === 'async_challenge' && asyncChallenge?.seed) {
+      rngRef.current = createSeededRng(asyncChallenge.seed);
+    } else if (mode === 'multiplayer_1v1' && roomState?.seed) {
+      rngRef.current = createSeededRng(roomState.seed);
+    } else {
+      rngRef.current = Math.random;
+    }
+  }, [mode, asyncChallenge?.seed, roomState?.seed]);
+
+  const [grid, setGrid] = useState<Grid>(() => {
+    if (mode === 'classic' && resumeClassic) {
+      const saved = loadClassicSave();
+      if (saved) return saved.grid;
+    }
+    if (mode === 'campaign' && campaignLevel) {
+      return createEmptyGrid(campaignLevel.obstacole_initiale);
+    }
+    return createEmptyGrid();
+  });
+
+  const [tray, setTray] = useState<(Piece | null)[]>(() => {
+    initRng();
+    if (mode === 'classic' && resumeClassic) {
+      const saved = loadClassicSave();
+      if (saved) return saved.tray;
+    }
+    return generatePieceBatch(rngRef.current, campaignLevel?.culoare_tinta ?? null);
+  });
+
+  const [score, setScore] = useState<number>(() => {
+    if (mode === 'classic' && resumeClassic) {
+      return loadClassicSave()?.score ?? 0;
+    }
+    return 0;
+  });
+
+  const [movesMade, setMovesMade] = useState<number>(() => {
+    if (mode === 'classic' && resumeClassic) {
+      return loadClassicSave()?.moves ?? 0;
+    }
+    return 0;
+  });
+
+  const [comboStreak, setComboStreak] = useState<number>(() => {
+    if (mode === 'classic' && resumeClassic) {
+      return loadClassicSave()?.comboStreak ?? 0;
+    }
+    return 0;
+  });
+
+  const [linesClearedSession, setLinesClearedSession] = useState(0);
+  const [goalProgress, setGoalProgress] = useState(0);
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(
+    mode === 'campaign' && campaignLevel?.limita_secunde ? campaignLevel.limita_secunde : null
+  );
+
+  // Visual Juice states
+  const [shaking, setShaking] = useState(false);
+  const [colorExplosionFx, setColorExplosionFx] = useState(false);
+  const [bannerText, setBannerText] = useState<string | null>(null);
+  const [popups, setPopups] = useState<FloatingPopup[]>([]);
+  const [particles, setParticles] = useState<Particle[]>([]);
+  const [liveAnnouncement, setLiveAnnouncement] = useState('');
+
+  // Modals & status
+  const [endState, setEndState] = useState<'none' | 'victory' | 'gameover'>('none');
+  const [endReason, setEndReason] = useState<string>('');
+  const [showRiddleModal, setShowRiddleModal] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState<string | null>(null);
+
+  // Multiplayer traps state
+  const [trapCharges, setTrapCharges] = useState(0);
+  const [fogActive, setFogActive] = useState(false);
+  const processedTrapIdsRef = useRef<Set<string>>(new Set());
+
+  // Drag & Drop state
+  const boardRef = useRef<HTMLDivElement | null>(null);
+  const [drag, setDrag] = useState<DragState | null>(null);
+  const [boardCellPx, setBoardCellPx] = useState(40);
+
+  // Measure board cell size for crisp drag piece scaling
+  useEffect(() => {
+    const measure = () => {
+      const el = boardRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      // 8 cells + 7 gaps (4px) + 10px padding
+      const size = (rect.width - 10 - 28) / BOARD_SIZE;
+      if (size > 16) setBoardCellPx(size);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
+
+  // Re-initialize when campaignLevel changes (e.g. Next Level)
+  useEffect(() => {
+    if (mode === 'campaign' && campaignLevel) {
+      initRng();
+      setGrid(createEmptyGrid(campaignLevel.obstacole_initiale));
+      setTray(generatePieceBatch(rngRef.current, campaignLevel.culoare_tinta));
+      setScore(0);
+      setMovesMade(0);
+      setComboStreak(0);
+      setLinesClearedSession(0);
+      setGoalProgress(0);
+      setSecondsLeft(campaignLevel.limita_secunde ?? null);
+      setEndState('none');
+      setEndReason('');
+    }
+  }, [mode, campaignLevel, initRng]);
+
+  // Countdown timer for timed campaign levels
+  useEffect(() => {
+    if (mode !== 'campaign' || secondsLeft === null || endState !== 'none') return;
+    if (secondsLeft <= 0) {
+      soundEngine.playGameOver();
+      setEndState('gameover');
+      setEndReason('Timpul a expirat!');
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setSecondsLeft((prev) => (prev !== null ? Math.max(0, prev - 1) : null));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [mode, secondsLeft, endState]);
+
+  // Auto-save Classic mode mid-game
+  useEffect(() => {
+    if (mode !== 'classic') return;
+    if (endState === 'gameover') {
+      saveClassicSave(null);
+      return;
+    }
+    saveClassicSave({
+      grid,
+      tray,
+      score,
+      moves: movesMade,
+      comboStreak,
+    });
+  }, [mode, grid, tray, score, movesMade, comboStreak, endState]);
+
+  const opponent = useMemo(() => {
+    if (mode !== 'multiplayer_1v1' || !roomState) return null;
+    const others = Object.values(roomState.players).filter((p) => p.id !== myPlayerId);
+    return others[0] ?? null;
+  }, [mode, roomState, myPlayerId]);
+
+  const spawnPopup = useCallback(
+    (text: string, accent: FloatingPopup['accent'], x = 50, y = 45, subtext?: string) => {
+      const id = `pop_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      setPopups((prev) => [...prev.slice(-6), { id, text, subtext, x, y, accent }]);
+      window.setTimeout(() => {
+        setPopups((prev) => prev.filter((p) => p.id !== id));
+      }, 1200);
+    },
+    []
+  );
+
+  const triggerShake = useCallback(() => {
+    setShaking(false);
+    requestAnimationFrame(() => {
+      setShaking(true);
+      window.setTimeout(() => setShaking(false), 420);
+    });
+  }, []);
+
+  const triggerBanner = useCallback((text: string) => {
+    setBannerText(text);
+    window.setTimeout(() => setBannerText((curr) => (curr === text ? null : curr)), 1350);
+  }, []);
+
+  // Process incoming Multiplayer traps
+  useEffect(() => {
+    if (mode !== 'multiplayer_1v1' || !roomState || endState !== 'none') return;
+
+    // Check if opponent lost
+    if (opponent && !opponent.alive && roomState.status === 'finished') {
+      soundEngine.playVictory();
+      setEndState('victory');
+      setEndReason(`${opponent.name} a rămas fără mutări!`);
+      onUpdateProfile((prev) => ({
+        ...prev,
+        multiplayerWins: prev.multiplayerWins + 1,
+      }));
+      return;
+    }
+
+    const incoming = (roomState.traps || []).filter(
+      (t) => t.toId === myPlayerId && !processedTrapIdsRef.current.has(t.id)
+    );
+    if (incoming.length === 0) return;
+
+    for (const trap of incoming) {
+      processedTrapIdsRef.current.add(trap.id);
+      soundEngine.playTrapReceived();
+      triggerShake();
+      const info = TRAP_INFO_RO[trap.type];
+      spawnPopup(`${info.emoji} ${info.name}!`, 'danger', 50, 35, `De la ${trap.fromName}`);
+
+      if (trap.type === 'ceata_dulce') {
+        setFogActive(true);
+        window.setTimeout(() => setFogActive(false), 5000);
+      } else {
+        setGrid((prev) => applyTrapToGrid(prev, trap.type));
+      }
+    }
+  }, [mode, roomState, opponent, myPlayerId, endState, onUpdateProfile, spawnPopup, triggerShake]);
+
+  // Bot sparring tick when playing against Botul Cofetar
+  useEffect(() => {
+    if (mode !== 'multiplayer_1v1' || !roomConnection || !opponent || opponent.id !== 'bot_cofetar') {
+      return;
+    }
+    if (endState !== 'none') return;
+
+    const timer = window.setInterval(() => {
+      const gained = 60 + Math.floor(Math.random() * 140);
+      const lines = Math.random() < 0.4 ? 1 : 0;
+      let trapToSend: TrapType | undefined;
+      if (Math.random() < 0.16) {
+        const pool: TrapType[] = ['gheata', 'blocuri_surpriza', 'ceata_dulce'];
+        trapToSend = pool[Math.floor(Math.random() * pool.length)];
+      }
+      roomConnection.updateBotTick(gained, lines, trapToSend);
+    }, 3400);
+
+    return () => window.clearInterval(timer);
+  }, [mode, roomConnection, opponent, endState]);
+
+  // Compute hovered grid anchor during drag
+  const hoverTarget = useMemo(() => {
+    if (!drag || !drag.isDragging || !boardRef.current) return null;
+    const rect = boardRef.current.getBoundingClientRect();
+    const liftY = drag.isTouch ? TOUCH_LIFT_OFFSET_Y : MOUSE_LIFT_OFFSET_Y;
+    const centerX = drag.x;
+    const centerY = drag.y - liftY;
+
+    const innerLeft = rect.left + 5;
+    const innerTop = rect.top + 5;
+    const innerWidth = rect.width - 10;
+    const innerHeight = rect.height - 10;
+    const stepX = innerWidth / BOARD_SIZE;
+    const stepY = innerHeight / BOARD_SIZE;
+
+    const rows = drag.piece.matrix.length;
+    const cols = drag.piece.matrix[0].length;
+
+    const pieceTopLeftX = centerX - (cols * stepX) / 2;
+    const pieceTopLeftY = centerY - (rows * stepY) / 2;
+
+    const startCol = Math.round((pieceTopLeftX - innerLeft) / stepX);
+    const startRow = Math.round((pieceTopLeftY - innerTop) / stepY);
+
+    if (!canPlacePiece(grid, drag.piece.matrix, startRow, startCol)) {
+      return null;
+    }
+
+    // Also compute which rows/cols WOULD clear if dropped here!
+    const previewRows = new Set<number>();
+    const previewCols = new Set<number>();
+    const placedMap = new Set<string>();
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (drag.piece.matrix[r][c]) {
+          placedMap.add(`${startRow + r},${startCol + c}`);
+        }
+      }
+    }
+    for (let r = 0; r < BOARD_SIZE; r++) {
+      let full = true;
+      for (let c = 0; c < BOARD_SIZE; c++) {
+        if (grid[r][c].color === null && !grid[r][c].obstacle && !placedMap.has(`${r},${c}`)) {
+          full = false;
+          break;
+        }
+      }
+      if (full) previewRows.add(r);
+    }
+    for (let c = 0; c < BOARD_SIZE; c++) {
+      let full = true;
+      for (let r = 0; r < BOARD_SIZE; r++) {
+        if (grid[r][c].color === null && !grid[r][c].obstacle && !placedMap.has(`${r},${c}`)) {
+          full = false;
+          break;
+        }
+      }
+      if (full) previewCols.add(c);
+    }
+
+    return { startRow, startCol, placedMap, previewRows, previewCols };
+  }, [drag, grid]);
+
+  const spawnParticles = useCallback(
+    (cells: Array<{ r: number; c: number; color: keyof typeof COLOR_HEX }>) => {
+      const created: Particle[] = [];
+      const capped = cells.slice(0, 20);
+      for (const cell of capped) {
+        const cx = ((cell.c + 0.5) / BOARD_SIZE) * 100;
+        const cy = ((cell.r + 0.5) / BOARD_SIZE) * 100;
+        const hex = COLOR_HEX[cell.color];
+        for (let i = 0; i < 3; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 26 + Math.random() * 44;
+          created.push({
+            id: `pt_${Date.now()}_${cell.r}_${cell.c}_${i}_${Math.random()}`,
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * dist,
+            vy: Math.sin(angle) * dist,
+            color: hex,
+            size: 6 + Math.random() * 6,
+          });
+        }
+      }
+      setParticles((prev) => [...prev.slice(-40), ...created]);
+      window.setTimeout(() => {
+        const ids = new Set(created.map((p) => p.id));
+        setParticles((prev) => prev.filter((p) => !ids.has(p.id)));
+      }, 700);
+    },
+    []
+  );
+
+  const commitPlacement = useCallback(
+    (trayIndex: number, piece: Piece, startRow: number, startCol: number) => {
+      const result = placePieceAndClear(grid, piece, startRow, startCol, comboStreak);
+      const nextScore = score + result.pointsEarned;
+      const nextMoves = movesMade + 1;
+      const nextCombo = result.totalLines > 0 ? comboStreak + 1 : 0;
+      const nextLinesSession = linesClearedSession + result.totalLines;
+
+      soundEngine.playPlace();
+      setGrid(result.newGrid);
+      setScore(nextScore);
+      setMovesMade(nextMoves);
+      setComboStreak(nextCombo);
+      setLinesClearedSession(nextLinesSession);
+
+      // Visual & Audio Juice for line clears
+      if (result.totalLines > 0) {
+        spawnParticles(result.clearedCellCoords);
+
+        if (result.hadColorExplosion) {
+          soundEngine.playColorExplosion();
+          triggerShake();
+          setColorExplosionFx(true);
+          window.setTimeout(() => setColorExplosionFx(false), 800);
+          triggerBanner('🌈 Explozie de Culoare! x2');
+          spawnPopup(`+${result.pointsEarned}`, 'rainbow', 50, 40, 'Culoare Perfectă! x2');
+          setLiveAnnouncement(`Explozie de culoare! Ai câștigat ${result.pointsEarned} puncte.`);
+        } else if (result.totalLines >= 2) {
+          soundEngine.playLineClear(result.totalLines);
+          triggerShake();
+          triggerBanner(`🔥 Combo x${result.totalLines}!`);
+          spawnPopup(`+${result.pointsEarned}`, 'gold', 50, 42, `${result.totalLines} Linii deodată!`);
+          setLiveAnnouncement(`Combo ${result.totalLines} linii! +${result.pointsEarned} puncte.`);
+        } else {
+          soundEngine.playLineClear(1);
+          spawnPopup(`+${result.pointsEarned}`, 'gold', 50, 46);
+        }
+
+        // Charge Multiplayer 1v1 trap on 2+ lines or Color Explosion
+        if (mode === 'multiplayer_1v1' && (result.totalLines >= 2 || result.hadColorExplosion)) {
+          setTrapCharges((c) => Math.min(3, c + 1));
+          spawnPopup('⚡ Capcană Încărcată!', 'cyan', 50, 26);
+        }
+      }
+
+      // Update cross-mode profile stats
+      onUpdateProfile((prev) => ({
+        ...prev,
+        highScoreClassic:
+          mode === 'classic' ? Math.max(prev.highScoreClassic, nextScore) : prev.highScoreClassic,
+        asyncBestScore:
+          mode === 'async_challenge'
+            ? Math.max(prev.asyncBestScore, nextScore)
+            : prev.asyncBestScore,
+        totalLinesCleared: prev.totalLinesCleared + result.totalLines,
+        totalColorExplosions:
+          prev.totalColorExplosions + (result.hadColorExplosion ? result.singleColorLines.length : 0),
+      }));
+
+      // Update tray: spawn 3 new pieces only after all 3 current pieces are placed
+      const nextTray = tray.map((p, idx) => (idx === trayIndex ? null : p));
+      const allPlaced = nextTray.every((p) => p === null);
+      const finalTray = allPlaced
+        ? generatePieceBatch(rngRef.current, campaignLevel?.culoare_tinta ?? null)
+        : nextTray;
+      setTray(finalTray);
+
+      // Sync 1v1 progress
+      const noMovesLeft = isGameOver(result.newGrid, finalTray);
+      if (mode === 'multiplayer_1v1' && roomConnection) {
+        roomConnection.updateMyProgress(nextScore, nextLinesSession, !noMovesLeft);
+      }
+
+      // Check Campaign Victory / Loss
+      if (mode === 'campaign' && campaignLevel) {
+        let nextProgress = goalProgress;
+        if (campaignLevel.tip_provocare === 'colectare_culoare' && campaignLevel.culoare_tinta) {
+          nextProgress += result.colorCounts[campaignLevel.culoare_tinta];
+        } else if (campaignLevel.tip_provocare === 'scor_tinta') {
+          nextProgress = nextScore;
+        } else if (campaignLevel.tip_provocare === 'combo_linii') {
+          if (result.totalLines >= 2) nextProgress += 1;
+        } else if (campaignLevel.tip_provocare === 'explozie_culoare') {
+          if (result.hadColorExplosion) nextProgress += result.singleColorLines.length;
+        } else if (campaignLevel.tip_provocare === 'curata_obstacole') {
+          const initialObs = campaignLevel.obstacole_initiale.length;
+          nextProgress = initialObs - countRemainingObstacles(result.newGrid);
+        }
+        setGoalProgress(nextProgress);
+
+        if (nextProgress >= campaignLevel.cantitate_tinta) {
+          const [s1, s2, s3] = campaignLevel.prag_stele;
+          const starsEarned = nextScore >= s3 ? 3 : nextScore >= s2 ? 2 : nextScore >= s1 ? 1 : 1;
+          soundEngine.playVictory();
+          setEndState('victory');
+          setEndReason(`Ai deblocat artefactul „${campaignLevel.nume_artefact}”!`);
+          onUpdateProfile((prev) => {
+            const existing = prev.campaignProgress[campaignLevel.nivel];
+            return {
+              ...prev,
+              campaignProgress: {
+                ...prev.campaignProgress,
+                [campaignLevel.nivel]: {
+                  stars: Math.max(existing?.stars ?? 0, starsEarned),
+                  bestScore: Math.max(existing?.bestScore ?? 0, nextScore),
+                  artifactUnlocked: true,
+                },
+              },
+            };
+          });
+          return;
+        }
+
+        if (campaignLevel.limita_mutari && nextMoves >= campaignLevel.limita_mutari) {
+          soundEngine.playGameOver();
+          setEndState('gameover');
+          setEndReason('Ai rămas fără mutări!');
+          return;
+        }
+      }
+
+      // Standard Game Over check (no remaining piece fits in any rotation)
+      if (noMovesLeft) {
+        soundEngine.playGameOver();
+        setEndState('gameover');
+        setEndReason('Nu mai încape nicio piesă pe tablă (nici rotită).');
+      }
+    },
+    [
+      grid,
+      comboStreak,
+      score,
+      movesMade,
+      linesClearedSession,
+      tray,
+      mode,
+      campaignLevel,
+      goalProgress,
+      roomConnection,
+      onUpdateProfile,
+      spawnParticles,
+      spawnPopup,
+      triggerShake,
+      triggerBanner,
+    ]
+  );
+
+  // Pointer handlers for Tray Slots (Tap to rotate 90° CW, Drag to place)
+  const handleTrayPointerDown = (e: React.PointerEvent, index: number) => {
+    soundEngine.unlock();
+    if (endState !== 'none') return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const piece = tray[index];
+    if (!piece) return;
+
+    e.preventDefault();
+    setDrag({
+      trayIndex: index,
+      piece,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      x: e.clientX,
+      y: e.clientY,
+      isDragging: false,
+      isTouch: e.pointerType === 'touch' || e.pointerType === 'pen',
+    });
+  };
+
+  useEffect(() => {
+    if (!drag) return;
+
+    const handleMove = (e: PointerEvent) => {
+      if (e.pointerId !== drag.pointerId) return;
+      const dist = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY);
+      setDrag((prev) => {
+        if (!prev) return null;
+        if (!prev.isDragging && dist >= DRAG_THRESHOLD_PX) {
+          soundEngine.playPickup();
+          return { ...prev, x: e.clientX, y: e.clientY, isDragging: true };
+        }
+        return { ...prev, x: e.clientX, y: e.clientY };
+      });
+    };
+
+    const handleUp = (e: PointerEvent) => {
+      if (e.pointerId !== drag.pointerId) return;
+
+      if (!drag.isDragging) {
+        // TAP -> Rotate 90° clockwise
+        soundEngine.playRotate();
+        setTray((prev) =>
+          prev.map((p, idx) => (idx === drag.trayIndex && p ? rotatePieceCW(p) : p))
+        );
+      } else if (hoverTarget) {
+        commitPlacement(drag.trayIndex, drag.piece, hoverTarget.startRow, hoverTarget.startCol);
+      } else {
+        soundEngine.playInvalid();
+      }
+      setDrag(null);
+    };
+
+    const handleCancel = () => setDrag(null);
+
+    window.addEventListener('pointermove', handleMove, { passive: false });
+    window.addEventListener('pointerup', handleUp);
+    window.addEventListener('pointercancel', handleCancel);
+    return () => {
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleUp);
+      window.removeEventListener('pointercancel', handleCancel);
+    };
+  }, [drag, hoverTarget, commitPlacement]);
+
+  const handleRestart = () => {
+    soundEngine.playClick();
+    initRng();
+    setGrid(
+      mode === 'campaign' && campaignLevel
+        ? createEmptyGrid(campaignLevel.obstacole_initiale)
+        : createEmptyGrid()
+    );
+    setTray(generatePieceBatch(rngRef.current, campaignLevel?.culoare_tinta ?? null));
+    setScore(0);
+    setMovesMade(0);
+    setComboStreak(0);
+    setLinesClearedSession(0);
+    setGoalProgress(0);
+    setSecondsLeft(mode === 'campaign' && campaignLevel?.limita_secunde ? campaignLevel.limita_secunde : null);
+    setEndState('none');
+    setEndReason('');
+    setTrapCharges(0);
+    setFogActive(false);
+    if (mode === 'classic') saveClassicSave(null);
+  };
+
+  const handleSendTrap = async (trapType: TrapType) => {
+    if (!roomConnection || !opponent || trapCharges <= 0) return;
+    soundEngine.playTrapSent();
+    setTrapCharges((c) => Math.max(0, c - 1));
+    await roomConnection.sendTrap(profile.name, opponent.id, trapType);
+    const info = TRAP_INFO_RO[trapType];
+    triggerBanner(`⚡ Capcană Trimisă!`);
+    spawnPopup(`${info.emoji} Trimisă lui ${opponent.name}!`, 'pink', 50, 32);
+  };
+
+  const handleCopyAsyncResult = async () => {
+    if (!asyncChallenge) return;
+    const code = encodeAsyncChallenge({
+      seed: asyncChallenge.seed,
+      creatorName: profile.name,
+      targetScore: score,
+      createdAt: Date.now(),
+    });
+    const url = buildChallengeShareUrl(code);
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareFeedback('Link-ul provocării a fost copiat! Trimite-l unui prieten!');
+    } catch {
+      setShareFeedback(`Cod provocare: ${code}`);
+    }
+  };
+
+  const movesLeft =
+    mode === 'campaign' && campaignLevel?.limita_mutari
+      ? Math.max(0, campaignLevel.limita_mutari - movesMade)
+      : null;
+
+  const campaignGoalLabel = useMemo(() => {
+    if (!campaignLevel) return '';
+    switch (campaignLevel.tip_provocare) {
+      case 'colectare_culoare':
+        return `Colectează ${campaignLevel.culoare_tinta ? COLOR_LABELS_RO[campaignLevel.culoare_tinta] : ''}`;
+      case 'scor_tinta':
+        return 'Țintă Scor';
+      case 'combo_linii':
+        return 'Combo-uri 2+ Linii';
+      case 'explozie_culoare':
+        return 'Explozii de Culoare x2';
+      case 'curata_obstacole':
+        return 'Obstacole Distruse';
+    }
+  }, [campaignLevel]);
+
+  const earnedStars = useMemo(() => {
+    if (!campaignLevel) return 0;
+    const [s1, s2, s3] = campaignLevel.prag_stele;
+    if (score >= s3) return 3;
+    if (score >= s2) return 2;
+    if (score >= s1) return 1;
+    return 1;
+  }, [campaignLevel, score]);
+
+  const dragLiftY = drag?.isTouch ? TOUCH_LIFT_OFFSET_Y : MOUSE_LIFT_OFFSET_Y;
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-between', gap: 8 }}>
+      <div className="visually-hidden" aria-live="polite">
+        {liveAnnouncement}
+      </div>
+
+      {/* Top HUD */}
+      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <button
+          type="button"
+          className="icon-pill-btn"
+          onClick={() => {
+            soundEngine.playClick();
+            onExit();
+          }}
+          aria-label="Înapoi la meniu"
+        >
+          <ArrowLeft size={21} aria-hidden="true" />
+        </button>
+
+        {/* Score Pill */}
+        <div
+          className="candy-card"
+          style={{
+            flex: 1,
+            padding: '6px 14px',
+            borderRadius: 18,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <div>
+            <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>SCOR</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.35rem', fontWeight: 700, color: '#FFE259', lineHeight: 1.1 }}>
+              {score}
+            </div>
+          </div>
+
+          {mode === 'classic' && (
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>RECORD</div>
+              <div style={{ fontSize: '0.98rem', fontWeight: 800, color: '#7DD3FC' }}>
+                {Math.max(profile.highScoreClassic, score)}
+              </div>
+            </div>
+          )}
+
+          {mode === 'campaign' && movesLeft !== null && (
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>
+                MUTĂRI RĂMASE
+              </div>
+              <div
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '1.25rem',
+                  fontWeight: 700,
+                  color: movesLeft <= 4 ? '#FF6B8A' : '#7DD3FC',
+                }}
+              >
+                {movesLeft}
+              </div>
+            </div>
+          )}
+
+          {mode === 'campaign' && secondsLeft !== null && (
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>
+                TIMP RĂMAS
+              </div>
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '1.2rem',
+                  fontWeight: 700,
+                  color: secondsLeft <= 15 ? '#FF6B8A' : '#7DD3FC',
+                }}
+              >
+                <Clock size={15} aria-hidden="true" />
+                {secondsLeft}s
+              </div>
+            </div>
+          )}
+
+          {mode === 'async_challenge' && asyncChallenge && (
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>
+                ȚINTĂ ({asyncChallenge.creatorName})
+              </div>
+              <div
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '1.15rem',
+                  fontWeight: 700,
+                  color: score > asyncChallenge.targetScore ? '#4ADE80' : '#FF85B3',
+                }}
+              >
+                {asyncChallenge.targetScore}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div style={{ display: 'flex', gap: 6 }}>
+          {mode === 'campaign' && (
+            <button
+              type="button"
+              className="icon-pill-btn"
+              onClick={() => {
+                soundEngine.playClick();
+                setShowRiddleModal(true);
+              }}
+              aria-label="Vezi ghicitoarea și indiciul"
+            >
+              <HelpCircle size={20} aria-hidden="true" />
+            </button>
+          )}
+          <button
+            type="button"
+            className="icon-pill-btn"
+            onClick={onToggleSound}
+            aria-label={profile.soundEnabled ? 'Dezactivează sunetul' : 'Activează sunetul'}
+          >
+            {profile.soundEnabled ? (
+              <Volume2 size={20} aria-hidden="true" />
+            ) : (
+              <VolumeX size={20} aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </header>
+
+      {/* Campaign Goal Progress Bar */}
+      {mode === 'campaign' && campaignLevel && (
+        <div
+          className="candy-card"
+          style={{ padding: '8px 12px', borderRadius: 16, display: 'flex', flexDirection: 'column', gap: 5 }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8rem', fontWeight: 800 }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              {campaignLevel.culoare_tinta && (
+                <span
+                  className="color-dot"
+                  style={{ background: COLOR_HEX[campaignLevel.culoare_tinta] }}
+                />
+              )}
+              Nivel {campaignLevel.nivel}: {campaignGoalLabel}
+            </span>
+            <span style={{ color: '#FFE259' }}>
+              {Math.min(goalProgress, campaignLevel.cantitate_tinta)} / {campaignLevel.cantitate_tinta}
+            </span>
+          </div>
+          <div
+            style={{
+              height: 8,
+              borderRadius: 999,
+              background: 'rgba(255,255,255,0.12)',
+              overflow: 'hidden',
+            }}
+          >
+            <div
+              style={{
+                width: `${Math.min(100, (goalProgress / campaignLevel.cantitate_tinta) * 100)}%`,
+                height: '100%',
+                borderRadius: 999,
+                background: 'linear-gradient(90deg, #FF6AA3, #FFE259, #4ADE80)',
+                transition: 'width 0.3s ease',
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Multiplayer 1v1 Opponent & Trap Bar */}
+      {mode === 'multiplayer_1v1' && opponent && (
+        <div
+          className="candy-card"
+          style={{
+            padding: '8px 12px',
+            borderRadius: 16,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+            <Swords size={18} color="#FF85B3" aria-hidden="true" />
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>
+                {opponent.name}
+              </div>
+              <div style={{ fontSize: '0.98rem', fontWeight: 900, color: '#FF85B3' }}>
+                {opponent.score} pct
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span
+              style={{
+                fontSize: '0.74rem',
+                fontWeight: 800,
+                color: trapCharges > 0 ? '#FFE259' : 'var(--text-muted)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 3,
+              }}
+            >
+              <Zap size={14} aria-hidden="true" />
+              {trapCharges}
+            </span>
+            {(['gheata', 'blocuri_surpriza', 'ceata_dulce'] as TrapType[]).map((t) => (
+              <button
+                key={t}
+                type="button"
+                disabled={trapCharges <= 0}
+                onClick={() => handleSendTrap(t)}
+                title={TRAP_INFO_RO[t].name}
+                aria-label={`Trimite ${TRAP_INFO_RO[t].name}`}
+                style={{
+                  width: 38,
+                  height: 38,
+                  minWidth: 38,
+                  minHeight: 38,
+                  borderRadius: 12,
+                  fontSize: '1.1rem',
+                  background:
+                    trapCharges > 0
+                      ? 'linear-gradient(155deg, #FF6AA3, #9B36F5)'
+                      : 'rgba(255,255,255,0.08)',
+                  border: '1.5px solid rgba(255,255,255,0.22)',
+                }}
+              >
+                {TRAP_INFO_RO[t].emoji}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 8x8 Candy Board */}
+      <div
+        className={`board-frame ${shaking ? 'shake' : ''} ${colorExplosionFx ? 'color-explosion' : ''}`}
+      >
+        <div ref={boardRef} className="board-grid" role="grid" aria-label="Tabla de joc 8 pe 8">
+          {grid.map((row, r) =>
+            row.map((cell, c) => {
+              const key = `${r},${c}`;
+              const isGhost = hoverTarget?.placedMap.has(key) ?? false;
+              const isLinePreview =
+                (hoverTarget?.previewRows.has(r) || hoverTarget?.previewCols.has(c)) ?? false;
+              const isRecentSnap = cell.placedAt && Date.now() - cell.placedAt < 380;
+              const isRecentTrap = cell.trappedAt && Date.now() - cell.trappedAt < 500;
+
+              return (
+                <div
+                  key={key}
+                  role="gridcell"
+                  className={`board-cell ${isGhost ? 'ghost-valid' : ''} ${
+                    isLinePreview ? 'line-preview' : ''
+                  }`}
+                >
+                  {cell.color && (
+                    <div
+                      className={`candy-block candy-${cell.color} ${
+                        isRecentSnap ? 'block-snap' : ''
+                      } ${isRecentTrap ? 'block-trap-in' : ''}`}
+                    />
+                  )}
+                  {cell.obstacle === 'caramel' && (
+                    <div className="candy-obstacle-caramel" aria-label="Obstacol caramel">
+                      🔒
+                    </div>
+                  )}
+                  {cell.obstacle === 'gheata' && (
+                    <div
+                      className={`candy-obstacle-gheata ${isRecentTrap ? 'block-trap-in' : ''}`}
+                      aria-label="Bloc de gheață"
+                    >
+                      ❄️
+                    </div>
+                  )}
+                  {isGhost && drag && (
+                    <div className={`candy-block candy-${drag.piece.color} ghost-block`} />
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Sweet Fog Trap Overlay */}
+        {fogActive && (
+          <div className="fog-overlay">
+            <span style={{ fontSize: '2.2rem' }}>☁️</span>
+            <span>Ceață Dulce!</span>
+          </div>
+        )}
+
+        {/* FX Layer: Particles, Popups & Celebratory Banners */}
+        <div className="fx-layer">
+          {particles.map((pt) => (
+            <div
+              key={pt.id}
+              className="particle-dot"
+              style={
+                {
+                  left: `${pt.x}%`,
+                  top: `${pt.y}%`,
+                  width: pt.size,
+                  height: pt.size,
+                  background: pt.color,
+                  boxShadow: `0 0 8px ${pt.color}`,
+                  '--dx': `${pt.vx}px`,
+                  '--dy': `${pt.vy}px`,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+
+          {popups.map((pop) => (
+            <div
+              key={pop.id}
+              className={`floating-popup ${pop.accent}`}
+              style={{ left: `${pop.x}%`, top: `${pop.y}%` }}
+            >
+              <div>{pop.text}</div>
+              {pop.subtext && (
+                <div style={{ fontSize: '0.82rem', color: '#FFF', marginTop: 2 }}>{pop.subtext}</div>
+              )}
+            </div>
+          ))}
+
+          {bannerText && <div className="celebration-banner">{bannerText}</div>}
+        </div>
+      </div>
+
+      {/* Bottom 3-Piece Tray */}
+      <div>
+        <div className="tray-container" aria-label="Tava cu piese">
+          {tray.map((piece, idx) => {
+            const isBeingDragged = drag?.trayIndex === idx && drag.isDragging;
+            const playable = piece ? canPieceFitAnywhere(grid, piece) : true;
+            const maxDim = piece
+              ? Math.max(piece.matrix.length, piece.matrix[0].length)
+              : 1;
+            const previewCell = maxDim >= 4 ? 17 : maxDim === 3 ? 21 : 25;
+
+            return (
+              <div
+                key={piece ? piece.id : `empty-${idx}`}
+                className={`tray-slot ${isBeingDragged ? 'dragging-source' : ''} ${
+                  piece && !playable ? 'unplayable' : ''
+                }`}
+                onPointerDown={(e) => handleTrayPointerDown(e, idx)}
+                role={piece ? 'button' : undefined}
+                tabIndex={piece ? 0 : -1}
+                aria-label={
+                  piece
+                    ? `Piesă ${COLOR_LABELS_RO[piece.color]}. Atinge pentru a roti 90 de grade sau trage pe tablă.`
+                    : 'Loc gol în tavă'
+                }
+                onKeyDown={(e) => {
+                  if (piece && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    soundEngine.playRotate();
+                    setTray((prev) =>
+                      prev.map((p, i) => (i === idx && p ? rotatePieceCW(p) : p))
+                    );
+                  }
+                }}
+              >
+                {piece && (
+                  <>
+                    <span className="tray-rotate-badge" aria-hidden="true">
+                      ↻
+                    </span>
+                    <PiecePreview piece={piece} cellSize={previewCell} gap={2} />
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <div
+          style={{
+            textAlign: 'center',
+            fontSize: '0.74rem',
+            color: 'var(--text-muted)',
+            marginTop: 5,
+            fontWeight: 700,
+          }}
+        >
+          Atinge o piesă pentru rotire 90° • Trage pe tablă pentru plasare
+        </div>
+      </div>
+
+      {/* Floating Dragged Piece (lifted above thumb) */}
+      {drag && drag.isDragging && (
+        <div
+          className="drag-overlay-piece"
+          style={{
+            left: drag.x,
+            top: drag.y - dragLiftY,
+          }}
+        >
+          <PiecePreview piece={drag.piece} cellSize={boardCellPx} gap={4} />
+        </div>
+      )}
+
+      {/* Campaign Riddle Quick Modal */}
+      <CandyModal
+        open={showRiddleModal && Boolean(campaignLevel)}
+        title={campaignLevel ? `Ghicitoarea Nivelului ${campaignLevel.nivel}` : ''}
+        onClose={() => setShowRiddleModal(false)}
+      >
+        {campaignLevel && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <p style={{ margin: 0, fontStyle: 'italic', lineHeight: 1.45 }}>
+              „{campaignLevel.ghicitoare}”
+            </p>
+            <div
+              style={{
+                padding: 12,
+                borderRadius: 14,
+                background: 'rgba(74, 222, 128, 0.14)',
+                border: '1px solid rgba(74, 222, 128, 0.35)',
+                fontSize: '0.9rem',
+              }}
+            >
+              💡 <strong>Indiciu:</strong> {campaignLevel.indiciu}
+            </div>
+            <button
+              type="button"
+              className="candy-btn candy-btn-blue"
+              onClick={() => setShowRiddleModal(false)}
+            >
+              Înapoi la Joc
+            </button>
+          </div>
+        )}
+      </CandyModal>
+
+      {/* Victory / Game Over Modal */}
+      <CandyModal
+        open={endState !== 'none'}
+        title={endState === 'victory' ? '🎉 Victorie!' : '😢 Joc Încheiat'}
+        onClose={onExit}
+        closeable={false}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, textAlign: 'center' }}>
+          {endState === 'victory' && mode === 'campaign' && (
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 8 }}>
+              {[1, 2, 3].map((s) => (
+                <Star
+                  key={s}
+                  size={36}
+                  fill={s <= earnedStars ? '#FFE259' : 'transparent'}
+                  color={s <= earnedStars ? '#FFE259' : 'rgba(255,255,255,0.28)'}
+                  aria-hidden="true"
+                />
+              ))}
+            </div>
+          )}
+
+          <p style={{ margin: 0, color: 'var(--text-muted)', fontWeight: 700 }}>{endReason}</p>
+
+          <div
+            style={{
+              padding: 14,
+              borderRadius: 18,
+              background: 'rgba(255, 255, 255, 0.08)',
+              display: 'flex',
+              justifyContent: 'space-around',
+            }}
+          >
+            <div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>SCOR FINAL</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#FFE259' }}>{score}</div>
+            </div>
+            <div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>LINII SPARTE</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#7DD3FC' }}>
+                {linesClearedSession}
+              </div>
+            </div>
+          </div>
+
+          {mode === 'async_challenge' && asyncChallenge && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div
+                style={{
+                  padding: 10,
+                  borderRadius: 14,
+                  background:
+                    score > asyncChallenge.targetScore
+                      ? 'rgba(74, 222, 128, 0.18)'
+                      : 'rgba(255, 106, 163, 0.18)',
+                  fontWeight: 800,
+                }}
+              >
+                {score > asyncChallenge.targetScore ? (
+                  <span>
+                    <Trophy size={16} style={{ verticalAlign: 'middle' }} /> Ai depășit scorul lui{' '}
+                    {asyncChallenge.creatorName} ({asyncChallenge.targetScore} pct)!
+                  </span>
+                ) : (
+                  <span>
+                    Ținta lui {asyncChallenge.creatorName} era {asyncChallenge.targetScore} pct. Mai
+                    încearcă o dată pe aceeași secvență!
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                className="candy-btn candy-btn-gold"
+                onClick={handleCopyAsyncResult}
+              >
+                <Share2 size={18} aria-hidden="true" />
+                Provoacă un Prieten cu Scorul Tău
+              </button>
+              {shareFeedback && (
+                <div style={{ fontSize: '0.82rem', color: '#FFE259', fontWeight: 700 }}>
+                  <Copy size={13} style={{ verticalAlign: 'middle' }} /> {shareFeedback}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+            {endState === 'victory' && mode === 'campaign' && hasNextLevel && onNextLevel && (
+              <button
+                type="button"
+                className="candy-btn candy-btn-green"
+                style={{ width: '100%', fontSize: '1.08rem' }}
+                onClick={() => {
+                  soundEngine.playClick();
+                  onNextLevel();
+                }}
+              >
+                <Sparkles size={19} aria-hidden="true" />
+                Nivelul Următor
+              </button>
+            )}
+
+            {mode !== 'multiplayer_1v1' && (
+              <button
+                type="button"
+                className="candy-btn candy-btn-pink"
+                style={{ width: '100%', fontSize: '1.05rem' }}
+                onClick={handleRestart}
+              >
+                <RotateCcw size={19} aria-hidden="true" />
+                Încearcă din nou
+              </button>
+            )}
+
+            <button
+              type="button"
+              className="candy-btn candy-btn-ghost"
+              style={{ width: '100%' }}
+              onClick={() => {
+                soundEngine.playClick();
+                onExit();
+              }}
+            >
+              Înapoi la Meniu
+            </button>
+          </div>
+        </div>
+      </CandyModal>
+    </div>
+  );
+};

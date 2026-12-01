@@ -1,0 +1,271 @@
+import React, { useState } from 'react';
+import { Cloud, Copy, Download, RefreshCw, Save, Upload } from 'lucide-react';
+import { PlayerProfile } from '../types/game';
+import {
+  exportProfileBackupString,
+  importProfileBackupString,
+  isCloudConfigured,
+  restoreProfileFromCloud,
+  syncProfileToCloud,
+} from '../services/storage';
+import { soundEngine } from '../engine/sound';
+import { CandyModal } from './CandyModal';
+
+interface ProfileModalProps {
+  open: boolean;
+  profile: PlayerProfile;
+  onClose: () => void;
+  onUpdateProfile: (next: PlayerProfile) => void;
+}
+
+export const ProfileModal: React.FC<ProfileModalProps> = ({
+  open,
+  profile,
+  onClose,
+  onUpdateProfile,
+}) => {
+  const [nameInput, setNameInput] = useState(profile.name);
+  const [restorePin, setRestorePin] = useState('');
+  const [backupCodeInput, setBackupCodeInput] = useState('');
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const cloudReady = isCloudConfigured();
+
+  const handleSaveName = () => {
+    const clean = nameInput.trim() || 'Jucător Dulce';
+    soundEngine.playClick();
+    onUpdateProfile({ ...profile, name: clean });
+    setStatusMsg('Numele a fost actualizat!');
+  };
+
+  const handleCopyPin = async () => {
+    soundEngine.playClick();
+    try {
+      await navigator.clipboard.writeText(profile.recoveryCode);
+      setStatusMsg('Codul de recuperare a fost copiat!');
+    } catch {
+      setStatusMsg(`Codul tău este: ${profile.recoveryCode}`);
+    }
+  };
+
+  const handleCloudSync = async () => {
+    soundEngine.playClick();
+    setBusy(true);
+    const result = await syncProfileToCloud({ ...profile, name: nameInput.trim() || profile.name });
+    setStatusMsg(result.message);
+    setBusy(false);
+  };
+
+  const handleCloudRestore = async () => {
+    soundEngine.playClick();
+    setBusy(true);
+    const result = await restoreProfileFromCloud(restorePin);
+    if (result.ok && result.profile) {
+      onUpdateProfile(result.profile);
+      setNameInput(result.profile.name);
+    }
+    setStatusMsg(result.message);
+    setBusy(false);
+  };
+
+  const handleCopyBackup = async () => {
+    soundEngine.playClick();
+    const str = exportProfileBackupString(profile);
+    try {
+      await navigator.clipboard.writeText(str);
+      setStatusMsg('Codul complet de backup a fost copiat în clipboard!');
+    } catch {
+      setBackupCodeInput(str);
+      setStatusMsg('Copiază textul generat în câmpul de mai jos.');
+    }
+  };
+
+  const handleImportBackup = () => {
+    soundEngine.playClick();
+    const imported = importProfileBackupString(backupCodeInput);
+    if (imported) {
+      onUpdateProfile(imported);
+      setNameInput(imported.name);
+      setBackupCodeInput('');
+      setStatusMsg(`Profilul lui ${imported.name} a fost restaurat!`);
+    } else {
+      setStatusMsg('Cod de backup invalid. Verifică dacă ai copiat tot textul.');
+    }
+  };
+
+  return (
+    <CandyModal open={open} title="Profilul Meu &amp; Salvare" onClose={onClose}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {/* Name */}
+        <div>
+          <label
+            htmlFor="player-name-input"
+            style={{ display: 'block', fontSize: '0.84rem', color: 'var(--text-muted)', marginBottom: 6, fontWeight: 700 }}
+          >
+            Nume Jucător
+          </label>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input
+              id="player-name-input"
+              className="candy-input"
+              value={nameInput}
+              maxLength={20}
+              onChange={(e) => setNameInput(e.target.value)}
+              placeholder="Numele tău..."
+            />
+            <button
+              type="button"
+              className="candy-btn candy-btn-green"
+              style={{ padding: '10px 14px', flexShrink: 0 }}
+              onClick={handleSaveName}
+              aria-label="Salvează numele"
+            >
+              <Save size={18} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {/* Recovery PIN */}
+        <div
+          style={{
+            padding: 12,
+            borderRadius: 16,
+            background: 'rgba(255, 255, 255, 0.08)',
+            border: '1px solid rgba(255, 212, 59, 0.3)',
+          }}
+        >
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 4 }}>
+            Cod Unic de Recuperare (PIN fără parolă)
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <code
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: '1.35rem',
+                letterSpacing: '0.16em',
+                color: '#FFE259',
+                fontWeight: 700,
+              }}
+            >
+              {profile.recoveryCode}
+            </code>
+            <button
+              type="button"
+              className="candy-btn candy-btn-ghost"
+              style={{ padding: '7px 12px', fontSize: '0.85rem' }}
+              onClick={handleCopyPin}
+            >
+              <Copy size={15} aria-hidden="true" />
+              Copiază
+            </button>
+          </div>
+        </div>
+
+        {/* Lifetime Stats */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, fontSize: '0.84rem' }}>
+          <div style={{ padding: 10, borderRadius: 14, background: 'rgba(255,255,255,0.06)' }}>
+            <div style={{ color: 'var(--text-muted)' }}>Linii sparte total</div>
+            <div style={{ fontSize: '1.1rem', fontWeight: 900 }}>{profile.totalLinesCleared}</div>
+          </div>
+          <div style={{ padding: 10, borderRadius: 14, background: 'rgba(255,255,255,0.06)' }}>
+            <div style={{ color: 'var(--text-muted)' }}>Explozii Culoare x2</div>
+            <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#FF85B3' }}>
+              {profile.totalColorExplosions}
+            </div>
+          </div>
+        </div>
+
+        {/* Cloud Sync (Firebase Free Spark) */}
+        <div style={{ borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800, marginBottom: 8 }}>
+            <Cloud size={17} color={cloudReady ? '#4ADE80' : '#94A3B8'} aria-hidden="true" />
+            <span>Sincronizare Cloud {cloudReady ? '(Activă)' : '(Mod Local)'}</span>
+          </div>
+          <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+            <button
+              type="button"
+              className="candy-btn candy-btn-blue"
+              style={{ flex: 1, padding: '10px 12px', fontSize: '0.88rem' }}
+              disabled={busy}
+              onClick={handleCloudSync}
+            >
+              <Upload size={16} aria-hidden="true" />
+              Salvează în Cloud
+            </button>
+          </div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input
+              className="candy-input"
+              style={{ fontSize: '0.9rem', textTransform: 'uppercase' }}
+              value={restorePin}
+              onChange={(e) => setRestorePin(e.target.value)}
+              placeholder="Introdu cod PIN pentru restaurare..."
+            />
+            <button
+              type="button"
+              className="candy-btn candy-btn-purple"
+              style={{ padding: '10px 12px', flexShrink: 0, fontSize: '0.88rem' }}
+              disabled={busy}
+              onClick={handleCloudRestore}
+            >
+              <RefreshCw size={16} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {/* Offline Backup String */}
+        <div style={{ borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: 12 }}>
+          <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 6, fontWeight: 700 }}>
+            Transfer rapid fără server (Export / Import)
+          </div>
+          <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+            <button
+              type="button"
+              className="candy-btn candy-btn-ghost"
+              style={{ flex: 1, padding: '8px 12px', fontSize: '0.84rem' }}
+              onClick={handleCopyBackup}
+            >
+              <Download size={15} aria-hidden="true" />
+              Exportă Cod
+            </button>
+          </div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input
+              className="candy-input"
+              style={{ fontSize: '0.82rem' }}
+              value={backupCodeInput}
+              onChange={(e) => setBackupCodeInput(e.target.value)}
+              placeholder="Lipește codul de backup aici..."
+            />
+            <button
+              type="button"
+              className="candy-btn candy-btn-gold"
+              style={{ padding: '8px 12px', flexShrink: 0, fontSize: '0.84rem' }}
+              onClick={handleImportBackup}
+            >
+              Importă
+            </button>
+          </div>
+        </div>
+
+        {statusMsg && (
+          <div
+            role="status"
+            style={{
+              padding: '10px 12px',
+              borderRadius: 12,
+              background: 'rgba(255, 212, 59, 0.16)',
+              border: '1px solid rgba(255, 212, 59, 0.4)',
+              fontSize: '0.86rem',
+              color: '#FFF3B0',
+              fontWeight: 700,
+            }}
+          >
+            {statusMsg}
+          </div>
+        )}
+      </div>
+    </CandyModal>
+  );
+};

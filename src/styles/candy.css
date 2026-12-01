@@ -1,0 +1,738 @@
+:root {
+  --font-display: 'Fredoka', 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --bg-deep: #210738;
+  --bg-mid: #3b125e;
+  --bg-top: #581c87;
+  --card-bg: rgba(45, 16, 74, 0.88);
+  --card-border: rgba(255, 255, 255, 0.16);
+  --text-main: #fff8ff;
+  --text-muted: #d8c2f0;
+  --gold: #ffd43b;
+  --pink: #ff4d8d;
+  --cyan: #38bdf8;
+  --green: #4ade80;
+
+  --target-size: 36px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100dvh;
+  background: radial-gradient(circle at 20% 0%, #6b21a8 0%, #3b125e 45%, #1d0633 100%);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+#root {
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  margin: 0;
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+button {
+  font-family: var(--font-display);
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+  min-block-size: var(--target-size);
+  min-inline-size: var(--target-size);
+  -webkit-user-select: none;
+  user-select: none;
+  transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.12s ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Main portrait shell */
+.app-shell {
+  width: 100%;
+  max-width: 460px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-top: max(10px, env(safe-area-inset-top, 10px));
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 12px));
+  padding-left: max(12px, env(safe-area-inset-left, 12px));
+  padding-right: max(12px, env(safe-area-inset-right, 12px));
+  position: relative;
+}
+
+.app-shell.gameplay-locked {
+  height: 100dvh;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Glossy Candy Buttons */
+.candy-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 18px;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.28);
+  box-shadow:
+    0 5px 0 rgba(0, 0, 0, 0.28),
+    0 10px 20px rgba(0, 0, 0, 0.25),
+    inset 0 2px 1px rgba(255, 255, 255, 0.45);
+}
+
+.candy-btn::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 12px;
+  right: 12px;
+  height: 36%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+.candy-btn-pink {
+  background: linear-gradient(180deg, #ff6aa3 0%, #e11d67 100%);
+}
+.candy-btn-blue {
+  background: linear-gradient(180deg, #4cc9ff 0%, #1d75d8 100%);
+}
+.candy-btn-green {
+  background: linear-gradient(180deg, #52ee87 0%, #16a34a 100%);
+}
+.candy-btn-gold {
+  background: linear-gradient(180deg, #ffe259 0%, #f59e0b 100%);
+  color: #3f1d00;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.candy-btn-purple {
+  background: linear-gradient(180deg, #c06bff 0%, #7e22ce 100%);
+}
+.candy-btn-ghost {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.icon-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Glass Candy Card */
+.candy-card {
+  background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow:
+    0 12px 28px rgba(10, 2, 24, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* 5 Saturated Candy Jelly Blocks */
+.candy-block {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 22%;
+  box-shadow:
+    inset 0 -4px 0 rgba(0, 0, 0, 0.26),
+    inset 0 2px 2px rgba(255, 255, 255, 0.55),
+    0 2px 5px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.candy-block::before {
+  content: '';
+  position: absolute;
+  top: 11%;
+  left: 14%;
+  width: 52%;
+  height: 26%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.52);
+  transform: rotate(-10deg);
+  pointer-events: none;
+}
+
+.candy-block::after {
+  content: '';
+  position: absolute;
+  bottom: 14%;
+  right: 14%;
+  width: 16%;
+  height: 16%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  pointer-events: none;
+}
+
+.candy-rosu {
+  background: linear-gradient(155deg, #ff709e 0%, #f41f62 55%, #b90e47 100%);
+  border: 1.5px solid #ffb3cb;
+}
+
+.candy-albastru {
+  background: linear-gradient(155deg, #62d8ff 0%, #1d9bf0 55%, #0d5bb5 100%);
+  border: 1.5px solid #b5ecff;
+}
+
+.candy-galben {
+  background: linear-gradient(155deg, #fff066 0%, #ffbe1a 55%, #d97706 100%);
+  border: 1.5px solid #fff7b3;
+}
+
+.candy-verde {
+  background: linear-gradient(155deg, #74f7a1 0%, #1ec95f 55%, #117a3b 100%);
+  border: 1.5px solid #c3fbd6;
+}
+
+.candy-mov {
+  background: linear-gradient(155deg, #d78aff 0%, #9b36f5 55%, #6514b8 100%);
+  border: 1.5px solid #ebccff;
+}
+
+/* Obstacles */
+.candy-obstacle-caramel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 22%;
+  background: repeating-linear-gradient(
+    -45deg,
+    #b45309,
+    #b45309 6px,
+    #d97706 6px,
+    #d97706 12px
+  );
+  border: 2px solid #fde68a;
+  box-shadow: inset 0 -4px 0 rgba(69, 26, 3, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+}
+
+.candy-obstacle-gheata {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 22%;
+  background: linear-gradient(145deg, #e0f7ff 0%, #7dd3fc 55%, #0284c7 100%);
+  border: 2px solid #ffffff;
+  box-shadow:
+    inset 0 2px 6px rgba(255, 255, 255, 0.9),
+    inset 0 -3px 0 rgba(3, 105, 161, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+}
+
+/* Board */
+.board-frame {
+  position: relative;
+  width: 100%;
+  max-width: 392px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  padding: 8px;
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06));
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  box-shadow:
+    0 14px 36px rgba(10, 2, 24, 0.5),
+    inset 0 2px 4px rgba(255, 255, 255, 0.2);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.board-frame.shake {
+  animation: boardShake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.board-frame.color-explosion {
+  animation: colorExplosionGlow 0.75s ease-out both;
+}
+
+.board-grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  gap: 4px;
+  background: #1a072e;
+  padding: 5px;
+  border-radius: 17px;
+  box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.55);
+}
+
+.board-cell {
+  position: relative;
+  border-radius: 22%;
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.board-cell.ghost-valid {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.board-cell.line-preview {
+  box-shadow: 0 0 12px rgba(255, 212, 59, 0.9), inset 0 0 8px rgba(255, 255, 255, 0.8);
+}
+
+.ghost-block {
+  width: 100%;
+  height: 100%;
+  opacity: 0.56;
+  transform: scale(0.95);
+  animation: ghostPulse 0.9s ease-in-out infinite alternate;
+}
+
+.block-snap {
+  animation: jellySnap 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.block-trap-in {
+  animation: trapDrop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Piece Tray */
+.tray-container {
+  width: 100%;
+  max-width: 392px;
+  margin: 10px auto 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 10px;
+  border-radius: 22px;
+  background: rgba(31, 9, 54, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.tray-slot {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  min-height: 92px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1.5px dashed rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grab;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.tray-slot:active {
+  cursor: grabbing;
+}
+
+.tray-slot.unplayable {
+  opacity: 0.42;
+  filter: grayscale(0.45);
+}
+
+.tray-slot.dragging-source {
+  opacity: 0.18;
+  transform: scale(0.9);
+}
+
+.tray-rotate-badge {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-size: 11px;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+/* Floating Dragged Piece */
+.drag-overlay-piece {
+  position: fixed;
+  z-index: 900;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.55));
+  will-change: left, top;
+}
+
+/* Particles & Floating Popups */
+.fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 24px;
+  z-index: 40;
+}
+
+.floating-popup {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: popupFloat 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
+}
+
+.floating-popup.gold {
+  color: #ffe259;
+  font-size: 1.45rem;
+}
+
+.floating-popup.rainbow {
+  background: linear-gradient(90deg, #ff709e, #ffe259, #52ee87, #62d8ff, #d78aff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 1.55rem;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
+}
+
+.floating-popup.pink {
+  color: #ff85b3;
+  font-size: 1.35rem;
+}
+
+.floating-popup.cyan {
+  color: #7dd3fc;
+  font-size: 1.3rem;
+}
+
+.floating-popup.danger {
+  color: #fca5a5;
+  font-size: 1.35rem;
+}
+
+.particle-dot {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: particleBurst 0.65s ease-out forwards;
+}
+
+/* Celebratory Banner */
+.celebration-banner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 50;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: #fff;
+  background: linear-gradient(135deg, #ff3b7b 0%, #ffbe1a 50%, #9b36f5 100%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 212, 59, 0.65);
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: bannerPop 1.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Sweet Fog Trap Overlay */
+.fog-overlay {
+  position: absolute;
+  inset: 8px;
+  border-radius: 17px;
+  z-index: 35;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 25% 30%, rgba(255, 214, 238, 0.92), transparent 55%),
+    radial-gradient(circle at 75% 65%, rgba(233, 213, 255, 0.92), transparent 55%),
+    rgba(248, 224, 255, 0.55);
+  backdrop-filter: blur(7px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #4c1d95;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  animation: fogPulse 1.2s ease-in-out infinite alternate;
+}
+
+/* Native <dialog> modal styling (Modern Web Guidance) */
+dialog.candy-dialog {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-main);
+  max-width: min(92vw, 410px);
+  width: 100%;
+  margin: auto;
+  overflow: visible;
+}
+
+dialog.candy-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.candy-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(15, 3, 28, 0.76);
+  backdrop-filter: blur(8px);
+}
+
+dialog.candy-dialog[open] .candy-dialog-inner {
+  animation: dialogPopIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.candy-dialog-inner {
+  background: linear-gradient(165deg, #4b187a 0%, #270b47 100%);
+  border: 2px solid rgba(255, 255, 255, 0.24);
+  border-radius: 26px;
+  padding: 22px 20px;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  max-height: 85dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Inputs */
+.candy-input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  background: rgba(18, 4, 34, 0.65);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  outline: none;
+}
+
+.candy-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(255, 212, 59, 0.25);
+}
+
+/* Color Dot Badge */
+.color-dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  vertical-align: middle;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+}
+
+/* Animations */
+@keyframes jellySnap {
+  0% {
+    transform: scale(0.6);
+  }
+  55% {
+    transform: scale(1.13, 0.9);
+  }
+  80% {
+    transform: scale(0.95, 1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes trapDrop {
+  0% {
+    transform: scale(1.5) rotate(-12deg);
+    opacity: 0.2;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes ghostPulse {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 0.72;
+  }
+}
+
+@keyframes boardShake {
+  10%,
+  90% {
+    transform: translate3d(-2px, 0, 0);
+  }
+  20%,
+  80% {
+    transform: translate3d(4px, -1px, 0);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translate3d(-5px, 1px, 0);
+  }
+  40%,
+  60% {
+    transform: translate3d(5px, 0, 0);
+  }
+}
+
+@keyframes colorExplosionGlow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 212, 59, 0.95), 0 0 40px rgba(255, 77, 141, 0.9);
+  }
+  100% {
+    box-shadow: 0 0 0 18px rgba(255, 212, 59, 0), 0 14px 36px rgba(10, 2, 24, 0.5);
+  }
+}
+
+@keyframes popupFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -20%) scale(0.7);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -55%) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -170%) scale(0.98);
+  }
+}
+
+@keyframes particleBurst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.2);
+  }
+}
+
+@keyframes bannerPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -75%) scale(0.92);
+  }
+}
+
+@keyframes dialogPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes fogPulse {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

@@ -1,0 +1,155 @@
+export type CandyColor = 'rosu' | 'albastru' | 'galben' | 'verde' | 'mov';
+
+export type CellObstacle = 'caramel' | 'gheata';
+
+export interface BoardCell {
+  color: CandyColor | null;
+  obstacle?: CellObstacle;
+  /** Timestamp for bounce/snap animation */
+  placedAt?: number;
+  /** Newly spawned trap animation */
+  trappedAt?: number;
+}
+
+export type Grid = BoardCell[][];
+
+export interface Piece {
+  id: string;
+  shapeId: string;
+  /** 2D matrix of 0/1 */
+  matrix: number[][];
+  color: CandyColor;
+  rotationCount: number;
+}
+
+export type ChallengeType =
+  | 'colectare_culoare'
+  | 'scor_tinta'
+  | 'combo_linii'
+  | 'explozie_culoare'
+  | 'curata_obstacole';
+
+export interface ObstacleCoord {
+  r: number;
+  c: number;
+  tip?: CellObstacle;
+}
+
+export interface CampaignLevel {
+  nivel: number;
+  titlu: string;
+  ghicitoare: string;
+  indiciu: string;
+  tip_provocare: ChallengeType;
+  culoare_tinta: CandyColor | null;
+  cantitate_tinta: number;
+  limita_mutari: number | null;
+  limita_secunde: number | null;
+  obstacole_initiale: ObstacleCoord[];
+  nume_artefact: string;
+  prag_stele: [number, number, number];
+}
+
+export type GameMode = 'classic' | 'campaign' | 'async_challenge' | 'multiplayer_1v1';
+
+export type TrapType = 'gheata' | 'blocuri_surpriza' | 'ceata_dulce';
+
+export interface TrapEvent {
+  id: string;
+  type: TrapType;
+  senderName: string;
+  timestamp: number;
+}
+
+export interface ClearResult {
+  newGrid: Grid;
+  clearedRows: number[];
+  clearedCols: number[];
+  totalLines: number;
+  singleColorLines: CandyColor[];
+  colorCounts: Record<CandyColor, number>;
+  obstaclesCleared: number;
+  pointsEarned: number;
+  hadColorExplosion: boolean;
+  clearedCellCoords: Array<{ r: number; c: number; color: CandyColor }>;
+}
+
+export interface FloatingPopup {
+  id: string;
+  text: string;
+  subtext?: string;
+  x: number; // percentage 0..100
+  y: number; // percentage 0..100
+  accent: 'gold' | 'rainbow' | 'pink' | 'cyan' | 'danger';
+}
+
+export interface Particle {
+  id: string;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  color: string;
+  size: number;
+}
+
+export interface LevelProgress {
+  stars: number; // 0..3
+  bestScore: number;
+  artifactUnlocked: boolean;
+}
+
+export interface PlayerProfile {
+  name: string;
+  recoveryCode: string; // 6-char PIN/code for zero-auth cloud backup
+  highScoreClassic: number;
+  totalLinesCleared: number;
+  totalColorExplosions: number;
+  multiplayerWins: number;
+  asyncBestScore: number;
+  campaignProgress: Record<number, LevelProgress>;
+  soundEnabled: boolean;
+  updatedAt: number;
+}
+
+export interface SavedClassicState {
+  grid: Grid;
+  tray: (Piece | null)[];
+  score: number;
+  moves: number;
+  comboStreak: number;
+}
+
+export interface AsyncChallengeData {
+  seed: string;
+  creatorName: string;
+  targetScore: number;
+  createdAt: number;
+}
+
+export interface MultiplayerPlayerState {
+  id: string;
+  name: string;
+  score: number;
+  linesCleared: number;
+  alive: boolean;
+  ready: boolean;
+  lastUpdated: number;
+}
+
+export interface MultiplayerRoomState {
+  code: string;
+  status: 'waiting' | 'playing' | 'finished';
+  seed: string;
+  hostId: string;
+  players: Record<string, MultiplayerPlayerState>;
+  traps: Array<{
+    id: string;
+    fromId: string;
+    fromName: string;
+    toId: string;
+    type: TrapType;
+    timestamp: number;
+  }>;
+  createdAt: number;
+}
