@@ -11,6 +11,7 @@
 
 class CandyAudioEngine {
   private ctx: AudioContext | null = null;
+  private sfxMaster: GainNode | null = null;
   private enabled = true;
   private unlocked = false;
 
@@ -30,6 +31,16 @@ class CandyAudioEngine {
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (AudioCtx) {
         this.ctx = new AudioCtx();
+        const master = this.ctx.createGain();
+        // Punchy SFX boost so marimba, bells, and ice cracks cut clearly over background music on iPhone
+        master.gain.value = 2.4;
+        const limiter = this.ctx.createDynamicsCompressor();
+        limiter.threshold.value = -6;
+        limiter.knee.value = 12;
+        limiter.ratio.value = 8;
+        master.connect(limiter);
+        limiter.connect(this.ctx.destination);
+        this.sfxMaster = master;
       }
     }
     return this.ctx;
@@ -86,7 +97,7 @@ class CandyAudioEngine {
     gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
 
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.sfxMaster ?? ctx.destination);
 
     osc.start(start);
     osc.stop(start + duration + 0.03);
@@ -122,7 +133,7 @@ class CandyAudioEngine {
 
     src.connect(filter);
     filter.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.sfxMaster ?? ctx.destination);
 
     src.start(start);
   }

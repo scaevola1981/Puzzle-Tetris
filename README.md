@@ -62,7 +62,11 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 10 — Coloană Sonoră MP3 Reală pe Fundal
+### Iterația 11 — Mixaj Audio Echilibrat pentru iOS Safari (SFX puternice + Muzică discretă)
+- Rutat `muzica.mp3` printr-un Web Audio `GainNode` (18%) pentru a controla real volumul muzicii pe iPhone (unde iOS ignoră `audio.volume`).
+- Amplificat volumul tuturor efectelor sonore (`sound.ts` cu `GainNode` 2.4× + `DynamicsCompressorNode` anti-distorsiune) astfel încât *Marimba Caldă*, *Picătură Dulce*, *Clopoțel Vesel*, *Explozie de Stele* și *Gheață Spartă* să se audă clar peste muzică.
+
+### Iterația 10 — Coloană Sonoră MP3 Reală pe Fundal (`1afe2f6`)
 - Integrată melodia MP3 `public/audio/muzica.mp3` în `src/engine/music.ts` (loop automat, volum echilibrat 26%, pauză automată când aplicația trece în background pe iPhone, cache offline în `sw.js` v12).
 
 ### Iterația 9 — Muzică de Fundal & Control Audio Complet (`fc99371`)
