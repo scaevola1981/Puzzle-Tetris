@@ -371,7 +371,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       setPopups((prev) => [...prev.slice(-6), { id, text, subtext, x, y, accent }]);
       window.setTimeout(() => {
         setPopups((prev) => prev.filter((p) => p.id !== id));
-      }, 1200);
+      }, 1440);
     },
     []
   );
@@ -380,13 +380,13 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     setShaking(false);
     requestAnimationFrame(() => {
       setShaking(true);
-      window.setTimeout(() => setShaking(false), 420);
+      window.setTimeout(() => setShaking(false), 500);
     });
   }, []);
 
   const triggerBanner = useCallback((text: string) => {
     setBannerText(text);
-    window.setTimeout(() => setBannerText((curr) => (curr === text ? null : curr)), 1350);
+    window.setTimeout(() => setBannerText((curr) => (curr === text ? null : curr)), 1620);
   }, []);
 
   // Process incoming Multiplayer traps
@@ -538,7 +538,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       window.setTimeout(() => {
         const ids = new Set(created.map((p) => p.id));
         setParticles((prev) => prev.filter((p) => !ids.has(p.id)));
-      }, 700);
+      }, 900);
     },
     []
   );
@@ -572,7 +572,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         window.setTimeout(() => {
           const ids = new Set(newBeams.map((b) => b.id));
           setClearBeams((prev) => prev.filter((b) => !ids.has(b.id)));
-        }, 520);
+        }, 620);
 
         if (result.obstaclesCleared > 0) {
           soundEngine.playObstacleBreak();
@@ -583,7 +583,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           voiceEngine.speak('color_explosion');
           triggerShake();
           setColorExplosionFx(true);
-          window.setTimeout(() => setColorExplosionFx(false), 800);
+          window.setTimeout(() => setColorExplosionFx(false), 960);
           triggerBanner('🌈 Explozie de Culoare! x2');
           spawnPopup(`+${result.pointsEarned}`, 'rainbow', 50, 40, 'Culoare Perfectă! x2');
           setLiveAnnouncement(`Explozie de culoare! Ai câștigat ${result.pointsEarned} puncte.`);
@@ -1194,8 +1194,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({
               const isGhost = hoverTarget?.placedMap.has(key) ?? false;
               const isLinePreview =
                 (hoverTarget?.previewRows.has(r) || hoverTarget?.previewCols.has(c)) ?? false;
-              const isRecentSnap = cell.placedAt && Date.now() - cell.placedAt < 380;
-              const isRecentTrap = cell.trappedAt && Date.now() - cell.trappedAt < 500;
+              const isRecentSnap = cell.placedAt && Date.now() - cell.placedAt < 460;
+              const isRecentTrap = cell.trappedAt && Date.now() - cell.trappedAt < 600;
 
               return (
                 <div
@@ -1346,7 +1346,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                       key={`${piece.id}-${piece.rotationCount}`}
                       className={piece.rotationCount > 0 ? 'piece-rotate-pop' : 'tray-spawn-in'}
                       style={{
-                        animationDelay: piece.rotationCount === 0 ? `${idx * 55}ms` : '0ms',
+                        animationDelay: piece.rotationCount === 0 ? `${idx * 66}ms` : '0ms',
                         pointerEvents: 'none',
                       }}
                     >

@@ -323,11 +323,11 @@ button:disabled {
 }
 
 .board-frame.shake {
-  animation: boardShake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  animation: boardShake 0.46s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 
 .board-frame.color-explosion {
-  animation: colorExplosionGlow 0.75s ease-out both;
+  animation: colorExplosionGlow 0.9s ease-out both;
 }
 
 .board-grid {
@@ -363,15 +363,15 @@ button:disabled {
   height: 100%;
   opacity: 0.56;
   transform: scale(0.95);
-  animation: ghostPulse 0.9s ease-in-out infinite alternate;
+  animation: ghostPulse 1.08s ease-in-out infinite alternate;
 }
 
 .block-snap {
-  animation: jellySnap 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: jellySnap 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 .block-trap-in {
-  animation: trapDrop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: trapDrop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 /* Piece Tray */
@@ -460,7 +460,7 @@ button:disabled {
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
-  animation: popupFloat 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: popupFloat 1.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   text-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
 }
 
@@ -497,7 +497,7 @@ button:disabled {
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  animation: particleBurst 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: particleBurst 0.86s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Luminous Line-Clear Energy Beams */
@@ -516,7 +516,7 @@ button:disabled {
     rgba(255, 255, 255, 0) 100%
   );
   box-shadow: 0 0 20px rgba(255, 226, 89, 0.9), 0 0 36px rgba(255, 106, 163, 0.7);
-  animation: beamSweepX 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: beamSweepX 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .clear-beam-col {
@@ -534,19 +534,19 @@ button:disabled {
     rgba(255, 255, 255, 0) 100%
   );
   box-shadow: 0 0 20px rgba(98, 216, 255, 0.9), 0 0 36px rgba(255, 226, 89, 0.7);
-  animation: beamSweepY 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: beamSweepY 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .piece-rotate-pop {
-  animation: pieceRotatePop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: pieceRotatePop 0.29s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 .tray-spawn-in {
-  animation: traySpawnIn 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: traySpawnIn 0.41s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 .score-pop {
-  animation: scorePop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: scorePop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 /* Celebratory Banner */
@@ -567,7 +567,7 @@ button:disabled {
   border: 2px solid rgba(255, 255, 255, 0.75);
   white-space: nowrap;
   pointer-events: none;
-  animation: bannerPop 1.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: bannerPop 1.56s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
 /* Sweet Fog Trap Overlay */
@@ -590,7 +590,7 @@ button:disabled {
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 1.15rem;
-  animation: fogPulse 1.2s ease-in-out infinite alternate;
+  animation: fogPulse 1.44s ease-in-out infinite alternate;
 }
 
 /* Native <dialog> modal styling (Modern Web Guidance) */
@@ -617,7 +617,7 @@ dialog.candy-dialog::backdrop {
 }
 
 dialog.candy-dialog[open] .candy-dialog-inner {
-  animation: dialogPopIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: dialogPopIn 0.29s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 .candy-dialog-inner {

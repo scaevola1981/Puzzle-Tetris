@@ -62,7 +62,10 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 7 — Paletă Audio Personalizată & Animații Fluide
+### Iterația 8 — Ritm Animații -20% (mai fluide și mai clare)
+- Încetinite cu 20% toate animațiile vizuale (`jellySnap`, fasciculele de spargere linii, particulele, popup-urile de scor, bannerele, rotirea pieselor, apariția tăvii și dialogurile) și sincronizate timeout-urile aferente.
+
+### Iterația 7 — Paletă Audio Personalizată & Animații Fluide (`0f1baa0`)
 - Integrată paleta de sunete aleasă din Laboratorul de Sunete (`src/engine/sound.ts`): **Marimba Caldă** la plasare (cu ridicare de ton pe streak), **Picătură Dulce** la rotire 90°, **Clopoțel Vesel** la 1 linie, **Explozie de Stele** la combo 2–3+ linii, **Curcubeu Magic** la Explozie de Culoare ×2 și **Gheață Spartă** la distrugerea obstacolelor.
 - Adăugate animații noi fluide în `candy.css` și `GameScreen.tsx`: fascicule luminoase pe rândurile/coloanele sparte, pop elastic la rotirea pieselor, apariție secvențială a tăvii noi și puls animat pe scor.
 
