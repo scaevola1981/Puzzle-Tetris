@@ -62,7 +62,12 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 12 — Mixer Audio (+ / −) pe Butonul de Sunet
+### Iterația 13 — VFX stil Block Blast (Previzualizare Culoare, Cuburi Sparte, Scor Curcubeu & Combo Hero)
+- **Previzualizare dinamică de culoare pe linii:** când tragi o piesă peste o poziție ce completează un rând/coloană, toate blocurile de pe acea linie se luminează în culoarea piesei tale.
+- **Spargere în mini-cuburi lucioase** cu rotație și gravitație + fascicul luminos colorat exact în culoarea piesei plasate.
+- **Scor animat care urcă fluid** (`requestAnimationFrame`) + gradient curcubeu la Combo Streak sau Record nou, emblemă mare lucioasă **`Combo 2 / 3`** și contur neon pe slotul activ din tavă.
+
+### Iterația 12 — Mixer Audio (+ / −) pe Butonul de Sunet (`84119b3`)
 - Apăsarea butonului de sunet (`🔊`) din Ecranul Principal sau direct din timpul jocului deschide **Control Sunet & Volum** (`AudioMixerModal.tsx`) cu butoane tactile **`−` / `+`** (0%–100%) separate pentru **Efecte Joc (VFX / SFX)** și **Muzică de Fundal**, plus toggle rapid **Voce Încurajatoare** și **Mut / Pornește Tot**.
 
 ### Iterația 11 — Mixaj Audio Echilibrat pentru iOS Safari (SFX puternice + Muzică discretă) (`6215dc3`)

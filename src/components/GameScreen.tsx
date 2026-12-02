@@ -144,6 +144,31 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     }
     return 0;
   });
+  const [displayScore, setDisplayScore] = useState<number>(score);
+
+  // Smooth rolling score counter animation (like Block Blast)
+  useEffect(() => {
+    if (displayScore === score) return;
+    if (score < displayScore) {
+      setDisplayScore(score);
+      return;
+    }
+    let rafId = 0;
+    const step = () => {
+      setDisplayScore((curr) => {
+        if (curr >= score) return score;
+        const diff = score - curr;
+        const inc = Math.max(1, Math.ceil(diff * 0.18));
+        const next = Math.min(score, curr + inc);
+        if (next < score) {
+          rafId = requestAnimationFrame(step);
+        }
+        return next;
+      });
+    };
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [score, displayScore]);
 
   const [movesMade, setMovesMade] = useState<number>(() => {
     if (mode === 'classic' && resumeClassic) {
@@ -169,10 +194,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const [shaking, setShaking] = useState(false);
   const [colorExplosionFx, setColorExplosionFx] = useState(false);
   const [bannerText, setBannerText] = useState<string | null>(null);
+  const [comboHero, setComboHero] = useState<{ id: string; count: number } | null>(null);
   const [popups, setPopups] = useState<FloatingPopup[]>([]);
-  const [particles, setParticles] = useState<Particle[]>([]);
+  const [particles, setParticles] = useState<Array<Particle & { rot: number }>>([]);
   const [clearBeams, setClearBeams] = useState<
-    Array<{ id: string; axis: 'row' | 'col'; index: number }>
+    Array<{ id: string; axis: 'row' | 'col'; index: number; hex: string }>
   >([]);
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
 
@@ -514,27 +540,28 @@ export const GameScreen: React.FC<GameScreenProps> = ({
 
   const spawnParticles = useCallback(
     (cells: Array<{ r: number; c: number; color: keyof typeof COLOR_HEX }>) => {
-      const created: Particle[] = [];
-      const capped = cells.slice(0, 20);
+      const created: Array<Particle & { rot: number }> = [];
+      const capped = cells.slice(0, 24);
       for (const cell of capped) {
         const cx = ((cell.c + 0.5) / BOARD_SIZE) * 100;
         const cy = ((cell.r + 0.5) / BOARD_SIZE) * 100;
         const hex = COLOR_HEX[cell.color];
-        for (let i = 0; i < 3; i++) {
+        for (let i = 0; i < 4; i++) {
           const angle = Math.random() * Math.PI * 2;
-          const dist = 26 + Math.random() * 44;
+          const dist = 28 + Math.random() * 56;
           created.push({
             id: `pt_${Date.now()}_${cell.r}_${cell.c}_${i}_${Math.random()}`,
             x: cx,
             y: cy,
             vx: Math.cos(angle) * dist,
-            vy: Math.sin(angle) * dist,
+            vy: Math.sin(angle) * dist + 18, // subtle gravity arc
             color: hex,
             size: 6 + Math.random() * 6,
+            rot: Math.round((Math.random() - 0.5) * 320),
           });
         }
       }
-      setParticles((prev) => [...prev.slice(-40), ...created]);
+      setParticles((prev) => [...prev.slice(-56), ...created]);
       window.setTimeout(() => {
         const ids = new Set(created.map((p) => p.id));
         setParticles((prev) => prev.filter((p) => !ids.has(p.id)));
@@ -562,11 +589,22 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       if (result.totalLines > 0) {
         spawnParticles(result.clearedCellCoords);
 
-        // Luminous energy beam sweep across every cleared row & column
+        // Luminous color-matched energy beam sweep across every cleared row & column
         const beamNow = Date.now();
-        const newBeams: Array<{ id: string; axis: 'row' | 'col'; index: number }> = [
-          ...result.clearedRows.map((r) => ({ id: `br_${beamNow}_${r}`, axis: 'row' as const, index: r })),
-          ...result.clearedCols.map((c) => ({ id: `bc_${beamNow}_${c}`, axis: 'col' as const, index: c })),
+        const beamHex = COLOR_HEX[piece.color];
+        const newBeams: Array<{ id: string; axis: 'row' | 'col'; index: number; hex: string }> = [
+          ...result.clearedRows.map((r) => ({
+            id: `br_${beamNow}_${r}`,
+            axis: 'row' as const,
+            index: r,
+            hex: beamHex,
+          })),
+          ...result.clearedCols.map((c) => ({
+            id: `bc_${beamNow}_${c}`,
+            axis: 'col' as const,
+            index: c,
+            hex: beamHex,
+          })),
         ];
         setClearBeams((prev) => [...prev, ...newBeams]);
         window.setTimeout(() => {
@@ -576,6 +614,16 @@ export const GameScreen: React.FC<GameScreenProps> = ({
 
         if (result.obstaclesCleared > 0) {
           soundEngine.playObstacleBreak();
+        }
+
+        // Big glossy "Combo 2 / 3" hero badge on consecutive streak or multi-line clear
+        if (nextCombo >= 2 || result.totalLines >= 2) {
+          const badgeId = `cmb_${beamNow}`;
+          const badgeCount = Math.max(nextCombo, result.totalLines);
+          setComboHero({ id: badgeId, count: badgeCount });
+          window.setTimeout(() => {
+            setComboHero((curr) => (curr?.id === badgeId ? null : curr));
+          }, 1480);
         }
 
         if (result.hadColorExplosion) {
@@ -930,17 +978,21 @@ export const GameScreen: React.FC<GameScreenProps> = ({
             <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>SCOR</div>
             <div
               key={score}
-              className={score > 0 ? 'score-pop' : undefined}
+              className={`${score > 0 ? 'score-pop' : ''} ${
+                comboStreak >= 2 || (mode === 'classic' && score > 0 && score >= profile.highScoreClassic)
+                  ? 'score-rainbow'
+                  : ''
+              }`}
               style={{
                 fontFamily: 'var(--font-display)',
-                fontSize: '1.35rem',
+                fontSize: '1.42rem',
                 fontWeight: 700,
                 color: '#FFE259',
                 lineHeight: 1.1,
                 transformOrigin: 'left center',
               }}
             >
-              {score}
+              {displayScore}
             </div>
           </div>
 
@@ -1207,7 +1259,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                 >
                   {cell.color && (
                     <div
-                      className={`candy-block candy-${cell.color} ${
+                      className={`candy-block candy-${
+                        isLinePreview && drag ? drag.piece.color : cell.color
+                      } ${isLinePreview ? 'line-preview-tint' : ''} ${
                         isRecentSnap ? 'block-snap' : ''
                       } ${isRecentTrap ? 'block-trap-in' : ''}`}
                     />
@@ -1250,8 +1304,10 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                 key={beam.id}
                 className="clear-beam-row"
                 style={{
-                  top: `${((beam.index + 0.15) / BOARD_SIZE) * 100}%`,
-                  height: `${(0.7 / BOARD_SIZE) * 100}%`,
+                  top: `${((beam.index + 0.08) / BOARD_SIZE) * 100}%`,
+                  height: `${(0.84 / BOARD_SIZE) * 100}%`,
+                  background: `linear-gradient(90deg, transparent 0%, ${beam.hex}ee 22%, #ffffff 50%, ${beam.hex}ee 78%, transparent 100%)`,
+                  boxShadow: `0 0 24px ${beam.hex}, 0 0 42px ${beam.hex}aa`,
                 }}
               />
             ) : (
@@ -1259,8 +1315,10 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                 key={beam.id}
                 className="clear-beam-col"
                 style={{
-                  left: `${((beam.index + 0.15) / BOARD_SIZE) * 100}%`,
-                  width: `${(0.7 / BOARD_SIZE) * 100}%`,
+                  left: `${((beam.index + 0.08) / BOARD_SIZE) * 100}%`,
+                  width: `${(0.84 / BOARD_SIZE) * 100}%`,
+                  background: `linear-gradient(180deg, transparent 0%, ${beam.hex}ee 22%, #ffffff 50%, ${beam.hex}ee 78%, transparent 100%)`,
+                  boxShadow: `0 0 24px ${beam.hex}, 0 0 42px ${beam.hex}aa`,
                 }}
               />
             )
@@ -1277,9 +1335,10 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                   width: pt.size,
                   height: pt.size,
                   background: pt.color,
-                  boxShadow: `0 0 8px ${pt.color}`,
+                  boxShadow: `0 0 10px ${pt.color}`,
                   '--dx': `${pt.vx}px`,
                   '--dy': `${pt.vy}px`,
+                  '--rot': `${pt.rot}deg`,
                 } as React.CSSProperties
               }
             />
@@ -1298,7 +1357,13 @@ export const GameScreen: React.FC<GameScreenProps> = ({
             </div>
           ))}
 
-          {bannerText && <div className="celebration-banner">{bannerText}</div>}
+          {comboHero && (
+            <div key={comboHero.id} className="combo-badge-hero">
+              Combo<span className="combo-num">{comboHero.count}</span>
+            </div>
+          )}
+
+          {bannerText && !comboHero && <div className="celebration-banner">{bannerText}</div>}
         </div>
       </div>
 

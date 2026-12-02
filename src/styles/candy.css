@@ -355,7 +355,16 @@ button:disabled {
 }
 
 .board-cell.line-preview {
-  box-shadow: 0 0 12px rgba(255, 212, 59, 0.9), inset 0 0 8px rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.85), inset 0 0 8px rgba(255, 255, 255, 0.75);
+}
+
+.line-preview-tint {
+  filter: brightness(1.22) saturate(1.25);
+  box-shadow:
+    0 0 14px rgba(255, 255, 255, 0.78),
+    inset 0 2px 3px rgba(255, 255, 255, 0.75),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+  animation: linePreviewPulse 0.75s ease-in-out infinite alternate;
 }
 
 .ghost-block {
@@ -419,8 +428,15 @@ button:disabled {
 }
 
 .tray-slot.dragging-source {
-  opacity: 0.18;
-  transform: scale(0.9);
+  opacity: 0.92;
+  border: 2px solid #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.55), inset 0 0 12px rgba(56, 189, 248, 0.28);
+  transform: scale(0.95);
+}
+
+.tray-slot.dragging-source > * {
+  opacity: 0.14;
 }
 
 .tray-rotate-badge {
@@ -495,9 +511,45 @@ button:disabled {
 
 .particle-dot {
   position: absolute;
-  border-radius: 50%;
+  border-radius: 3px;
   pointer-events: none;
-  animation: particleBurst 0.86s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  animation: particleShardBurst 0.86s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.score-rainbow {
+  background: linear-gradient(90deg, #62d8ff 0%, #74f7a1 32%, #ffe259 64%, #ff709e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  filter: drop-shadow(0 0 10px rgba(98, 216, 255, 0.55));
+}
+
+.combo-badge-hero {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 55;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 2.05rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: #ffffff;
+  -webkit-text-stroke: 2px #1e1b4b;
+  text-shadow:
+    0 4px 0 #1e1b4b,
+    0 0 24px rgba(255, 212, 59, 0.95),
+    0 0 42px rgba(255, 106, 163, 0.75);
+  animation: comboHeroPop 1.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.combo-badge-hero .combo-num {
+  color: #ffe259;
+  font-size: 2.55rem;
+  margin-left: 6px;
 }
 
 /* Luminous Line-Clear Energy Beams */
@@ -740,14 +792,50 @@ dialog.candy-dialog[open] .candy-dialog-inner {
   }
 }
 
-@keyframes particleBurst {
+@keyframes particleShardBurst {
   0% {
     opacity: 1;
-    transform: translate(0, 0) scale(1);
+    transform: translate(0, 0) rotate(0deg) scale(1.1);
+  }
+  70% {
+    opacity: 0.95;
   }
   100% {
     opacity: 0;
-    transform: translate(var(--dx), var(--dy)) scale(0.2);
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.25);
+  }
+}
+
+@keyframes linePreviewPulse {
+  from {
+    transform: scale(0.96);
+    filter: brightness(1.12) saturate(1.2);
+  }
+  to {
+    transform: scale(1.03);
+    filter: brightness(1.32) saturate(1.35);
+  }
+}
+
+@keyframes comboHeroPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -35%) scale(0.45);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -52%) scale(1.16);
+  }
+  38% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(-50%, -54%) scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -85%) scale(0.9);
   }
 }
 
