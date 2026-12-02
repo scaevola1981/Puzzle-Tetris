@@ -62,7 +62,11 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 15 — Clasament Global Top 10, Provocarea Zilei & Campanie Extinsă (20 Niveluri)
+### Iterația 16 — Scop General: Puzzle-ul „Castelul Bomboanelor” (20 piese 5×4)
+- Creat tabloul ilustrat `public/icons/castel-puzzle.svg` și componenta interactivă `CastlePuzzleBoard.tsx` (grilă 5×4 = 20 de piese legate direct de cele 20 de niveluri ale Campaniei).
+- Afișat ca **scop general** pe Ecranul Principal (preview compact) și ca puzzle complet interactiv în Campanie (fiecare nivel câștigat descoperă o nouă piesă din Castel, iar la Victorie apare badge-ul *„🧩 Piesa #N adăugată la Castelul Bomboanelor!”*).
+
+### Iterația 15 — Clasament Global Top 10, Provocarea Zilei & Campanie Extinsă (20 Niveluri) (`297ee8f`)
 - **🏆 Clasament Global Live (`LeaderboardScreen.tsx` & `leaderboard.ts`):** Top 10 prin Firebase pe 3 categorii (*Clasic*, *1v1 Live*, *Zilnic*) cu medalii 🥇🥈🥉, evidențierea jucătorului curent și actualizare automată la recorduri noi + reguli noi în `database.rules.json`.
 - **📅 Provocarea Zilei (`daily_challenge`):** tablă și secvență de piese deterministe identice pentru toți jucătorii în fiecare zi (`DAILY-YYYY-MM-DD`), țintă zilnică `1.200 pct` și **Streak Zilnic 🔥**.
 - **🗺️ Campanie Extinsă (20 Niveluri & 20 Artefacte):** dublat `public/ghicitori.json` (Nivelurile 11–20) cu 10 ghicitori și 10 artefacte noi în **Codex**.

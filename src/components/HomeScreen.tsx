@@ -19,6 +19,7 @@ import {
 import { PlayerProfile } from '../types/game';
 import { soundEngine } from '../engine/sound';
 import { getTodayDateKey } from '../services/leaderboard';
+import { CastlePuzzleBoard } from './CastlePuzzleBoard';
 
 interface HomeScreenProps {
   profile: PlayerProfile;
@@ -229,6 +230,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Overarching Goal: Castelul Bomboanelor (20-piece puzzle) */}
+      <CastlePuzzleBoard
+        profile={profile}
+        totalPieces={totalLevels || 20}
+        compact
+        onOpenCampaign={() => {
+          soundEngine.playClick();
+          onOpenCampaign();
+        }}
+      />
 
       {/* Main Mode Buttons */}
       <nav aria-label="Moduri de joc" style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>

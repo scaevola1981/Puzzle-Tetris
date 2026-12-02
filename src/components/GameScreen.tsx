@@ -1552,17 +1552,34 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, textAlign: 'center' }}>
           {endState === 'victory' && mode === 'campaign' && (
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 8 }}>
-              {[1, 2, 3].map((s) => (
-                <Star
-                  key={s}
-                  size={36}
-                  fill={s <= earnedStars ? '#FFE259' : 'transparent'}
-                  color={s <= earnedStars ? '#FFE259' : 'rgba(255,255,255,0.28)'}
-                  aria-hidden="true"
-                />
-              ))}
-            </div>
+            <>
+              <div style={{ display: 'flex', justifyContent: 'center', gap: 8 }}>
+                {[1, 2, 3].map((s) => (
+                  <Star
+                    key={s}
+                    size={36}
+                    fill={s <= earnedStars ? '#FFE259' : 'transparent'}
+                    color={s <= earnedStars ? '#FFE259' : 'rgba(255,255,255,0.28)'}
+                    aria-hidden="true"
+                  />
+                ))}
+              </div>
+              {campaignLevel && (
+                <div
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: 14,
+                    background: 'rgba(192, 107, 255, 0.22)',
+                    border: '1.5px solid rgba(255, 212, 59, 0.5)',
+                    fontSize: '0.86rem',
+                    fontWeight: 800,
+                    color: '#FFE259',
+                  }}
+                >
+                  🧩 Piesa #{campaignLevel.nivel} adăugată la Castelul Bomboanelor!
+                </div>
+              )}
+            </>
           )}
 
           <p style={{ margin: 0, color: 'var(--text-muted)', fontWeight: 700 }}>{endReason}</p>

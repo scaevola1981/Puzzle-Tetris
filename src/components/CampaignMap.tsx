@@ -17,6 +17,7 @@ import { COLOR_HEX, COLOR_LABELS_RO, getCampaignRandomBlockCount } from '../engi
 import { TRAP_INFO_RO } from '../services/multiplayer';
 import { soundEngine } from '../engine/sound';
 import { CandyModal } from './CandyModal';
+import { CastlePuzzleBoard } from './CastlePuzzleBoard';
 
 const ARTIFACT_ICONS = [
   '💧', '🍒', '☀️', '🍀', '⚡', '❄️', '🌈', '👑', '🗝️', '🏆',
@@ -144,6 +145,16 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
           Codex ({artifacts.length}/{levels.length || 10})
         </button>
       </div>
+
+      {/* Full Interactive 5x4 Castle Puzzle Goal */}
+      {activeTab === 'map' && (
+        <CastlePuzzleBoard
+          profile={profile}
+          totalPieces={levels.length || 20}
+          levels={levels}
+          onSelectLevel={openLevel}
+        />
+      )}
 
       {/* Artifacts Shelf (Map quick preview) */}
       {activeTab === 'map' && artifacts.length > 0 && (
