@@ -102,10 +102,23 @@ export const App: React.FC = () => {
     }
   }, []);
 
-  // Register Service Worker for PWA offline caching
+  // Register Service Worker for PWA offline caching & auto-refresh when a new version activates
   useEffect(() => {
     if ('serviceWorker' in navigator && import.meta.env.PROD) {
-      navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
+      let reloaded = false;
+      const onControllerChange = () => {
+        if (reloaded) return;
+        reloaded = true;
+        window.location.reload();
+      };
+      navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
+      navigator.serviceWorker
+        .register(`${import.meta.env.BASE_URL}sw.js`)
+        .then((reg) => reg.update().catch(() => {}))
+        .catch(() => {});
+      return () => {
+        navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+      };
     }
   }, []);
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bomboane-bloc-v7';
+const CACHE_NAME = 'bomboane-bloc-v8';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -32,13 +32,21 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for ghicitori.json so edits show immediately while still working offline
-  if (url.pathname.endsWith('/ghicitori.json')) {
+  // Network-first for HTML navigations and ghicitori.json so updates appear immediately on iOS PWA
+  const isHtmlOrRiddles =
+    request.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('/ghicitori.json');
+
+  if (isHtmlOrRiddles) {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
           return response;
         })
         .catch(() => caches.match(request))
@@ -46,7 +54,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first with background update for app shell and static assets
+  // Cache-first with background update for hashed JS/CSS/icons/audio assets
   event.respondWith(
     caches.match(request).then((cached) => {
       const networkFetch = fetch(request)
