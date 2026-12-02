@@ -119,25 +119,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
       {/* Hero Logo */}
       <section style={{ textAlign: 'center', padding: '4px 0' }}>
-        <div
-          aria-hidden="true"
+        <img
+          src={`${import.meta.env.BASE_URL}icons/logo.svg`}
+          alt="Logo Bomboane Bloc"
+          width={98}
+          height={98}
           style={{
-            display: 'inline-grid',
-            gridTemplateColumns: 'repeat(2, 34px)',
-            gap: 6,
-            padding: 10,
-            borderRadius: 20,
-            background: 'rgba(255, 255, 255, 0.12)',
-            border: '2px solid rgba(255, 255, 255, 0.25)',
-            boxShadow: '0 10px 26px rgba(0, 0, 0, 0.35)',
-            marginBottom: 12,
+            width: 98,
+            height: 98,
+            borderRadius: 24,
+            display: 'block',
+            margin: '0 auto 12px',
+            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(255, 106, 163, 0.35)',
           }}
-        >
-          <div className="candy-block candy-rosu" style={{ width: 34, height: 34 }} />
-          <div className="candy-block candy-galben" style={{ width: 34, height: 34 }} />
-          <div className="candy-block candy-albastru" style={{ width: 34, height: 34 }} />
-          <div className="candy-block candy-verde" style={{ width: 34, height: 34 }} />
-        </div>
+        />
 
         <h1
           style={{

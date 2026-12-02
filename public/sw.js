@@ -1,11 +1,13 @@
-const CACHE_NAME = 'bomboane-bloc-v15';
+const CACHE_NAME = 'bomboane-bloc-v16';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './ghicitori.json',
-  './icons/icon-192.svg',
-  './icons/icon-512.svg',
+  './icons/logo.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png',
   './audio/muzica.mp3',
   './audio/voce/Combo_mutare.mp3.m4a',
   './audio/voce/nivel_nou.mp3.m4a',

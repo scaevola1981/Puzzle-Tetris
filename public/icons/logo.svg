@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Deep royal plum candy backdrop -->
+    <radialGradient id="bgGrad" cx="35%" cy="22%" r="82%">
+      <stop offset="0%" stop-color="#9333EA"/>
+      <stop offset="48%" stop-color="#4C1D95"/>
+      <stop offset="100%" stop-color="#1E0638"/>
+    </radialGradient>
+
+    <!-- Soft center candy glow -->
+    <radialGradient id="centerGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE259" stop-opacity="0.42"/>
+      <stop offset="55%" stop-color="#FF4D8D" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#FF4D8D" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 5 Glossy 3D Jelly Block Gradients -->
+    <linearGradient id="redGrad" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#FF85B3"/>
+      <stop offset="45%" stop-color="#FF2E74"/>
+      <stop offset="100%" stop-color="#B80D48"/>
+    </linearGradient>
+    <linearGradient id="yellowGrad" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#FFF58A"/>
+      <stop offset="48%" stop-color="#FFBE1A"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#7EE8FF"/>
+      <stop offset="48%" stop-color="#1DA1F2"/>
+      <stop offset="100%" stop-color="#0B57B0"/>
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#8CFFAE"/>
+      <stop offset="48%" stop-color="#1EC95F"/>
+      <stop offset="100%" stop-color="#0E7A38"/>
+    </linearGradient>
+    <linearGradient id="purpleGrad" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#E5A8FF"/>
+      <stop offset="48%" stop-color="#A338F7"/>
+      <stop offset="100%" stop-color="#6212B0"/>
+    </linearGradient>
+
+    <!-- Glossy top highlight -->
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    </linearGradient>
+
+    <!-- Drop shadow for 3D blocks -->
+    <filter id="blockShadow" x="-18%" y="-15%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#120224" flood-opacity="0.62"/>
+    </filter>
+
+    <!-- Outer sparkle glow -->
+    <filter id="sparkleGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Rounded App Icon Canvas -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+
+  <!-- Subtle candy bokeh circles -->
+  <circle cx="96" cy="108" r="56" fill="#FF6AA3" opacity="0.14"/>
+  <circle cx="424" cy="124" r="70" fill="#38BDF8" opacity="0.14"/>
+  <circle cx="408" cy="408" r="64" fill="#FFE259" opacity="0.13"/>
+  <circle cx="110" cy="410" r="52" fill="#4ADE80" opacity="0.12"/>
+  <circle cx="256" cy="256" r="210" fill="url(#centerGlow)"/>
+
+  <!-- Subtle dark recessed puzzle frame behind the blocks -->
+  <rect x="64" y="64" width="384" height="384" rx="68" fill="#1A0630" fill-opacity="0.52" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="4"/>
+
+  <!-- Iconic 5-Block Interlocking Candy Cluster (3x3 layout with playful T/L puzzle vibe) -->
+  <g filter="url(#blockShadow)">
+    <!-- Row 1, Col 1: Raspberry Red -->
+    <g transform="translate(96, 96)">
+      <rect width="100" height="100" rx="26" fill="url(#redGrad)" stroke="#FFC2D7" stroke-width="4"/>
+      <rect x="14" y="10" width="72" height="34" rx="16" fill="url(#gloss)"/>
+      <circle cx="78" cy="78" r="7" fill="#FFFFFF" opacity="0.35"/>
+    </g>
+
+    <!-- Row 1, Col 2: Lemon Yellow -->
+    <g transform="translate(206, 96)">
+      <rect width="100" height="100" rx="26" fill="url(#yellowGrad)" stroke="#FFF8BF" stroke-width="4"/>
+      <rect x="14" y="10" width="72" height="34" rx="16" fill="url(#gloss)"/>
+      <circle cx="78" cy="78" r="7" fill="#FFFFFF" opacity="0.4"/>
+    </g>
+
+    <!-- Row 2, Col 2: Blueberry Blue (center anchor) -->
+    <g transform="translate(206, 206)">
+      <rect width="100" height="100" rx="26" fill="url(#blueGrad)" stroke="#C2F0FF" stroke-width="4"/>
+      <rect x="14" y="10" width="72" height="34" rx="16" fill="url(#gloss)"/>
+      <circle cx="78" cy="78" r="7" fill="#FFFFFF" opacity="0.38"/>
+    </g>
+
+    <!-- Row 2, Col 3: Apple Green -->
+    <g transform="translate(316, 206)">
+      <rect width="100" height="100" rx="26" fill="url(#greenGrad)" stroke="#C7FFDA" stroke-width="4"/>
+      <rect x="14" y="10" width="72" height="34" rx="16" fill="url(#gloss)"/>
+      <circle cx="78" cy="78" r="7" fill="#FFFFFF" opacity="0.38"/>
+    </g>
+
+    <!-- Row 3, Col 1: Plum Purple -->
+    <g transform="translate(96, 316)">
+      <rect width="100" height="100" rx="26" fill="url(#purpleGrad)" stroke="#F0D1FF" stroke-width="4"/>
+      <rect x="14" y="10" width="72" height="34" rx="16" fill="url(#gloss)"/>
+      <circle cx="78" cy="78" r="7" fill="#FFFFFF" opacity="0.35"/>
+    </g>
+
+    <!-- Row 3, Col 2: Raspberry Red -->
+    <g transform="translate(206, 316)">
+      <rect width="100" height="100" rx="26" fill="url(#redGrad)" stroke="#FFC2D7" stroke-width="4"/>
+      <rect x="14" y="10" width="72" height="34" rx="16" fill="url(#gloss)"/>
+      <circle cx="78" cy="78" r="7" fill="#FFFFFF" opacity="0.35"/>
+    </g>
+  </g>
+
+  <!-- Floating Candy Sparkle Stars -->
+  <g filter="url(#sparkleGlow)" fill="#FFF8D6">
+    <!-- Top-right large 4-point star -->
+    <path d="M368 100 L377 125 L402 134 L377 143 L368 168 L359 143 L334 134 L359 125 Z"/>
+    <!-- Mid-left medium star -->
+    <path d="M138 228 L144 244 L160 250 L144 256 L138 272 L132 256 L116 250 L132 244 Z" fill="#7EE8FF"/>
+    <!-- Bottom-right star -->
+    <path d="M368 338 L374 354 L390 360 L374 366 L368 382 L362 366 L346 360 L362 354 Z" fill="#FFE259"/>
+    <!-- Tiny sugar dots -->
+    <circle cx="328" cy="108" r="5" fill="#FF85B3"/>
+    <circle cx="404" cy="176" r="4" fill="#8CFFAE"/>
+    <circle cx="102" cy="276" r="4.5" fill="#FFE259"/>
+    <circle cx="326" cy="396" r="5" fill="#C2F0FF"/>
+  </g>
+</svg>

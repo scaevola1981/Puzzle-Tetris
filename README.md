@@ -62,7 +62,10 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 13 — VFX stil Block Blast (Previzualizare Culoare, Cuburi Sparte, Scor Curcubeu & Combo Hero)
+### Iterația 14 — Logo Oficial 3D Candy & Iconițe PNG pentru iPhone Home Screen
+- Creat noul logo oficial `public/icons/logo.svg` + iconițe PNG de înaltă rezoluție (`apple-touch-icon.png` 180×180, `icon-192.png`, `icon-512.png`) pentru o iconiță impecabilă pe ecranul iPhone/iPad și în Ecranul Principal al jocului.
+
+### Iterația 13 — VFX stil Block Blast (Previzualizare Culoare, Cuburi Sparte, Scor Curcubeu & Combo Hero) (`5443b9e`)
 - **Previzualizare dinamică de culoare pe linii:** când tragi o piesă peste o poziție ce completează un rând/coloană, toate blocurile de pe acea linie se luminează în culoarea piesei tale.
 - **Spargere în mini-cuburi lucioase** cu rotație și gravitație + fascicul luminos colorat exact în culoarea piesei plasate.
 - **Scor animat care urcă fluid** (`requestAnimationFrame`) + gradient curcubeu la Combo Streak sau Record nou, emblemă mare lucioasă **`Combo 2 / 3`** și contur neon pe slotul activ din tavă.
