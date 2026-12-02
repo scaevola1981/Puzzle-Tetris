@@ -62,7 +62,11 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 6 — Firebase Realtime Database Live (Plan Gratuit Spark)
+### Iterația 7 — Paletă Audio Personalizată & Animații Fluide
+- Integrată paleta de sunete aleasă din Laboratorul de Sunete (`src/engine/sound.ts`): **Marimba Caldă** la plasare (cu ridicare de ton pe streak), **Picătură Dulce** la rotire 90°, **Clopoțel Vesel** la 1 linie, **Explozie de Stele** la combo 2–3+ linii, **Curcubeu Magic** la Explozie de Culoare ×2 și **Gheață Spartă** la distrugerea obstacolelor.
+- Adăugate animații noi fluide în `candy.css` și `GameScreen.tsx`: fascicule luminoase pe rândurile/coloanele sparte, pop elastic la rotirea pieselor, apariție secvențială a tăvii noi și puls animat pe scor.
+
+### Iterația 6 — Firebase Realtime Database Live (Plan Gratuit Spark) (`b5c1bc1`)
 - Conectată baza de date Firebase Realtime Database (`europe-west1`) pentru **Multiplayer 1v1 Live între telefoane diferite** (coduri 4 cifre, capcane în timp real, revanșă) și **Backup Profil în Cloud** prin cod PIN.
 - Adăugate reguli dedicate de securitate în `database.rules.json` (acces strict pe `rooms/$roomCode` și `profiles/$recoveryCode`) + `firebase.json` și integrare directă în workflow-ul GitHub Pages.
 

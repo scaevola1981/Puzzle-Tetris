@@ -171,6 +171,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const [bannerText, setBannerText] = useState<string | null>(null);
   const [popups, setPopups] = useState<FloatingPopup[]>([]);
   const [particles, setParticles] = useState<Particle[]>([]);
+  const [clearBeams, setClearBeams] = useState<
+    Array<{ id: string; axis: 'row' | 'col'; index: number }>
+  >([]);
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
 
   // Modals & status
@@ -548,7 +551,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       const nextCombo = result.totalLines > 0 ? comboStreak + 1 : 0;
       const nextLinesSession = linesClearedSession + result.totalLines;
 
-      soundEngine.playPlace();
+      soundEngine.playPlace(comboStreak);
       setGrid(result.newGrid);
       setScore(nextScore);
       setMovesMade(nextMoves);
@@ -558,6 +561,22 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       // Visual & Audio Juice for line clears
       if (result.totalLines > 0) {
         spawnParticles(result.clearedCellCoords);
+
+        // Luminous energy beam sweep across every cleared row & column
+        const beamNow = Date.now();
+        const newBeams: Array<{ id: string; axis: 'row' | 'col'; index: number }> = [
+          ...result.clearedRows.map((r) => ({ id: `br_${beamNow}_${r}`, axis: 'row' as const, index: r })),
+          ...result.clearedCols.map((c) => ({ id: `bc_${beamNow}_${c}`, axis: 'col' as const, index: c })),
+        ];
+        setClearBeams((prev) => [...prev, ...newBeams]);
+        window.setTimeout(() => {
+          const ids = new Set(newBeams.map((b) => b.id));
+          setClearBeams((prev) => prev.filter((b) => !ids.has(b.id)));
+        }, 520);
+
+        if (result.obstaclesCleared > 0) {
+          soundEngine.playObstacleBreak();
+        }
 
         if (result.hadColorExplosion) {
           soundEngine.playColorExplosion();
@@ -569,14 +588,14 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           spawnPopup(`+${result.pointsEarned}`, 'rainbow', 50, 40, 'Culoare Perfectă! x2');
           setLiveAnnouncement(`Explozie de culoare! Ai câștigat ${result.pointsEarned} puncte.`);
         } else if (result.totalLines >= 2) {
-          soundEngine.playLineClear(result.totalLines);
+          soundEngine.playLineClear(result.totalLines, comboStreak);
           voiceEngine.speak('combo');
           triggerShake();
           triggerBanner(`🔥 Combo x${result.totalLines}!`);
           spawnPopup(`+${result.pointsEarned}`, 'gold', 50, 42, `${result.totalLines} Linii deodată!`);
           setLiveAnnouncement(`Combo ${result.totalLines} linii! +${result.pointsEarned} puncte.`);
         } else {
-          soundEngine.playLineClear(1);
+          soundEngine.playLineClear(1, comboStreak);
           spawnPopup(`+${result.pointsEarned}`, 'gold', 50, 46);
         }
 
@@ -909,7 +928,18 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         >
           <div>
             <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>SCOR</div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.35rem', fontWeight: 700, color: '#FFE259', lineHeight: 1.1 }}>
+            <div
+              key={score}
+              className={score > 0 ? 'score-pop' : undefined}
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: '1.35rem',
+                fontWeight: 700,
+                color: '#FFE259',
+                lineHeight: 1.1,
+                transformOrigin: 'left center',
+              }}
+            >
               {score}
             </div>
           </div>
@@ -1212,8 +1242,30 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           </div>
         )}
 
-        {/* FX Layer: Particles, Popups & Celebratory Banners */}
+        {/* FX Layer: Line Beams, Particles, Popups & Celebratory Banners */}
         <div className="fx-layer">
+          {clearBeams.map((beam) =>
+            beam.axis === 'row' ? (
+              <div
+                key={beam.id}
+                className="clear-beam-row"
+                style={{
+                  top: `${((beam.index + 0.15) / BOARD_SIZE) * 100}%`,
+                  height: `${(0.7 / BOARD_SIZE) * 100}%`,
+                }}
+              />
+            ) : (
+              <div
+                key={beam.id}
+                className="clear-beam-col"
+                style={{
+                  left: `${((beam.index + 0.15) / BOARD_SIZE) * 100}%`,
+                  width: `${(0.7 / BOARD_SIZE) * 100}%`,
+                }}
+              />
+            )
+          )}
+
           {particles.map((pt) => (
             <div
               key={pt.id}
@@ -1290,7 +1342,16 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                     <span className="tray-rotate-badge" aria-hidden="true">
                       ↻
                     </span>
-                    <PiecePreview piece={piece} cellSize={previewCell} gap={2} />
+                    <div
+                      key={`${piece.id}-${piece.rotationCount}`}
+                      className={piece.rotationCount > 0 ? 'piece-rotate-pop' : 'tray-spawn-in'}
+                      style={{
+                        animationDelay: piece.rotationCount === 0 ? `${idx * 55}ms` : '0ms',
+                        pointerEvents: 'none',
+                      }}
+                    >
+                      <PiecePreview piece={piece} cellSize={previewCell} gap={2} />
+                    </div>
                   </>
                 )}
               </div>

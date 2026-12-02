@@ -1,6 +1,12 @@
 /**
  * Web Audio API candy synthesizer with iOS Safari touch-unlock handler.
- * Zero external MP3 downloads required, instant tactile latency.
+ * Tuned to the chosen Candy Sound Palette:
+ * - Place: Marimba Caldă
+ * - Rotate: Picătură Dulce
+ * - 1 Line: Clopoțel Vesel
+ * - Combo (2+ lines): Explozie de Stele
+ * - Color Explosion x2: Curcubeu Magic
+ * - Obstacle Break: Gheață Spartă
  */
 
 class CandyAudioEngine {
@@ -76,47 +82,116 @@ class CandyAudioEngine {
     }
 
     gain.gain.setValueAtTime(0.001, start);
-    gain.gain.linearRampToValueAtTime(volume, start + 0.012);
+    gain.gain.linearRampToValueAtTime(volume, start + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
 
     osc.connect(gain);
     gain.connect(ctx.destination);
 
     osc.start(start);
-    osc.stop(start + duration + 0.02);
+    osc.stop(start + duration + 0.03);
   }
 
+  private playNoiseBurst(duration: number, filterFreq: number, volume = 0.16, delay = 0) {
+    if (!this.enabled) return;
+    const ctx = this.getContext();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+
+    const start = ctx.currentTime + delay;
+    const bufSize = Math.max(1, Math.floor(ctx.sampleRate * duration));
+    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(filterFreq, start);
+    filter.Q.value = 1.8;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(volume, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    src.start(start);
+  }
+
+  /** Picătură Dulce (90° rotation) */
   public playRotate() {
-    this.playTone(540, 0.065, 'triangle', 0.13, 0, 740);
+    this.playTone(420, 0.06, 'sine', 0.17, 0, 880);
+    this.playTone(880, 0.045, 'sine', 0.1, 0.03, 1140);
   }
 
+  /** Soft lift pop */
   public playPickup() {
-    this.playTone(380, 0.055, 'sine', 0.11, 0, 520);
+    this.playTone(360, 0.055, 'sine', 0.12, 0, 560);
   }
 
-  public playPlace() {
-    this.playTone(230, 0.09, 'sine', 0.19, 0, 150);
-    this.playTone(460, 0.06, 'triangle', 0.1, 0.02, 580);
+  /** Marimba Caldă (piece snap onto grid) */
+  public playPlace(streak = 0) {
+    const pitchBoost = 1 + Math.min(streak, 6) * 0.035;
+    this.playTone(392 * pitchBoost, 0.14, 'sine', 0.23, 0);
+    this.playTone(784 * pitchBoost, 0.085, 'triangle', 0.08, 0);
   }
 
   public playInvalid() {
     this.playTone(170, 0.1, 'sawtooth', 0.07, 0, 130);
   }
 
-  public playLineClear(linesCount: number) {
-    const baseNotes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-    const count = Math.min(baseNotes.length, Math.max(2, linesCount + 1));
-    for (let i = 0; i < count; i++) {
-      this.playTone(baseNotes[i], 0.18, 'triangle', 0.16, i * 0.055);
+  /**
+   * 1 Line: Clopoțel Vesel
+   * 2+ Lines (Combo): Explozie de Stele
+   */
+  public playLineClear(linesCount: number, streak = 0) {
+    const pitchBoost = 1 + Math.min(streak, 5) * 0.04;
+
+    if (linesCount <= 1) {
+      // Clopoțel Vesel
+      [523.25, 659.25, 783.99].forEach((f, i) => {
+        const freq = f * pitchBoost;
+        this.playTone(freq, 0.22, 'sine', 0.2, i * 0.055);
+        this.playTone(freq * 2, 0.14, 'triangle', 0.06, i * 0.055);
+      });
+    } else {
+      // Explozie de Stele (scales up for 3+ lines)
+      this.playNoiseBurst(0.12, 1850, 0.16, 0);
+      const baseNotes =
+        linesCount >= 3
+          ? [587.33, 739.99, 880, 1174.66, 1479.98, 1760]
+          : [587.33, 739.99, 880, 1174.66, 1479.98];
+      baseNotes.forEach((f, i) => {
+        const freq = f * pitchBoost;
+        this.playTone(freq, 0.24, 'sine', 0.17, 0.035 + i * 0.045);
+        this.playTone(freq * 1.5, 0.14, 'triangle', 0.05, 0.05 + i * 0.045);
+      });
     }
   }
 
+  /** Curcubeu Magic (Color Explosion x2) */
   public playColorExplosion() {
-    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
-    notes.forEach((n, idx) => {
-      this.playTone(n, 0.24, 'sine', 0.17, idx * 0.045);
-      this.playTone(n * 1.5, 0.16, 'triangle', 0.07, idx * 0.045 + 0.02);
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093];
+    notes.forEach((f, i) => {
+      this.playTone(f, 0.3, 'sine', 0.17, i * 0.04);
+      this.playTone(f * 2, 0.18, 'triangle', 0.05, i * 0.04 + 0.015);
     });
+  }
+
+  /** Gheață Spartă (Caramel / Ice obstacle destroyed) */
+  public playObstacleBreak() {
+    this.playNoiseBurst(0.09, 4200, 0.22, 0);
+    this.playTone(1850, 0.09, 'sine', 0.14, 0.01, 900);
+    this.playTone(2400, 0.08, 'triangle', 0.1, 0.03, 1400);
   }
 
   public playTrapSent() {
@@ -125,6 +200,7 @@ class CandyAudioEngine {
   }
 
   public playTrapReceived() {
+    this.playNoiseBurst(0.11, 2600, 0.18, 0);
     this.playTone(420, 0.16, 'sawtooth', 0.1, 0, 160);
     this.playTone(240, 0.18, 'square', 0.07, 0.08, 120);
   }
@@ -134,6 +210,7 @@ class CandyAudioEngine {
     const delays = [0, 0.09, 0.18, 0.28, 0.42, 0.52];
     fanfare.forEach((freq, i) => {
       this.playTone(freq, 0.28, 'triangle', 0.18, delays[i]);
+      this.playTone(freq * 2, 0.16, 'sine', 0.05, delays[i] + 0.01);
     });
   }
 
@@ -145,7 +222,7 @@ class CandyAudioEngine {
   }
 
   public playClick() {
-    this.playTone(620, 0.045, 'sine', 0.09, 0, 720);
+    this.playTone(620, 0.045, 'sine', 0.09, 0, 740);
   }
 }
 
