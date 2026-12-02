@@ -1,0 +1,78 @@
+# 🍬 Bomboane Bloc — Puzzle Dulce (PWA)
+
+Joc puzzle mobil colorat, cu blocuri lucioase de jeleu, **100% în limba română**, optimizat pentru **iOS Safari (iPhone & iPad, mod portret cu o singură mână)** ca **Progressive Web App (PWA)** — fără Xcode, fără cont Apple Developer și cu găzduire 100% gratuită.
+
+🎮 **Joacă live acum:** https://scaevola1981.github.io/Puzzle-Tetris/
+
+---
+
+## ✨ Funcționalități principale
+
+### 1. Gameplay Candy 8×8 optimizat pentru ecran tactil
+- **Tablă 8×8** fără gravitație, cu 5 culori saturate de jeleu (*Roșu-Zmeură*, *Albastru-Afină*, *Galben-Lămâie*, *Verde-Măr*, *Mov-Prună*) și obstacole (*Caramel* și *Gheață*).
+- **Control cu o singură mână (iPhone/iPad):**
+  - **Atingere scurtă (Tap)** pe o piesă din tavă → rotire **90°** în sensul acelor de ceasornic.
+  - **Tragere & Plasare (Drag & Drop)** → piesa se ridică deasupra degetului (offset vertical) și afișează previzualizare fantomă pe celulele valide + evidențiere aurie a liniilor ce urmează să se spargă.
+- **Bonusuri & Feedback vizual:**
+  - Multiplicator exponențial la 2, 3 sau 4+ linii sparte simultan.
+  - **Explozie de Culoare! ×2** atunci când o linie completă este formată dintr-o singură culoare.
+  - Animații bounce/squash, particule colorate, screen shake și popup-uri în română.
+
+### 2. Moduri de joc
+- **Campanie cu Ghicitori (`public/ghicitori.json`):** 10 niveluri progresive cu ghicitori, indicii, 5 tipuri de provocări, limite de mutări/timp, **blocuri random progresive pe tablă** (0 → 20 blocuri pe măsură ce avansezi), sistem 1–3 stele și artefacte colecționabile.
+- **Joc Clasic (8×8 Infinit):** cu salvare automată mid-game în `localStorage`.
+- **Multiplayer Dual-Mode:**
+  - **Provocare Asincronă:** coduri `BB-...` și link-uri directe (`?provocare=...`) cu seed determinist — toți prietenii primesc exact aceeași secvență de piese.
+  - **Cameră 1v1 Live:** coduri din 4 cifre și 3 capcane interactive (*🧊 Capcană de Gheață*, *🎁 Blocuri Surpriză*, *☁️ Ceață Dulce*). Funcționează local (2 tab-uri sau contra *Botului Cofetar*) și online între telefoane diferite prin Firebase Realtime Database (plan gratuit Spark).
+
+### 3. Audio & Voce Încurajatoare (Română)
+- Efecte sonore sintetizate prin Web Audio API cu deblocare automată la prima atingere pe iOS Safari.
+- **Sistem Vocal Românesc (`src/engine/voice.ts`):**
+  - Redă înregistrări reale din `public/audio/voce/` (`Combo_mutare.mp3.m4a`, `nivel_nou.mp3.m4a`), salvate și în cache-ul offline PWA.
+  - Fallback automat la voce românească TTS (`ro-RO`) cu cooldown inteligent și buton independent **Voce Încurajatoare** + **Testează Vocea** în Setări.
+
+### 4. Persistență & Backup Profil (fără parolă / Apple ID)
+- Salvare instantanee locală (`localStorage`).
+- Profil cu **Nume** + **Cod Unic de Recuperare (PIN)**, export/import offline și suport pentru sincronizare în cloud prin Firebase Realtime Database (plan gratuit).
+
+---
+
+## 📱 Instalare pe iPhone / iPad (PWA Full-Screen)
+
+1. Deschide **Safari** pe iPhone/iPad și accesează: **https://scaevola1981.github.io/Puzzle-Tetris/**
+2. Apasă butonul **Distribuie** (pătratul cu săgeata în sus).
+3. Selectează **Adaugă pe ecranul principal** (*Add to Home Screen*) → **Adaugă**.
+4. Deschide aplicația **Bomboane Bloc** de pe ecran — rulează full-screen și funcționează și **offline**.
+
+---
+
+## 🛠️ Rulare locală & Personalizare
+
+```bash
+npm install
+npm run dev      # Server local (inclusiv pe rețeaua Wi-Fi pentru testare pe iPhone)
+npm run build    # Verificare TypeScript + build de producție
+```
+
+- **Adăugare niveluri noi în Campanie:** editează direct [`public/ghicitori.json`](public/ghicitori.json).
+- **Adăugare înregistrări vocale noi:** pune fișiere `.m4a` / `.mp3` în `public/audio/voce/`, leagă-le în `src/engine/voice.ts` și adaugă-le în `public/sw.js`.
+- **Multiplayer 1v1 online între telefoane (opțional, gratuit):** adaugă URL-ul bazei tale Firebase Realtime Database (Spark Plan) în secretul GitHub Actions `VITE_FIREBASE_DB_URL` (vezi `.env.example`).
+
+---
+
+## 📋 Istoric Iterații (Changelog)
+
+### Iterația 4 — Înregistrări vocale reale (`11f0e29`)
+- Integrate înregistrările din `public/audio/voce/` (`Combo_mutare.mp3.m4a` pentru combo-uri/Explozie de Culoare/test și `nivel_nou.mp3.m4a` pentru victorie).
+- Adăugate în cache-ul offline Service Worker (`sw.js` v5).
+
+### Iterația 3 — Sistem Voce Încurajatoare `ro-RO` (`6e230d2`)
+- Adăugat `src/engine/voice.ts` cu replici entuziaste randomizate, cooldown anti-spam și deblocare automată pe iOS Safari.
+- Adăugat comutator independent **Voce Încurajatoare** pe Ecranul Principal și în fereastra Profil/Setări + buton **Testează Vocea**.
+
+### Iterația 2 — Fix iOS Safe-Area & Dificultate progresivă în Campanie (`0454d82`)
+- Eliminată banda albă de jos în modul PWA pe iPhone (`html/body` full-bleed `#1d0633`).
+- Adăugat sistemul de **blocuri random progresive pe tablă** în Campanie (0 → 20 blocuri din `ghicitori.json`, fără rânduri/coloane deja pline).
+
+### Iterația 1 — Versiunea inițială PWA & GitHub Pages (`b682427` → `00280f2`)
+- Construit motorul de joc 8×8, tema Candy, controlul tactil iPhone, Campanie din `ghicitori.json` (10 niveluri), Mod Clasic cu auto-save, Multiplayer Asincron & 1v1 cu capcane, Profil cu PIN de recuperare și deploy automat pe GitHub Pages.
