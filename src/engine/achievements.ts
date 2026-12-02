@@ -1,4 +1,10 @@
-import { PlayerProfile, VisualThemeId } from '../types/game';
+import { BoosterType, PlayerProfile, VisualThemeId } from '../types/game';
+
+export const BOOSTER_EMOJI: Record<BoosterType, string> = {
+  hammer: '🔨',
+  bomb: '💣',
+  shuffle: '🔀',
+};
 
 export interface ThemeDef {
   id: VisualThemeId;
@@ -44,6 +50,7 @@ export interface AchievementDef {
   title: string;
   desc: string;
   emoji: string;
+  rewardBooster: BoosterType;
   check: (p: PlayerProfile) => boolean;
 }
 
@@ -59,6 +66,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     title: 'Primul Pas Dulce',
     desc: 'Finalizează Nivelul 1 din Campanie',
     emoji: '🍬',
+    rewardBooster: 'hammer',
     check: (p) => countCastlePieces(p) >= 1,
   },
   {
@@ -66,6 +74,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     title: 'Explozie Pură',
     desc: 'Declanșează prima Explozie de Culoare ×2',
     emoji: '🌈',
+    rewardBooster: 'bomb',
     check: (p) => p.totalColorExplosions >= 1,
   },
   {
@@ -73,6 +82,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     title: 'Regele Liniilor',
     desc: 'Sparge 50 de linii în total',
     emoji: '🔥',
+    rewardBooster: 'shuffle',
     check: (p) => p.totalLinesCleared >= 50,
   },
   {
@@ -80,6 +90,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     title: 'Scor de Campion',
     desc: 'Atinge 2.000 de puncte la Joc Clasic',
     emoji: '👑',
+    rewardBooster: 'bomb',
     check: (p) => p.highScoreClassic >= 2000,
   },
   {
@@ -87,6 +98,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     title: 'Maestru 1v1',
     desc: 'Câștigă primul duel Multiplayer 1v1',
     emoji: '⚔️',
+    rewardBooster: 'hammer',
     check: (p) => p.multiplayerWins >= 1,
   },
   {
@@ -94,6 +106,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     title: 'Constructor de Castel',
     desc: 'Deblochează 5 piese din Castelul Bomboanelor',
     emoji: '🧩',
+    rewardBooster: 'shuffle',
     check: (p) => countCastlePieces(p) >= 5,
   },
   {
@@ -101,6 +114,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     title: 'Arhitect Regal',
     desc: 'Deblochează 10 piese din Castelul Bomboanelor',
     emoji: '🏰',
+    rewardBooster: 'bomb',
     check: (p) => countCastlePieces(p) >= 10,
   },
   {
@@ -108,6 +122,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     title: 'Foc Zilnic',
     desc: 'Obține un Streak de 3 zile la Provocarea Zilei',
     emoji: '📅',
+    rewardBooster: 'bomb',
     check: (p) => p.dailyStreak >= 3,
   },
   {
@@ -115,6 +130,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     title: 'Vânător de Stele',
     desc: 'Strânge 15 stele în Campanie',
     emoji: '⭐',
+    rewardBooster: 'hammer',
     check: (p) => countStars(p) >= 15,
   },
   {
@@ -122,6 +138,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     title: 'Legenda Bomboanelor',
     desc: 'Reconstruiește toate 20 de piese ale Castelului!',
     emoji: '🏆',
+    rewardBooster: 'bomb',
     check: (p) => countCastlePieces(p) >= 20,
   },
 ];

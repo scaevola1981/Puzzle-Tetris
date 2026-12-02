@@ -15,7 +15,7 @@ import {
 import { soundEngine } from './engine/sound';
 import { musicEngine } from './engine/music';
 import { voiceEngine } from './engine/voice';
-import { AchievementDef, evaluateNewAchievements } from './engine/achievements';
+import { AchievementDef, BOOSTER_EMOJI, evaluateNewAchievements } from './engine/achievements';
 import { HomeScreen } from './components/HomeScreen';
 import { CampaignMap } from './components/CampaignMap';
 import { MultiplayerHub } from './components/MultiplayerHub';
@@ -139,16 +139,22 @@ export const App: React.FC = () => {
     setProfile((prev) => {
       const candidate = updater(prev);
       const { nextUnlocked, newlyEarned } = evaluateNewAchievements(candidate);
-      const next: PlayerProfile =
-        newlyEarned.length > 0
-          ? { ...candidate, unlockedAchievements: nextUnlocked }
-          : candidate;
+      let next: PlayerProfile = candidate;
       if (newlyEarned.length > 0) {
+        const updatedBoosters = { ...candidate.boosters };
+        for (const ach of newlyEarned) {
+          updatedBoosters[ach.rewardBooster] = (updatedBoosters[ach.rewardBooster] ?? 0) + 1;
+        }
+        next = {
+          ...candidate,
+          unlockedAchievements: nextUnlocked,
+          boosters: updatedBoosters,
+        };
         const badge = newlyEarned[0];
         setAchievementToast(badge);
         window.setTimeout(() => {
           setAchievementToast((curr) => (curr?.id === badge.id ? null : curr));
-        }, 3600);
+        }, 3800);
       }
       saveProfile(next);
       soundEngine.setVolume(next.soundEnabled ? next.sfxVolume : 0);
@@ -387,7 +393,7 @@ export const App: React.FC = () => {
             border: '2px solid #fff',
           }}
         >
-          🏅 Realizare: {achievementToast.emoji} {achievementToast.title}!
+          🏅 {achievementToast.emoji} {achievementToast.title}! (+1 {BOOSTER_EMOJI[achievementToast.rewardBooster]})
         </div>
       )}
 

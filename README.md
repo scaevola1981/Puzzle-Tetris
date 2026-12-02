@@ -62,7 +62,13 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 17 — Power-Up-uri Tactice, 4 Teme Vizuale, 10 Realizări & Distribuire WhatsApp
+### Iterația 18 — Sistem Complet de Câștigare Ajutoare (Skill, Stele, Zilnic & Realizări)
+- **În nivel (Skill):** *Tablă Curată* → **JACKPOT (+1 🔨 +1 💣 +1 🔀)**; Combo 3+ linii / Explozie de Culoare ×2 → **+1 💣**; 2+ obstacole sparte într-o mutare → **+1 🔨**; Streak de 3 mutări cu linii → **+1 🔀**.
+- **Campanie pe Stele:** 2 stele → **+1 🔨**; 3 stele → **+1 💣 +1 🔨** (afișate în modalul de Victorie).
+- **Provocarea Zilei:** la 1.200 pct primești **Pachetul Zilei (+1 🔨 +1 🔀)**, iar la Streak de 3 zile primești bonus **+1 💣**.
+- **Realizări (*Achievements*):** fiecare dintre cele 10 realizări deblocate oferă automat **+1 booster cadou** afișat în toast și în Profil.
+
+### Iterația 17 — Power-Up-uri Tactice, 4 Teme Vizuale, 10 Realizări & Distribuire WhatsApp (`98ccde5`)
 - **💥 Power-Up-uri (Boostere în joc):** **🔨 Ciocanul Dulce** (sparge 1 bloc/obstacol), **💣 Bomba de Jeleu** (curăță zona 3×3) și **🔀 Schimbă Tava** (3 piese noi) în Clasic, Campanie și Provocarea Zilei (se reîncarcă automat la combo-uri de 3+ linii sau Explozie de Culoare ×2).
 - **🎨 4 Teme Vizuale deblocabile pe stele:** *Mov Regal*, *Cofetărie Roz* (3⭐), *Ocean Tropical* (9⭐) și *Neon Nocturn* (15⭐) în Profil/Setări.
 - **🏅 10 Realizări & Trofee (`achievements.ts`):** deblocare automată cu notificare toast festivă și galerie completă în Profil.

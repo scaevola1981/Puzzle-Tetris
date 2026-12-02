@@ -23,7 +23,7 @@ import {
   restoreProfileFromCloud,
   syncProfileToCloud,
 } from '../services/storage';
-import { ACHIEVEMENTS, VISUAL_THEMES } from '../engine/achievements';
+import { ACHIEVEMENTS, BOOSTER_EMOJI, VISUAL_THEMES } from '../engine/achievements';
 import { soundEngine } from '../engine/sound';
 import { musicEngine } from '../engine/music';
 import { voiceEngine } from '../engine/voice';
@@ -400,7 +400,16 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     <div style={{ fontWeight: 800, fontSize: '0.84rem' }}>{ach.title}</div>
                     <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>{ach.desc}</div>
                   </div>
-                  {done && <span style={{ fontSize: '0.8rem', color: '#4ADE80', fontWeight: 800 }}>✅</span>}
+                  <span
+                    style={{
+                      fontSize: '0.76rem',
+                      color: done ? '#4ADE80' : '#FFE259',
+                      fontWeight: 800,
+                      flexShrink: 0,
+                    }}
+                  >
+                    {done ? '✅' : `+1 ${BOOSTER_EMOJI[ach.rewardBooster]}`}
+                  </span>
                 </div>
               );
             })}

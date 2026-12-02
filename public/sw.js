@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bomboane-bloc-v19';
+const CACHE_NAME = 'bomboane-bloc-v20';
 const STATIC_ASSETS = [
   './',
   './index.html',

@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import {
   AsyncChallengeData,
-  BoosterType,
   CampaignLevel,
   FloatingPopup,
   GameMode,
@@ -223,6 +222,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const [showRiddleModal, setShowRiddleModal] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
   const [activeBooster, setActiveBooster] = useState<'hammer' | 'bomb' | null>(null);
+  const [victoryBoosterText, setVictoryBoosterText] = useState<string | null>(null);
 
   // Multiplayer traps & timed match state
   const [trapCharges, setTrapCharges] = useState(0);
@@ -670,6 +670,44 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         }
       }
 
+      // Compute in-level skill & daily booster rewards
+      let deltaHammer = 0;
+      let deltaBomb = 0;
+      let deltaShuffle = 0;
+
+      if (result.totalLines > 0 && (mode === 'classic' || mode === 'campaign' || mode === 'daily_challenge')) {
+        // Check All Clear (Tablă Curată!)
+        let anyRemaining = false;
+        for (let r = 0; r < BOARD_SIZE && !anyRemaining; r++) {
+          for (let c = 0; c < BOARD_SIZE; c++) {
+            if (result.newGrid[r][c].color !== null || result.newGrid[r][c].obstacle) {
+              anyRemaining = true;
+              break;
+            }
+          }
+        }
+
+        if (!anyRemaining) {
+          deltaHammer += 1;
+          deltaBomb += 1;
+          deltaShuffle += 1;
+          spawnPopup('🌟 TABLĂ CURATĂ!', 'rainbow', 50, 22, 'JACKPOT: +1 🔨 +1 💣 +1 🔀');
+        } else {
+          if (result.hadColorExplosion || result.totalLines >= 3) {
+            deltaBomb += 1;
+            spawnPopup('💣 +1 Bombă Câștigată!', 'pink', 50, 24);
+          }
+          if (result.obstaclesCleared >= 2) {
+            deltaHammer += 1;
+            spawnPopup('🔨 +1 Ciocan Câștigat!', 'gold', 50, 30);
+          }
+          if (nextCombo > 0 && nextCombo % 3 === 0) {
+            deltaShuffle += 1;
+            spawnPopup('🔀 +1 Tavă Câștigată!', 'cyan', 50, 20, `Streak ${nextCombo} mutări!`);
+          }
+        }
+      }
+
       // Update cross-mode profile stats & live leaderboard
       onUpdateProfile((prev) => {
         const nextDailyBest =
@@ -679,16 +717,23 @@ export const GameScreen: React.FC<GameScreenProps> = ({
 
         let nextDailyStreak = prev.dailyStreak ?? 0;
         let nextLastDailyDate = prev.lastDailyDate;
+        let dailyHammer = 0;
+        let dailyShuffle = 0;
+        let dailyBomb = 0;
+
         if (mode === 'daily_challenge' && nextScore >= 1200 && prev.lastDailyDate !== todayKey) {
           nextDailyStreak =
             prev.lastDailyDate === getYesterdayDateKey() ? nextDailyStreak + 1 : 1;
           nextLastDailyDate = todayKey;
+          dailyHammer += 1;
+          dailyShuffle += 1;
+          if (nextDailyStreak > 0 && nextDailyStreak % 3 === 0) {
+            dailyBomb += 1;
+            spawnPopup('🎁 Pachet + Streak 3!', 'gold', 50, 18, '+1 🔨 +1 🔀 +1 💣');
+          } else {
+            spawnPopup('🎁 Pachetul Zilei!', 'gold', 50, 18, '+1 🔨 +1 🔀');
+          }
         }
-
-        const bonusBooster: BoosterType | null =
-          result.hadColorExplosion || result.totalLines >= 3
-            ? (['hammer', 'bomb', 'shuffle'] as BoosterType[])[Math.floor(Math.random() * 3)]
-            : null;
 
         const updated: PlayerProfile = {
           ...prev,
@@ -704,9 +749,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({
             mode === 'daily_challenge'
               ? { ...prev.dailyBestScores, [todayKey]: nextDailyBest }
               : prev.dailyBestScores,
-          boosters: bonusBooster
-            ? { ...prev.boosters, [bonusBooster]: prev.boosters[bonusBooster] + 1 }
-            : prev.boosters,
+          boosters: {
+            hammer: prev.boosters.hammer + deltaHammer + dailyHammer,
+            bomb: prev.boosters.bomb + deltaBomb + dailyBomb,
+            shuffle: prev.boosters.shuffle + deltaShuffle + dailyShuffle,
+          },
           totalLinesCleared: prev.totalLinesCleared + result.totalLines,
           totalColorExplosions:
             prev.totalColorExplosions + (result.hadColorExplosion ? result.singleColorLines.length : 0),
@@ -755,6 +802,22 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         if (nextProgress >= campaignLevel.cantitate_tinta) {
           const [s1, s2, s3] = campaignLevel.prag_stele;
           const starsEarned = nextScore >= s3 ? 3 : nextScore >= s2 ? 2 : nextScore >= s1 ? 1 : 1;
+          const prevStars = profile.campaignProgress[campaignLevel.nivel]?.stars ?? 0;
+
+          // Star-tier booster rewards (awarded when achieving a new star tier on this level)
+          let winHammer = 0;
+          let winBomb = 0;
+          if (starsEarned >= 3 && prevStars < 3) {
+            winBomb += 1;
+            winHammer += 1;
+            setVictoryBoosterText('🎁 Recompensă 3 Stele: +1 💣 Bombă +1 🔨 Ciocan!');
+          } else if (starsEarned >= 2 && prevStars < 2) {
+            winHammer += 1;
+            setVictoryBoosterText('🎁 Recompensă 2 Stele: +1 🔨 Ciocan!');
+          } else {
+            setVictoryBoosterText(null);
+          }
+
           soundEngine.playVictory();
           voiceEngine.speak('victory', { force: true });
           setEndState('victory');
@@ -763,6 +826,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({
             const existing = prev.campaignProgress[campaignLevel.nivel];
             return {
               ...prev,
+              boosters: {
+                ...prev.boosters,
+                hammer: prev.boosters.hammer + winHammer,
+                bomb: prev.boosters.bomb + winBomb,
+              },
               campaignProgress: {
                 ...prev.campaignProgress,
                 [campaignLevel.nivel]: {
@@ -1819,6 +1887,21 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                   }}
                 >
                   🧩 Piesa #{campaignLevel.nivel} adăugată la Castelul Bomboanelor!
+                </div>
+              )}
+              {victoryBoosterText && (
+                <div
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: 14,
+                    background: 'rgba(74, 222, 128, 0.2)',
+                    border: '1.5px solid rgba(74, 222, 128, 0.5)',
+                    fontSize: '0.86rem',
+                    fontWeight: 800,
+                    color: '#D1FAE5',
+                  }}
+                >
+                  {victoryBoosterText}
                 </div>
               )}
             </>
