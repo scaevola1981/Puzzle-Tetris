@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Bot, Copy, Link2, Play, Sparkles, Swords, Users } from 'lucide-react';
-import { AsyncChallengeData, MultiplayerRoomState, PlayerProfile } from '../types/game';
+import { ArrowLeft, Bot, Clock, Copy, Link2, Play, Shield, Sparkles, Swords, Users } from 'lucide-react';
+import { AsyncChallengeData, MatchType, MultiplayerRoomState, PlayerProfile } from '../types/game';
 import {
   RoomConnection,
   TRAP_INFO_RO,
@@ -27,6 +27,7 @@ export const MultiplayerHub: React.FC<MultiplayerHubProps> = ({
   onEnterLiveRoom,
 }) => {
   const [tab, setTab] = useState<'live' | 'async'>('live');
+  const [matchType, setMatchType] = useState<MatchType>('survivor');
   const [joinCode, setJoinCode] = useState('');
   const [asyncCodeInput, setAsyncCodeInput] = useState('');
   const [waitingRoom, setWaitingRoom] = useState<MultiplayerRoomState | null>(null);
@@ -47,7 +48,7 @@ export const MultiplayerHub: React.FC<MultiplayerHubProps> = ({
         onEnterLiveRoom(conn, updated);
       }
     });
-    const created = await conn.createRoom(profile.name);
+    const created = await conn.createRoom(profile.name, matchType, matchType === 'timed' ? 120 : 0);
     setWaitingConn(conn);
     setWaitingRoom(created);
     setBusy(false);
@@ -197,6 +198,33 @@ export const MultiplayerHub: React.FC<MultiplayerHubProps> = ({
               </div>
               <div
                 style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  alignSelf: 'center',
+                  padding: '5px 12px',
+                  borderRadius: 999,
+                  background: 'rgba(255, 255, 255, 0.1)',
+                  fontSize: '0.8rem',
+                  fontWeight: 800,
+                  color: '#FFE259',
+                }}
+              >
+                {waitingRoom.matchType === 'timed' ? (
+                  <>
+                    <Clock size={14} aria-hidden="true" />
+                    Mod: Contra-Cronometru (2 min)
+                  </>
+                ) : (
+                  <>
+                    <Shield size={14} aria-hidden="true" />
+                    Mod: Ultimul Supraviețuitor
+                  </>
+                )}
+              </div>
+              <div
+                style={{
                   fontFamily: 'var(--font-display)',
                   fontSize: '2.6rem',
                   letterSpacing: '0.2em',
@@ -249,9 +277,85 @@ export const MultiplayerHub: React.FC<MultiplayerHubProps> = ({
                   <span>Creează o Cameră Nouă (Cod 4 cifre)</span>
                 </div>
                 <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-muted)' }}>
-                  Primești un cod din 4 cifre. Amândoi jucătorii primesc aceleași piese și pot
-                  trimite capcane live!
+                  Alege modul de duel, apoi primești un cod din 4 cifre. Amândoi jucătorii primesc
+                  aceleași piese și pot trimite capcane live!
                 </p>
+
+                {/* Match Type Selector */}
+                <div
+                  role="radiogroup"
+                  aria-label="Mod de joc 1v1"
+                  style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}
+                >
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={matchType === 'survivor'}
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setMatchType('survivor');
+                    }}
+                    style={{
+                      padding: '10px 10px',
+                      borderRadius: 16,
+                      textAlign: 'left',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 4,
+                      background:
+                        matchType === 'survivor'
+                          ? 'rgba(255, 106, 163, 0.25)'
+                          : 'rgba(255, 255, 255, 0.06)',
+                      border:
+                        matchType === 'survivor'
+                          ? '2px solid #FF85B3'
+                          : '1.5px solid rgba(255, 255, 255, 0.14)',
+                    }}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 800, fontSize: '0.85rem' }}>
+                      <Shield size={15} color="#FF85B3" aria-hidden="true" />
+                      Ultimul Supraviețuitor
+                    </span>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                      Câștigă cine rezistă mai mult pe tablă
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={matchType === 'timed'}
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setMatchType('timed');
+                    }}
+                    style={{
+                      padding: '10px 10px',
+                      borderRadius: 16,
+                      textAlign: 'left',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 4,
+                      background:
+                        matchType === 'timed'
+                          ? 'rgba(56, 189, 248, 0.25)'
+                          : 'rgba(255, 255, 255, 0.06)',
+                      border:
+                        matchType === 'timed'
+                          ? '2px solid #38BDF8'
+                          : '1.5px solid rgba(255, 255, 255, 0.14)',
+                    }}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 800, fontSize: '0.85rem' }}>
+                      <Clock size={15} color="#7DD3FC" aria-hidden="true" />
+                      Contra-Cronometru
+                    </span>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                      2 minute — câștigă scorul cel mai mare
+                    </span>
+                  </button>
+                </div>
+
                 <button
                   type="button"
                   className="candy-btn candy-btn-pink"

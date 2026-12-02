@@ -62,6 +62,11 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
+### Iterația 5 — Multiplayer 1v1 Contra-Cronometru, Revanșă & Codex Artefacte
+- Adăugat selector de mod în **Hub Multiplayer** la crearea camerei 1v1: **Ultimul Supraviețuitor** vs. **Contra-Cronometru (2 min)** cu cronometru sincronizat live pe HUD.
+- Adăugat **Sumar Final 1v1 comparativ** (*Tu vs. Adversar*: câștigător, scor final, linii sparte) și buton **Revanșă** sincronizat între ambii jucători.
+- Adăugat comutator **Hartă / Codex** în Campanie (`CampaignMap.tsx`) cu galeria tuturor celor 10 artefacte (blocate/deblocate, stele, scor maxim) și legenda bonusurilor și capcanelor.
+
 ### Iterația 4 — Înregistrări vocale reale (`11f0e29`)
 - Integrate înregistrările din `public/audio/voce/` (`Combo_mutare.mp3.m4a` pentru combo-uri/Explozie de Culoare/test și `nivel_nou.mp3.m4a` pentru victorie).
 - Adăugate în cache-ul offline Service Worker (`sw.js` v5).

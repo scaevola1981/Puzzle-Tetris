@@ -179,10 +179,18 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const [showRiddleModal, setShowRiddleModal] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
 
-  // Multiplayer traps state
+  // Multiplayer traps & timed match state
   const [trapCharges, setTrapCharges] = useState(0);
   const [fogActive, setFogActive] = useState(false);
   const processedTrapIdsRef = useRef<Set<string>>(new Set());
+  const lastRoundRef = useRef<number>(roomState?.round ?? 1);
+  const [mpSecondsLeft, setMpSecondsLeft] = useState<number | null>(
+    mode === 'multiplayer_1v1' && roomState?.matchType === 'timed'
+      ? roomState.durationSec || 120
+      : null
+  );
+  const mpPressureSpokenRef = useRef(false);
+  const [rematchBusy, setRematchBusy] = useState(false);
 
   // Drag & Drop state
   const boardRef = useRef<HTMLDivElement | null>(null);
@@ -266,6 +274,93 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     const others = Object.values(roomState.players).filter((p) => p.id !== myPlayerId);
     return others[0] ?? null;
   }, [mode, roomState, myPlayerId]);
+
+  const formatMmSs = (totalSec: number) => {
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  // Detect Rematch (roomState.round incremented by either player)
+  useEffect(() => {
+    if (mode !== 'multiplayer_1v1' || !roomState) return;
+    const currentRound = roomState.round ?? 1;
+    if (currentRound > lastRoundRef.current) {
+      lastRoundRef.current = currentRound;
+      processedTrapIdsRef.current.clear();
+      mpPressureSpokenRef.current = false;
+      rngRef.current = createSeededRng(roomState.seed);
+      setGrid(createEmptyGrid());
+      setTray(generatePieceBatch(rngRef.current, null));
+      setScore(0);
+      setMovesMade(0);
+      setComboStreak(0);
+      setLinesClearedSession(0);
+      setTrapCharges(0);
+      setFogActive(false);
+      setEndState('none');
+      setEndReason('');
+      setRematchBusy(false);
+      if (roomState.matchType === 'timed') {
+        setMpSecondsLeft(roomState.durationSec || 120);
+      }
+      soundEngine.playClick();
+    }
+  }, [mode, roomState]);
+
+  // Synchronized countdown for 1v1 Contra-Cronometru
+  useEffect(() => {
+    if (
+      mode !== 'multiplayer_1v1' ||
+      !roomState ||
+      roomState.matchType !== 'timed' ||
+      !roomState.startedAt ||
+      endState !== 'none'
+    ) {
+      return;
+    }
+
+    const duration = roomState.durationSec || 120;
+    const tick = () => {
+      const elapsedSec = Math.floor((Date.now() - (roomState.startedAt ?? Date.now())) / 1000);
+      const remaining = Math.max(0, duration - elapsedSec);
+      setMpSecondsLeft(remaining);
+
+      if (remaining === 15 && !mpPressureSpokenRef.current) {
+        mpPressureSpokenRef.current = true;
+        voiceEngine.speak('pressure');
+      }
+
+      if (remaining <= 0) {
+        roomConnection?.finishTimedMatch();
+        const oppScore = opponent?.score ?? 0;
+        if (score > oppScore) {
+          soundEngine.playVictory();
+          voiceEngine.speak('victory', { force: true });
+          setEndState('victory');
+          setEndReason('Timpul a expirat! Ai câștigat duelul la puncte!');
+          onUpdateProfile((prev) => ({
+            ...prev,
+            multiplayerWins: prev.multiplayerWins + 1,
+          }));
+        } else if (score === oppScore) {
+          soundEngine.playVictory();
+          voiceEngine.speak('victory', { force: true });
+          setEndState('victory');
+          setEndReason('Timpul a expirat! Egalitate perfectă!');
+        } else {
+          soundEngine.playGameOver();
+          voiceEngine.speak('gameover', { force: true });
+          setEndState('gameover');
+          setEndReason(`Timpul a expirat! ${opponent?.name ?? 'Adversarul'} a avut un scor mai mare.`);
+        }
+      }
+    };
+
+    tick();
+    const timer = window.setInterval(tick, 500);
+    return () => window.clearInterval(timer);
+  }, [mode, roomState, opponent, score, endState, roomConnection, onUpdateProfile]);
 
   const spawnPopup = useCallback(
     (text: string, accent: FloatingPopup['accent'], x = 50, y = 45, subtext?: string) => {
@@ -714,6 +809,13 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     if (mode === 'classic') saveClassicSave(null);
   };
 
+  const handleRematch = async () => {
+    if (!roomConnection || rematchBusy) return;
+    soundEngine.playClick();
+    setRematchBusy(true);
+    await roomConnection.requestRematch();
+  };
+
   const handleSendTrap = async (trapType: TrapType) => {
     if (!roomConnection || !opponent || trapCharges <= 0) return;
     soundEngine.playTrapSent();
@@ -875,6 +977,39 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                 }}
               >
                 {asyncChallenge.targetScore}
+              </div>
+            </div>
+          )}
+
+          {mode === 'multiplayer_1v1' && roomState?.matchType === 'timed' && mpSecondsLeft !== null && (
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>
+                TIMP 1v1
+              </div>
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '1.2rem',
+                  fontWeight: 700,
+                  color: mpSecondsLeft <= 15 ? '#FF6B8A' : '#7DD3FC',
+                }}
+              >
+                <Clock size={15} aria-hidden="true" />
+                {formatMmSs(mpSecondsLeft)}
+              </div>
+            </div>
+          )}
+
+          {mode === 'multiplayer_1v1' && roomState?.matchType !== 'timed' && (
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>
+                MOD DUEL
+              </div>
+              <div style={{ fontSize: '0.84rem', fontWeight: 800, color: '#FF85B3' }}>
+                Supraviețuitor
               </div>
             </div>
           )}
@@ -1245,26 +1380,98 @@ export const GameScreen: React.FC<GameScreenProps> = ({
 
           <p style={{ margin: 0, color: 'var(--text-muted)', fontWeight: 700 }}>{endReason}</p>
 
-          <div
-            style={{
-              padding: 14,
-              borderRadius: 18,
-              background: 'rgba(255, 255, 255, 0.08)',
-              display: 'flex',
-              justifyContent: 'space-around',
-            }}
-          >
-            <div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>SCOR FINAL</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#FFE259' }}>{score}</div>
-            </div>
-            <div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>LINII SPARTE</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#7DD3FC' }}>
-                {linesClearedSession}
+          {mode === 'multiplayer_1v1' && opponent ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div
+                style={{
+                  padding: '8px 12px',
+                  borderRadius: 14,
+                  background:
+                    endState === 'victory'
+                      ? 'rgba(74, 222, 128, 0.2)'
+                      : 'rgba(255, 106, 163, 0.2)',
+                  border:
+                    endState === 'victory'
+                      ? '1px solid rgba(74, 222, 128, 0.45)'
+                      : '1px solid rgba(255, 106, 163, 0.45)',
+                  fontWeight: 800,
+                  fontSize: '0.94rem',
+                  color: '#FFF',
+                }}
+              >
+                {endState === 'victory'
+                  ? score === opponent.score && roomState?.matchType === 'timed'
+                    ? '🤝 Egalitate!'
+                    : `🏆 Câștigător: ${profile.name}`
+                  : `🏆 Câștigător: ${opponent.name}`}
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <div
+                  style={{
+                    padding: 12,
+                    borderRadius: 16,
+                    background: 'rgba(255, 255, 255, 0.09)',
+                    border:
+                      endState === 'victory'
+                        ? '1.5px solid rgba(255, 212, 59, 0.7)'
+                        : '1px solid rgba(255, 255, 255, 0.14)',
+                  }}
+                >
+                  <div style={{ fontSize: '0.76rem', color: '#FFE259', fontWeight: 800 }}>
+                    Tu ({profile.name})
+                  </div>
+                  <div style={{ fontSize: '1.45rem', fontWeight: 900, marginTop: 4 }}>{score}</div>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                    {linesClearedSession} linii sparte
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    padding: 12,
+                    borderRadius: 16,
+                    background: 'rgba(255, 255, 255, 0.09)',
+                    border:
+                      endState === 'gameover'
+                        ? '1.5px solid rgba(255, 106, 163, 0.75)'
+                        : '1px solid rgba(255, 255, 255, 0.14)',
+                  }}
+                >
+                  <div style={{ fontSize: '0.76rem', color: '#FF85B3', fontWeight: 800 }}>
+                    {opponent.name}
+                  </div>
+                  <div style={{ fontSize: '1.45rem', fontWeight: 900, marginTop: 4 }}>
+                    {opponent.score}
+                  </div>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                    {opponent.linesCleared} linii sparte
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
+          ) : (
+            <div
+              style={{
+                padding: 14,
+                borderRadius: 18,
+                background: 'rgba(255, 255, 255, 0.08)',
+                display: 'flex',
+                justifyContent: 'space-around',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>SCOR FINAL</div>
+                <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#FFE259' }}>{score}</div>
+              </div>
+              <div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>LINII SPARTE</div>
+                <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#7DD3FC' }}>
+                  {linesClearedSession}
+                </div>
+              </div>
+            </div>
+          )}
 
           {mode === 'async_challenge' && asyncChallenge && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -1320,6 +1527,19 @@ export const GameScreen: React.FC<GameScreenProps> = ({
               >
                 <Sparkles size={19} aria-hidden="true" />
                 Nivelul Următor
+              </button>
+            )}
+
+            {mode === 'multiplayer_1v1' && roomConnection && (
+              <button
+                type="button"
+                className="candy-btn candy-btn-green"
+                style={{ width: '100%', fontSize: '1.08rem' }}
+                disabled={rematchBusy}
+                onClick={handleRematch}
+              >
+                <RotateCcw size={19} aria-hidden="true" />
+                {rematchBusy ? 'Se pornește revanșa...' : 'Revanșă'}
               </button>
             )}
 

@@ -1,9 +1,24 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Award, Clock, HelpCircle, Lock, Move, Play, Sparkles, Star } from 'lucide-react';
+import {
+  ArrowLeft,
+  Award,
+  BookOpen,
+  Clock,
+  HelpCircle,
+  Lock,
+  Map as MapIcon,
+  Move,
+  Play,
+  Sparkles,
+  Star,
+} from 'lucide-react';
 import { CampaignLevel, PlayerProfile } from '../types/game';
 import { COLOR_HEX, COLOR_LABELS_RO, getCampaignRandomBlockCount } from '../engine/gameLogic';
+import { TRAP_INFO_RO } from '../services/multiplayer';
 import { soundEngine } from '../engine/sound';
 import { CandyModal } from './CandyModal';
+
+const ARTIFACT_ICONS = ['💧', '🍒', '☀️', '🍀', '⚡', '❄️', '🌈', '👑', '🗝️', '🏆'];
 
 interface CampaignMapProps {
   levels: CampaignLevel[];
@@ -22,6 +37,7 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
   onBack,
   onStartLevel,
 }) => {
+  const [activeTab, setActiveTab] = useState<'map' | 'codex'>('map');
   const [selectedLevel, setSelectedLevel] = useState<CampaignLevel | null>(null);
   const [showHint, setShowHint] = useState(false);
 
@@ -83,8 +99,51 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
         </div>
       </header>
 
-      {/* Artifacts Shelf */}
-      {artifacts.length > 0 && (
+      {/* Hartă / Codex Switcher */}
+      <div
+        role="tablist"
+        aria-label="Secțiuni Campanie"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: 8,
+          padding: 5,
+          borderRadius: 18,
+          background: 'rgba(255, 255, 255, 0.08)',
+        }}
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'map'}
+          className={`candy-btn ${activeTab === 'map' ? 'candy-btn-pink' : 'candy-btn-ghost'}`}
+          style={{ padding: '10px 12px', fontSize: '0.92rem' }}
+          onClick={() => {
+            soundEngine.playClick();
+            setActiveTab('map');
+          }}
+        >
+          <MapIcon size={17} aria-hidden="true" />
+          Hartă
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'codex'}
+          className={`candy-btn ${activeTab === 'codex' ? 'candy-btn-purple' : 'candy-btn-ghost'}`}
+          style={{ padding: '10px 12px', fontSize: '0.92rem' }}
+          onClick={() => {
+            soundEngine.playClick();
+            setActiveTab('codex');
+          }}
+        >
+          <BookOpen size={17} aria-hidden="true" />
+          Codex ({artifacts.length}/{levels.length || 10})
+        </button>
+      </div>
+
+      {/* Artifacts Shelf (Map quick preview) */}
+      {activeTab === 'map' && artifacts.length > 0 && (
         <div className="candy-card" style={{ padding: '12px 14px' }}>
           <div
             style={{
@@ -133,7 +192,9 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
         </div>
       )}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingBottom: 16 }}>
+      {/* Levels List (Hartă) */}
+      {activeTab === 'map' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingBottom: 16 }}>
         {levels.map((level) => {
           const prog = profile.campaignProgress[level.nivel];
           const unlocked = level.nivel <= highestCompleted + 1;
@@ -236,7 +297,158 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
             </button>
           );
         })}
-      </div>
+        </div>
+      )}
+
+      {/* Codex View: All 10 Artifacts + Bonuses & Traps Legend */}
+      {activeTab === 'codex' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 18 }}>
+          {/* Collection Progress */}
+          <div className="candy-card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ fontWeight: 800, fontSize: '0.96rem', color: '#FFE259' }}>
+                ✨ Colecția de Artefacte
+              </span>
+              <span style={{ fontWeight: 800, fontSize: '0.88rem' }}>
+                {artifacts.length} / {levels.length}
+              </span>
+            </div>
+            <div
+              style={{
+                height: 9,
+                borderRadius: 999,
+                background: 'rgba(255,255,255,0.12)',
+                overflow: 'hidden',
+              }}
+            >
+              <div
+                style={{
+                  width: `${levels.length ? (artifacts.length / levels.length) * 100 : 0}%`,
+                  height: '100%',
+                  borderRadius: 999,
+                  background: 'linear-gradient(90deg, #FF6AA3, #FFE259, #4ADE80)',
+                  transition: 'width 0.3s ease',
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Artifacts Grid */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 9 }}>
+            {levels.map((lvl, idx) => {
+              const prog = profile.campaignProgress[lvl.nivel];
+              const unlocked = Boolean(prog?.artifactUnlocked);
+              const stars = prog?.stars ?? 0;
+              const icon = ARTIFACT_ICONS[idx % ARTIFACT_ICONS.length];
+
+              return (
+                <div
+                  key={lvl.nivel}
+                  className="candy-card"
+                  style={{
+                    padding: '12px 11px',
+                    borderRadius: 18,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 6,
+                    opacity: unlocked ? 1 : 0.62,
+                    borderColor: unlocked
+                      ? 'rgba(255, 212, 59, 0.5)'
+                      : 'rgba(255, 255, 255, 0.12)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span
+                      style={{
+                        width: 36,
+                        height: 36,
+                        borderRadius: 12,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '1.25rem',
+                        background: unlocked
+                          ? 'linear-gradient(145deg, rgba(255,212,59,0.28), rgba(255,106,163,0.28))'
+                          : 'rgba(255,255,255,0.08)',
+                      }}
+                    >
+                      {unlocked ? icon : <Lock size={16} aria-hidden="true" />}
+                    </span>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 800 }}>
+                      Nivel {lvl.nivel}
+                    </span>
+                  </div>
+
+                  <div style={{ fontWeight: 800, fontSize: '0.88rem', lineHeight: 1.2 }}>
+                    {lvl.nume_artefact}
+                  </div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                    {unlocked ? lvl.titlu : 'Blocat — completează nivelul'}
+                  </div>
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      marginTop: 'auto',
+                      paddingTop: 4,
+                    }}
+                  >
+                    <div style={{ display: 'flex', gap: 2 }}>
+                      {[1, 2, 3].map((s) => (
+                        <Star
+                          key={s}
+                          size={13}
+                          fill={s <= stars ? '#FFE259' : 'transparent'}
+                          color={s <= stars ? '#FFE259' : 'rgba(255,255,255,0.25)'}
+                          aria-hidden="true"
+                        />
+                      ))}
+                    </div>
+                    <span style={{ fontSize: '0.72rem', color: '#7DD3FC', fontWeight: 800 }}>
+                      {prog?.bestScore ? `${prog.bestScore} pct` : '—'}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Short Legend: Bonuses & Traps */}
+          <div className="candy-card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ fontWeight: 800, fontSize: '0.95rem', color: '#FFE259' }}>
+              📖 Legendă Bonusuri &amp; Capcane
+            </div>
+
+            <div style={{ fontSize: '0.82rem', display: 'flex', flexDirection: 'column', gap: 7 }}>
+              <div style={{ padding: '7px 10px', borderRadius: 12, background: 'rgba(255,255,255,0.06)' }}>
+                <strong>🌈 Explozie de Culoare ×2:</strong> o linie completă dintr-o singură culoare
+                oferă puncte duble!
+              </div>
+              <div style={{ padding: '7px 10px', borderRadius: 12, background: 'rgba(255,255,255,0.06)' }}>
+                <strong>🔥 Combo Multiplu:</strong> 2, 3 sau 4+ linii sparte deodată multiplică scorul
+                exponențial și încarcă o capcană 1v1.
+              </div>
+              <div style={{ padding: '7px 10px', borderRadius: 12, background: 'rgba(255,255,255,0.06)' }}>
+                <strong>🔒 Caramel &amp; ❄️ Gheață:</strong> obstacole care se sparg automat când
+                completezi o linie ce trece prin ele.
+              </div>
+              {Object.entries(TRAP_INFO_RO).map(([key, info]) => (
+                <div
+                  key={key}
+                  style={{ padding: '7px 10px', borderRadius: 12, background: 'rgba(255,255,255,0.06)' }}
+                >
+                  <strong>
+                    {info.emoji} {info.name}:
+                  </strong>{' '}
+                  {info.desc}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Riddle Detail Modal */}
       <CandyModal

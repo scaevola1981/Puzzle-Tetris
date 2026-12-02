@@ -1,4 +1,4 @@
-import { AsyncChallengeData, MultiplayerRoomState, TrapType } from '../types/game';
+import { AsyncChallengeData, MatchType, MultiplayerRoomState, TrapType } from '../types/game';
 import { isCloudConfigured } from './storage';
 
 const FIREBASE_DB_URL = (import.meta.env.VITE_FIREBASE_DB_URL as string | undefined)?.replace(/\/$/, '');
@@ -119,10 +119,18 @@ export class RoomConnection {
     this.onUpdate = onUpdate;
   }
 
-  public async createRoom(playerName: string): Promise<MultiplayerRoomState> {
+  public async createRoom(
+    playerName: string,
+    matchType: MatchType = 'survivor',
+    durationSec = 120
+  ): Promise<MultiplayerRoomState> {
     const room: MultiplayerRoomState = {
       code: this.code,
       status: 'waiting',
+      matchType,
+      durationSec: matchType === 'timed' ? durationSec : 0,
+      startedAt: null,
+      round: 1,
       seed: generateSeed(8),
       hostId: this.playerId,
       players: {
@@ -168,6 +176,11 @@ export class RoomConnection {
 
     if (!room) return null;
 
+    // Backwards-safe defaults for any older room objects
+    room.matchType = room.matchType ?? 'survivor';
+    room.durationSec = room.durationSec ?? 0;
+    room.round = room.round ?? 1;
+
     room.players = room.players || {};
     room.players[this.playerId] = {
       id: this.playerId,
@@ -181,6 +194,7 @@ export class RoomConnection {
 
     if (Object.keys(room.players).length >= 2 && room.status === 'waiting') {
       room.status = 'playing';
+      room.startedAt = Date.now();
     }
 
     await this.pushRoom(room);
@@ -202,8 +216,44 @@ export class RoomConnection {
       lastUpdated: Date.now(),
     };
     room.status = 'playing';
+    room.startedAt = Date.now();
     await this.pushRoom(room);
     return room;
+  }
+
+  public async finishTimedMatch(): Promise<void> {
+    const room = await this.fetchRoom();
+    if (!room || room.status === 'finished') return;
+    room.status = 'finished';
+    await this.pushRoom(room);
+  }
+
+  public async requestRematch(): Promise<MultiplayerRoomState | null> {
+    const room = await this.fetchRoom();
+    if (!room) return null;
+    const now = Date.now();
+    const resetPlayers: MultiplayerRoomState['players'] = {};
+    for (const [id, p] of Object.entries(room.players)) {
+      resetPlayers[id] = {
+        ...p,
+        score: 0,
+        linesCleared: 0,
+        alive: true,
+        ready: true,
+        lastUpdated: now,
+      };
+    }
+    const nextRoom: MultiplayerRoomState = {
+      ...room,
+      status: 'playing',
+      startedAt: now,
+      round: (room.round ?? 1) + 1,
+      seed: generateSeed(8),
+      players: resetPlayers,
+      traps: [],
+    };
+    await this.pushRoom(nextRoom);
+    return nextRoom;
   }
 
   public async updateMyProgress(score: number, linesCleared: number, alive: boolean): Promise<void> {

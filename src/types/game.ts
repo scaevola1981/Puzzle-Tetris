@@ -54,6 +54,8 @@ export interface CampaignLevel {
 
 export type GameMode = 'classic' | 'campaign' | 'async_challenge' | 'multiplayer_1v1';
 
+export type MatchType = 'survivor' | 'timed';
+
 export type TrapType = 'gheata' | 'blocuri_surpriza' | 'ceata_dulce';
 
 export interface TrapEvent {
@@ -143,6 +145,10 @@ export interface MultiplayerPlayerState {
 export interface MultiplayerRoomState {
   code: string;
   status: 'waiting' | 'playing' | 'finished';
+  matchType: MatchType;
+  durationSec: number;
+  startedAt: number | null;
+  round: number;
   seed: string;
   hostId: string;
   players: Record<string, MultiplayerPlayerState>;
