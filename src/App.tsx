@@ -15,6 +15,7 @@ import {
 import { soundEngine } from './engine/sound';
 import { musicEngine } from './engine/music';
 import { voiceEngine } from './engine/voice';
+import { AchievementDef, evaluateNewAchievements } from './engine/achievements';
 import { HomeScreen } from './components/HomeScreen';
 import { CampaignMap } from './components/CampaignMap';
 import { MultiplayerHub } from './components/MultiplayerHub';
@@ -50,9 +51,15 @@ export const App: React.FC = () => {
   const [roomConn, setRoomConn] = useState<RoomConnection | null>(null);
   const [roomState, setRoomState] = useState<MultiplayerRoomState | null>(null);
 
-  // Profile & Audio Mixer modals
+  // Profile & Audio Mixer modals + Achievement Toast
   const [profileOpen, setProfileOpen] = useState(false);
   const [audioMixerOpen, setAudioMixerOpen] = useState(false);
+  const [achievementToast, setAchievementToast] = useState<AchievementDef | null>(null);
+
+  // Apply selected visual theme to <html>
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', profile.theme || 'mov_regal');
+  }, [profile.theme]);
 
   // Unlock iOS Safari Web Audio, Music & Speech Synthesis on first user touch/pointer gesture
   useEffect(() => {
@@ -130,7 +137,19 @@ export const App: React.FC = () => {
 
   const updateProfile = useCallback((updater: (prev: PlayerProfile) => PlayerProfile) => {
     setProfile((prev) => {
-      const next = updater(prev);
+      const candidate = updater(prev);
+      const { nextUnlocked, newlyEarned } = evaluateNewAchievements(candidate);
+      const next: PlayerProfile =
+        newlyEarned.length > 0
+          ? { ...candidate, unlockedAchievements: nextUnlocked }
+          : candidate;
+      if (newlyEarned.length > 0) {
+        const badge = newlyEarned[0];
+        setAchievementToast(badge);
+        window.setTimeout(() => {
+          setAchievementToast((curr) => (curr?.id === badge.id ? null : curr));
+        }, 3600);
+      }
       saveProfile(next);
       soundEngine.setVolume(next.soundEnabled ? next.sfxVolume : 0);
       musicEngine.setVolume(next.musicEnabled ? next.musicVolume : 0);
@@ -346,6 +365,31 @@ export const App: React.FC = () => {
         onToggleVoice={handleToggleVoice}
         onMuteAllToggle={handleMuteAllToggle}
       />
+
+      {achievementToast && (
+        <div
+          role="status"
+          style={{
+            position: 'fixed',
+            top: 'max(14px, env(safe-area-inset-top, 14px))',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 1000,
+            padding: '10px 18px',
+            borderRadius: 999,
+            background: 'linear-gradient(135deg, #FFE259 0%, #FF6AA3 100%)',
+            color: '#210738',
+            fontFamily: 'var(--font-display)',
+            fontWeight: 800,
+            fontSize: '0.9rem',
+            boxShadow: '0 10px 28px rgba(0,0,0,0.5)',
+            whiteSpace: 'nowrap',
+            border: '2px solid #fff',
+          }}
+        >
+          🏅 Realizare: {achievementToast.emoji} {achievementToast.title}!
+        </div>
+      )}
 
       <ProfileModal
         open={profileOpen}

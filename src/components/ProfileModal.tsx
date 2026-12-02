@@ -1,5 +1,20 @@
 import React, { useState } from 'react';
-import { Cloud, Copy, Download, Mic, MicOff, Music, RefreshCw, Save, Upload, Volume2, VolumeX } from 'lucide-react';
+import {
+  Award,
+  Cloud,
+  Copy,
+  Download,
+  Lock,
+  Mic,
+  MicOff,
+  Music,
+  Palette,
+  RefreshCw,
+  Save,
+  Upload,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import { PlayerProfile } from '../types/game';
 import {
   exportProfileBackupString,
@@ -8,6 +23,7 @@ import {
   restoreProfileFromCloud,
   syncProfileToCloud,
 } from '../services/storage';
+import { ACHIEVEMENTS, VISUAL_THEMES } from '../engine/achievements';
 import { soundEngine } from '../engine/sound';
 import { musicEngine } from '../engine/music';
 import { voiceEngine } from '../engine/voice';
@@ -33,6 +49,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const [busy, setBusy] = useState(false);
 
   const cloudReady = isCloudConfigured();
+  const totalStars = Object.values(profile.campaignProgress).reduce((s, p) => s + p.stars, 0);
+  const unlockedSet = new Set(profile.unlockedAchievements ?? []);
 
   const handleSaveName = () => {
     const clean = nameInput.trim() || 'Jucător Dulce';
@@ -295,6 +313,97 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#FF85B3' }}>
               {profile.totalColorExplosions}
             </div>
+          </div>
+        </div>
+
+        {/* Visual Themes Picker */}
+        <div style={{ borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800, marginBottom: 8 }}>
+            <Palette size={17} color="#FFE259" aria-hidden="true" />
+            <span>Teme Vizuale ({totalStars} ⭐)</span>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            {VISUAL_THEMES.map((t) => {
+              const unlocked = totalStars >= t.requiredStars;
+              const selected = profile.theme === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  disabled={!unlocked}
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onUpdateProfile({ ...profile, theme: t.id });
+                    setStatusMsg(`Tema „${t.name}” a fost activată!`);
+                  }}
+                  style={{
+                    padding: '10px 10px',
+                    borderRadius: 14,
+                    background: t.previewGrad,
+                    border: selected
+                      ? '2.5px solid #FFE259'
+                      : '1.5px solid rgba(255, 255, 255, 0.22)',
+                    textAlign: 'left',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 2,
+                    opacity: unlocked ? 1 : 0.48,
+                  }}
+                >
+                  <span style={{ fontWeight: 800, fontSize: '0.86rem' }}>
+                    {unlocked ? t.emoji : '🔒'} {t.name}
+                  </span>
+                  <span style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.8)' }}>
+                    {selected
+                      ? 'Activă'
+                      : unlocked
+                        ? 'Atinge pentru aplicare'
+                        : `Necesită ${t.requiredStars} ⭐`}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Achievements Gallery */}
+        <div style={{ borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800, marginBottom: 8 }}>
+            <Award size={17} color="#4ADE80" aria-hidden="true" />
+            <span>
+              Realizări &amp; Trofee ({unlockedSet.size}/{ACHIEVEMENTS.length})
+            </span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {ACHIEVEMENTS.map((ach) => {
+              const done = unlockedSet.has(ach.id);
+              return (
+                <div
+                  key={ach.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    padding: '8px 10px',
+                    borderRadius: 12,
+                    background: done ? 'rgba(74, 222, 128, 0.14)' : 'rgba(255,255,255,0.05)',
+                    border: done
+                      ? '1px solid rgba(74, 222, 128, 0.45)'
+                      : '1px solid rgba(255,255,255,0.08)',
+                    opacity: done ? 1 : 0.6,
+                  }}
+                >
+                  <span style={{ fontSize: '1.25rem' }}>
+                    {done ? ach.emoji : <Lock size={15} aria-hidden="true" />}
+                  </span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontWeight: 800, fontSize: '0.84rem' }}>{ach.title}</div>
+                    <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>{ach.desc}</div>
+                  </div>
+                  {done && <span style={{ fontSize: '0.8rem', color: '#4ADE80', fontWeight: 800 }}>✅</span>}
+                </div>
+              );
+            })}
           </div>
         </div>
 

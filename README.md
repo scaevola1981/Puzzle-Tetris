@@ -62,7 +62,13 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 16 — Scop General: Puzzle-ul „Castelul Bomboanelor” (20 piese 5×4)
+### Iterația 17 — Power-Up-uri Tactice, 4 Teme Vizuale, 10 Realizări & Distribuire WhatsApp
+- **💥 Power-Up-uri (Boostere în joc):** **🔨 Ciocanul Dulce** (sparge 1 bloc/obstacol), **💣 Bomba de Jeleu** (curăță zona 3×3) și **🔀 Schimbă Tava** (3 piese noi) în Clasic, Campanie și Provocarea Zilei (se reîncarcă automat la combo-uri de 3+ linii sau Explozie de Culoare ×2).
+- **🎨 4 Teme Vizuale deblocabile pe stele:** *Mov Regal*, *Cofetărie Roz* (3⭐), *Ocean Tropical* (9⭐) și *Neon Nocturn* (15⭐) în Profil/Setări.
+- **🏅 10 Realizări & Trofee (`achievements.ts`):** deblocare automată cu notificare toast festivă și galerie completă în Profil.
+- **📲 Distribuire Scor (`navigator.share`):** buton **Distribuie Scorul (WhatsApp)** la final de rundă cu mesaj preformatat + link direct spre joc.
+
+### Iterația 16 — Scop General: Puzzle-ul „Castelul Bomboanelor” (20 piese 5×4) (`eca0852`)
 - Creat tabloul ilustrat `public/icons/castel-puzzle.svg` și componenta interactivă `CastlePuzzleBoard.tsx` (grilă 5×4 = 20 de piese legate direct de cele 20 de niveluri ale Campaniei).
 - Afișat ca **scop general** pe Ecranul Principal (preview compact) și ca puzzle complet interactiv în Campanie (fiecare nivel câștigat descoperă o nouă piesă din Castel, iar la Victorie apare badge-ul *„🧩 Piesa #N adăugată la Castelul Bomboanelor!”*).
 

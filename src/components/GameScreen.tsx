@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import {
   AsyncChallengeData,
+  BoosterType,
   CampaignLevel,
   FloatingPopup,
   GameMode,
@@ -33,6 +34,7 @@ import {
   applyTrapToGrid,
   canPieceFitAnywhere,
   canPlacePiece,
+  cloneGrid,
   countRemainingObstacles,
   createCampaignGrid,
   createEmptyGrid,
@@ -220,6 +222,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const [endReason, setEndReason] = useState<string>('');
   const [showRiddleModal, setShowRiddleModal] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
+  const [activeBooster, setActiveBooster] = useState<'hammer' | 'bomb' | null>(null);
 
   // Multiplayer traps & timed match state
   const [trapCharges, setTrapCharges] = useState(0);
@@ -682,6 +685,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           nextLastDailyDate = todayKey;
         }
 
+        const bonusBooster: BoosterType | null =
+          result.hadColorExplosion || result.totalLines >= 3
+            ? (['hammer', 'bomb', 'shuffle'] as BoosterType[])[Math.floor(Math.random() * 3)]
+            : null;
+
         const updated: PlayerProfile = {
           ...prev,
           highScoreClassic:
@@ -696,6 +704,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({
             mode === 'daily_challenge'
               ? { ...prev.dailyBestScores, [todayKey]: nextDailyBest }
               : prev.dailyBestScores,
+          boosters: bonusBooster
+            ? { ...prev.boosters, [bonusBooster]: prev.boosters[bonusBooster] + 1 }
+            : prev.boosters,
           totalLinesCleared: prev.totalLinesCleared + result.totalLines,
           totalColorExplosions:
             prev.totalColorExplosions + (result.hadColorExplosion ? result.singleColorLines.length : 0),
@@ -935,6 +946,113 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     const info = TRAP_INFO_RO[trapType];
     triggerBanner(`⚡ Capcană Trimisă!`);
     spawnPopup(`${info.emoji} Trimisă lui ${opponent.name}!`, 'pink', 50, 32);
+  };
+
+  const boostersAllowed =
+    mode === 'classic' || mode === 'campaign' || mode === 'daily_challenge';
+
+  const handleUseShuffle = () => {
+    if (!boostersAllowed || endState !== 'none' || profile.boosters.shuffle <= 0) return;
+    soundEngine.playColorExplosion();
+    setActiveBooster(null);
+    setTray(generatePieceBatch(rngRef.current, campaignLevel?.culoare_tinta ?? null));
+    spawnPopup('🔀 Tavă Nouă!', 'cyan', 50, 42);
+    onUpdateProfile((prev) => ({
+      ...prev,
+      boosters: { ...prev.boosters, shuffle: Math.max(0, prev.boosters.shuffle - 1) },
+    }));
+  };
+
+  const handleBoardCellClickForBooster = (r: number, c: number) => {
+    if (!activeBooster || endState !== 'none') return;
+
+    if (activeBooster === 'hammer') {
+      const target = grid[r][c];
+      if (target.color === null && !target.obstacle) {
+        soundEngine.playInvalid();
+        return;
+      }
+      const next = cloneGrid(grid);
+      const shardColor = target.color ?? 'albastru';
+      next[r][c] = { color: null };
+      setGrid(next);
+      soundEngine.playObstacleBreak();
+      triggerShake();
+      spawnParticles([{ r, c, color: shardColor }]);
+      spawnPopup('🔨 Spart!', 'gold', ((c + 0.5) / BOARD_SIZE) * 100, ((r + 0.5) / BOARD_SIZE) * 100);
+      setActiveBooster(null);
+      onUpdateProfile((prev) => ({
+        ...prev,
+        boosters: { ...prev.boosters, hammer: Math.max(0, prev.boosters.hammer - 1) },
+      }));
+      return;
+    }
+
+    if (activeBooster === 'bomb') {
+      const next = cloneGrid(grid);
+      const blasted: Array<{ r: number; c: number; color: keyof typeof COLOR_HEX }> = [];
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE) {
+            const cell = next[nr][nc];
+            if (cell.color !== null || cell.obstacle) {
+              blasted.push({ r: nr, c: nc, color: cell.color ?? 'rosu' });
+              next[nr][nc] = { color: null };
+            }
+          }
+        }
+      }
+      if (blasted.length === 0) {
+        soundEngine.playInvalid();
+        return;
+      }
+      setGrid(next);
+      soundEngine.playObstacleBreak();
+      soundEngine.playLineClear(2, 1);
+      triggerShake();
+      spawnParticles(blasted);
+      spawnPopup('💣 BOOM!', 'pink', ((c + 0.5) / BOARD_SIZE) * 100, ((r + 0.5) / BOARD_SIZE) * 100);
+      setActiveBooster(null);
+      onUpdateProfile((prev) => ({
+        ...prev,
+        boosters: { ...prev.boosters, bomb: Math.max(0, prev.boosters.bomb - 1) },
+      }));
+    }
+  };
+
+  const handleShareScore = async () => {
+    soundEngine.playClick();
+    const gameUrl = 'https://scaevola1981.github.io/Puzzle-Tetris/';
+    const modeLabel =
+      mode === 'campaign' && campaignLevel
+        ? `Nivelul ${campaignLevel.nivel} (${campaignLevel.titlu})`
+        : mode === 'daily_challenge'
+          ? `Provocarea Zilei (${formatRomanianDate(todayKey)})`
+          : mode === 'multiplayer_1v1'
+            ? 'Duel 1v1 Live'
+            : 'Joc Clasic';
+    const text = `🍬 Bomboane Bloc — am obținut ${score} puncte (${linesClearedSession} linii sparte) în ${modeLabel}! Poți să mă bați? 🏆\n${gameUrl}`;
+
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Bomboane Bloc — Scorul Meu!',
+          text,
+          url: gameUrl,
+        });
+        return;
+      } catch {
+        // User cancelled or share failed; fall through to clipboard
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      setShareFeedback('Mesajul cu scorul tău a fost copiat! Lipește-l pe WhatsApp!');
+    } catch {
+      setShareFeedback('Copiază și trimite scorul tău prietenilor!');
+    }
   };
 
   const handleCopyAsyncResult = async () => {
@@ -1296,6 +1414,128 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         </div>
       )}
 
+      {/* Tactical Boosters Bar (Classic, Campaign & Daily) */}
+      {boostersAllowed && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 6,
+            maxWidth: 392,
+            width: '100%',
+            margin: '0 auto',
+          }}
+        >
+          {activeBooster ? (
+            <div
+              className="candy-card"
+              style={{
+                flex: 1,
+                padding: '6px 12px',
+                borderRadius: 14,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+                borderColor: '#FFE259',
+                fontSize: '0.8rem',
+                fontWeight: 800,
+                color: '#FFE259',
+              }}
+            >
+              <span>
+                {activeBooster === 'hammer'
+                  ? '🔨 Atinge un bloc de pe tablă!'
+                  : '💣 Atinge o celulă pentru explozie 3×3!'}
+              </span>
+              <button
+                type="button"
+                className="candy-btn candy-btn-ghost"
+                style={{ padding: '4px 10px', fontSize: '0.76rem', minHeight: 30, minWidth: 30 }}
+                onClick={() => setActiveBooster(null)}
+              >
+                Anulează
+              </button>
+            </div>
+          ) : (
+            <>
+              <button
+                type="button"
+                disabled={profile.boosters.hammer <= 0}
+                onClick={() => {
+                  soundEngine.playClick();
+                  setActiveBooster('hammer');
+                }}
+                className="candy-card"
+                style={{
+                  flex: 1,
+                  padding: '6px 8px',
+                  borderRadius: 14,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 5,
+                  fontSize: '0.8rem',
+                  fontWeight: 800,
+                }}
+                title="Ciocanul Dulce: sparge 1 bloc"
+              >
+                <span>🔨 Ciocan</span>
+                <span style={{ color: '#FFE259' }}>×{profile.boosters.hammer}</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={profile.boosters.bomb <= 0}
+                onClick={() => {
+                  soundEngine.playClick();
+                  setActiveBooster('bomb');
+                }}
+                className="candy-card"
+                style={{
+                  flex: 1,
+                  padding: '6px 8px',
+                  borderRadius: 14,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 5,
+                  fontSize: '0.8rem',
+                  fontWeight: 800,
+                }}
+                title="Bomba de Jeleu: curăță 3×3"
+              >
+                <span>💣 Bombă</span>
+                <span style={{ color: '#FF85B3' }}>×{profile.boosters.bomb}</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={profile.boosters.shuffle <= 0}
+                onClick={handleUseShuffle}
+                className="candy-card"
+                style={{
+                  flex: 1,
+                  padding: '6px 8px',
+                  borderRadius: 14,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 5,
+                  fontSize: '0.8rem',
+                  fontWeight: 800,
+                }}
+                title="Schimbă Tava: 3 piese noi"
+              >
+                <span>🔀 Tavă</span>
+                <span style={{ color: '#7DD3FC' }}>×{profile.boosters.shuffle}</span>
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
       {/* 8x8 Candy Board */}
       <div
         className={`board-frame ${shaking ? 'shake' : ''} ${colorExplosionFx ? 'color-explosion' : ''}`}
@@ -1314,9 +1554,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                 <div
                   key={key}
                   role="gridcell"
+                  onClick={activeBooster ? () => handleBoardCellClickForBooster(r, c) : undefined}
                   className={`board-cell ${isGhost ? 'ghost-valid' : ''} ${
                     isLinePreview ? 'line-preview' : ''
                   }`}
+                  style={activeBooster ? { cursor: 'crosshair' } : undefined}
                 >
                   {cell.color && (
                     <div
@@ -1757,6 +1999,24 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                 <RotateCcw size={19} aria-hidden="true" />
                 Încearcă din nou
               </button>
+            )}
+
+            {mode !== 'async_challenge' && (
+              <button
+                type="button"
+                className="candy-btn candy-btn-blue"
+                style={{ width: '100%' }}
+                onClick={handleShareScore}
+              >
+                <Share2 size={18} aria-hidden="true" />
+                Distribuie Scorul (WhatsApp)
+              </button>
+            )}
+
+            {shareFeedback && mode !== 'async_challenge' && (
+              <div style={{ fontSize: '0.8rem', color: '#FFE259', fontWeight: 700 }}>
+                {shareFeedback}
+              </div>
             )}
 
             <button

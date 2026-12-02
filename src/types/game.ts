@@ -59,6 +59,16 @@ export type GameMode =
   | 'async_challenge'
   | 'multiplayer_1v1';
 
+export type VisualThemeId = 'mov_regal' | 'cofetarie_roz' | 'ocean_tropical' | 'neon_nocturn';
+
+export type BoosterType = 'hammer' | 'bomb' | 'shuffle';
+
+export interface BoosterInventory {
+  hammer: number;
+  bomb: number;
+  shuffle: number;
+}
+
 export type MatchType = 'survivor' | 'timed';
 
 export type TrapType = 'gheata' | 'blocuri_surpriza' | 'ceata_dulce';
@@ -119,6 +129,9 @@ export interface PlayerProfile {
   dailyStreak: number;
   lastDailyDate: string | null;
   dailyBestScores: Record<string, number>;
+  boosters: BoosterInventory;
+  theme: VisualThemeId;
+  unlockedAchievements: string[];
   campaignProgress: Record<number, LevelProgress>;
   soundEnabled: boolean;
   musicEnabled: boolean;

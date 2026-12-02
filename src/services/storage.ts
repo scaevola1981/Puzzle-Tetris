@@ -30,6 +30,9 @@ export function createDefaultProfile(): PlayerProfile {
     dailyStreak: 0,
     lastDailyDate: null,
     dailyBestScores: {},
+    boosters: { hammer: 2, bomb: 1, shuffle: 2 },
+    theme: 'mov_regal',
+    unlockedAchievements: [],
     campaignProgress: {},
     soundEnabled: true,
     musicEnabled: true,
@@ -52,6 +55,15 @@ export function loadProfile(): PlayerProfile {
     return {
       ...createDefaultProfile(),
       ...parsed,
+      boosters: {
+        hammer: parsed.boosters?.hammer ?? 2,
+        bomb: parsed.boosters?.bomb ?? 1,
+        shuffle: parsed.boosters?.shuffle ?? 2,
+      },
+      theme: parsed.theme ?? 'mov_regal',
+      unlockedAchievements: Array.isArray(parsed.unlockedAchievements)
+        ? parsed.unlockedAchievements
+        : [],
       campaignProgress: parsed.campaignProgress ?? {},
       dailyBestScores: parsed.dailyBestScores ?? {},
     };
