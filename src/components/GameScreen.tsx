@@ -47,6 +47,12 @@ import { soundEngine } from '../engine/sound';
 import { voiceEngine } from '../engine/voice';
 import { loadClassicSave, saveClassicSave } from '../services/storage';
 import {
+  formatRomanianDate,
+  getTodayDateKey,
+  getYesterdayDateKey,
+  submitLeaderboardEntry,
+} from '../services/leaderboard';
+import {
   RoomConnection,
   TRAP_INFO_RO,
   buildChallengeShareUrl,
@@ -105,20 +111,27 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   // Deterministic RNG for async challenge or 1v1 room
   const rngRef = useRef<() => number>(Math.random);
 
+  const todayKey = useMemo(() => getTodayDateKey(), []);
+
   const initRng = useCallback(() => {
-    if (mode === 'async_challenge' && asyncChallenge?.seed) {
+    if (mode === 'daily_challenge') {
+      rngRef.current = createSeededRng(`DAILY-${todayKey}-PIECES`);
+    } else if (mode === 'async_challenge' && asyncChallenge?.seed) {
       rngRef.current = createSeededRng(asyncChallenge.seed);
     } else if (mode === 'multiplayer_1v1' && roomState?.seed) {
       rngRef.current = createSeededRng(roomState.seed);
     } else {
       rngRef.current = Math.random;
     }
-  }, [mode, asyncChallenge?.seed, roomState?.seed]);
+  }, [mode, todayKey, asyncChallenge?.seed, roomState?.seed]);
 
   const [grid, setGrid] = useState<Grid>(() => {
     if (mode === 'classic' && resumeClassic) {
       const saved = loadClassicSave();
       if (saved) return saved.grid;
+    }
+    if (mode === 'daily_challenge') {
+      return createCampaignGrid([], 8, createSeededRng(`DAILY-${todayKey}-BOARD`));
     }
     if (mode === 'campaign' && campaignLevel) {
       return createCampaignGrid(
@@ -654,19 +667,48 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         }
       }
 
-      // Update cross-mode profile stats
-      onUpdateProfile((prev) => ({
-        ...prev,
-        highScoreClassic:
-          mode === 'classic' ? Math.max(prev.highScoreClassic, nextScore) : prev.highScoreClassic,
-        asyncBestScore:
-          mode === 'async_challenge'
-            ? Math.max(prev.asyncBestScore, nextScore)
-            : prev.asyncBestScore,
-        totalLinesCleared: prev.totalLinesCleared + result.totalLines,
-        totalColorExplosions:
-          prev.totalColorExplosions + (result.hadColorExplosion ? result.singleColorLines.length : 0),
-      }));
+      // Update cross-mode profile stats & live leaderboard
+      onUpdateProfile((prev) => {
+        const nextDailyBest =
+          mode === 'daily_challenge'
+            ? Math.max(prev.dailyBestScores[todayKey] ?? 0, nextScore)
+            : prev.dailyBestScores[todayKey] ?? 0;
+
+        let nextDailyStreak = prev.dailyStreak ?? 0;
+        let nextLastDailyDate = prev.lastDailyDate;
+        if (mode === 'daily_challenge' && nextScore >= 1200 && prev.lastDailyDate !== todayKey) {
+          nextDailyStreak =
+            prev.lastDailyDate === getYesterdayDateKey() ? nextDailyStreak + 1 : 1;
+          nextLastDailyDate = todayKey;
+        }
+
+        const updated: PlayerProfile = {
+          ...prev,
+          highScoreClassic:
+            mode === 'classic' ? Math.max(prev.highScoreClassic, nextScore) : prev.highScoreClassic,
+          asyncBestScore:
+            mode === 'async_challenge'
+              ? Math.max(prev.asyncBestScore, nextScore)
+              : prev.asyncBestScore,
+          dailyStreak: nextDailyStreak,
+          lastDailyDate: nextLastDailyDate,
+          dailyBestScores:
+            mode === 'daily_challenge'
+              ? { ...prev.dailyBestScores, [todayKey]: nextDailyBest }
+              : prev.dailyBestScores,
+          totalLinesCleared: prev.totalLinesCleared + result.totalLines,
+          totalColorExplosions:
+            prev.totalColorExplosions + (result.hadColorExplosion ? result.singleColorLines.length : 0),
+        };
+
+        if (
+          updated.highScoreClassic > prev.highScoreClassic ||
+          (mode === 'daily_challenge' && nextDailyBest > (prev.dailyBestScores[todayKey] ?? 0))
+        ) {
+          submitLeaderboardEntry(updated).catch(() => {});
+        }
+        return updated;
+      });
 
       // Update tray: spawn 3 new pieces only after all 3 current pieces are placed
       const nextTray = tray.map((p, idx) => (idx === trayIndex ? null : p));
@@ -855,12 +897,14 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     soundEngine.playClick();
     initRng();
     setGrid(
-      mode === 'campaign' && campaignLevel
-        ? createCampaignGrid(
-            campaignLevel.obstacole_initiale,
-            getCampaignRandomBlockCount(campaignLevel.nivel, campaignLevel.blocuri_initiale_random)
-          )
-        : createEmptyGrid()
+      mode === 'daily_challenge'
+        ? createCampaignGrid([], 8, createSeededRng(`DAILY-${todayKey}-BOARD`))
+        : mode === 'campaign' && campaignLevel
+          ? createCampaignGrid(
+              campaignLevel.obstacole_initiale,
+              getCampaignRandomBlockCount(campaignLevel.nivel, campaignLevel.blocuri_initiale_random)
+            )
+          : createEmptyGrid()
     );
     setTray(generatePieceBatch(rngRef.current, campaignLevel?.culoare_tinta ?? null));
     setScore(0);
@@ -1001,6 +1045,23 @@ export const GameScreen: React.FC<GameScreenProps> = ({
               <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>RECORD</div>
               <div style={{ fontSize: '0.98rem', fontWeight: 800, color: '#7DD3FC' }}>
                 {Math.max(profile.highScoreClassic, score)}
+              </div>
+            </div>
+          )}
+
+          {mode === 'daily_challenge' && (
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>
+                📅 {formatRomanianDate(todayKey)}
+              </div>
+              <div
+                style={{
+                  fontSize: '0.92rem',
+                  fontWeight: 800,
+                  color: score >= 1200 ? '#4ADE80' : '#FFE259',
+                }}
+              >
+                {score >= 1200 ? '✅ Țintă atinsă!' : 'Țintă: 1200 pct'}
               </div>
             </div>
           )}

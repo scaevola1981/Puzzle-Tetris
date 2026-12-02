@@ -18,7 +18,10 @@ import { TRAP_INFO_RO } from '../services/multiplayer';
 import { soundEngine } from '../engine/sound';
 import { CandyModal } from './CandyModal';
 
-const ARTIFACT_ICONS = ['💧', '🍒', '☀️', '🍀', '⚡', '❄️', '🌈', '👑', '🗝️', '🏆'];
+const ARTIFACT_ICONS = [
+  '💧', '🍒', '☀️', '🍀', '⚡', '❄️', '🌈', '👑', '🗝️', '🏆',
+  '⭐', '⏳', '🍯', '🪄', '💎', '🌟', '💍', '🔮', '🍇', '🎖️',
+];
 
 interface CampaignMapProps {
   levels: CampaignLevel[];

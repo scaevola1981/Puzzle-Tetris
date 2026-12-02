@@ -52,7 +52,12 @@ export interface CampaignLevel {
   prag_stele: [number, number, number];
 }
 
-export type GameMode = 'classic' | 'campaign' | 'async_challenge' | 'multiplayer_1v1';
+export type GameMode =
+  | 'classic'
+  | 'campaign'
+  | 'daily_challenge'
+  | 'async_challenge'
+  | 'multiplayer_1v1';
 
 export type MatchType = 'survivor' | 'timed';
 
@@ -111,6 +116,9 @@ export interface PlayerProfile {
   totalColorExplosions: number;
   multiplayerWins: number;
   asyncBestScore: number;
+  dailyStreak: number;
+  lastDailyDate: string | null;
+  dailyBestScores: Record<string, number>;
   campaignProgress: Record<number, LevelProgress>;
   soundEnabled: boolean;
   musicEnabled: boolean;

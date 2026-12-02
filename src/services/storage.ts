@@ -27,6 +27,9 @@ export function createDefaultProfile(): PlayerProfile {
     totalColorExplosions: 0,
     multiplayerWins: 0,
     asyncBestScore: 0,
+    dailyStreak: 0,
+    lastDailyDate: null,
+    dailyBestScores: {},
     campaignProgress: {},
     soundEnabled: true,
     musicEnabled: true,
@@ -50,6 +53,7 @@ export function loadProfile(): PlayerProfile {
       ...createDefaultProfile(),
       ...parsed,
       campaignProgress: parsed.campaignProgress ?? {},
+      dailyBestScores: parsed.dailyBestScores ?? {},
     };
   } catch {
     return createDefaultProfile();

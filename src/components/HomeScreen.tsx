@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Calendar,
   Compass,
   Crown,
   Gamepad2,
@@ -10,12 +11,14 @@ import {
   Sparkles,
   Star,
   Swords,
+  Trophy,
   User,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 import { PlayerProfile } from '../types/game';
 import { soundEngine } from '../engine/sound';
+import { getTodayDateKey } from '../services/leaderboard';
 
 interface HomeScreenProps {
   profile: PlayerProfile;
@@ -23,6 +26,8 @@ interface HomeScreenProps {
   hasClassicSave: boolean;
   onOpenCampaign: () => void;
   onStartClassic: (resume: boolean) => void;
+  onStartDaily: () => void;
+  onOpenLeaderboard: () => void;
   onOpenMultiplayer: () => void;
   onOpenProfile: () => void;
   onToggleSound: () => void;
@@ -36,6 +41,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   hasClassicSave,
   onOpenCampaign,
   onStartClassic,
+  onStartDaily,
+  onOpenLeaderboard,
   onOpenMultiplayer,
   onOpenProfile,
   onToggleSound,
@@ -43,6 +50,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onToggleVoice,
 }) => {
   const totalStars = Object.values(profile.campaignProgress).reduce((s, p) => s + p.stars, 0);
+  const todayDone = profile.lastDailyDate === getTodayDateKey();
   const isStandalone =
     typeof window !== 'undefined' &&
     (window.matchMedia('(display-mode: standalone)').matches ||
@@ -305,14 +313,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <button
           type="button"
           className="candy-btn candy-btn-blue"
-          style={{ width: '100%', padding: '16px 20px', fontSize: '1.15rem', justifyContent: 'space-between' }}
+          style={{ width: '100%', padding: '15px 20px', fontSize: '1.12rem', justifyContent: 'space-between' }}
           onClick={() => {
             soundEngine.playClick();
             onOpenMultiplayer();
           }}
         >
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-            <Swords size={23} aria-hidden="true" />
+            <Swords size={22} aria-hidden="true" />
             Multiplayer
           </span>
           <span
@@ -326,6 +334,37 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             Asincron &amp; 1v1
           </span>
         </button>
+
+        {/* Secondary Row: Provocarea Zilei + Clasament Global */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <button
+            type="button"
+            className="candy-btn candy-btn-purple"
+            style={{ padding: '12px 10px', fontSize: '0.92rem' }}
+            onClick={() => {
+              soundEngine.playClick();
+              onStartDaily();
+            }}
+          >
+            <Calendar size={18} aria-hidden="true" />
+            <span>
+              Zilnic {todayDone ? '✅' : profile.dailyStreak > 0 ? `🔥${profile.dailyStreak}` : ''}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="candy-btn candy-btn-gold"
+            style={{ padding: '12px 10px', fontSize: '0.92rem' }}
+            onClick={() => {
+              soundEngine.playClick();
+              onOpenLeaderboard();
+            }}
+          >
+            <Trophy size={18} aria-hidden="true" />
+            <span>Clasament</span>
+          </button>
+        </div>
       </nav>
 
       {/* iOS Safari Add to Home Screen Tip */}

@@ -183,5 +183,208 @@
     "blocuri_initiale_random": 20,
     "nume_artefact": "Trofeul Maestrului Dulce",
     "prag_stele": [3500, 5000, 7000]
+  },
+  {
+    "nivel": 11,
+    "titlu": "Cascada de Afine",
+    "ghicitoare": "Din munți reci curge un râu albastru de bomboane. Adună 24 de blocuri Albastru-Afină printre obstacolele de gheață!",
+    "indiciu": "Sparge liniile din mijloc pentru a topi gheața și a aduna cuburi albastre.",
+    "tip_provocare": "colectare_culoare",
+    "culoare_tinta": "albastru",
+    "cantitate_tinta": 24,
+    "limita_mutari": 28,
+    "limita_secunde": null,
+    "obstacole_initiale": [
+      { "r": 1, "c": 3, "tip": "gheata" },
+      { "r": 1, "c": 4, "tip": "gheata" },
+      { "r": 6, "c": 3, "tip": "gheata" },
+      { "r": 6, "c": 4, "tip": "gheata" }
+    ],
+    "blocuri_initiale_random": 16,
+    "nume_artefact": "Steaua Afinii",
+    "prag_stele": [1800, 3000, 4600]
+  },
+  {
+    "nivel": 12,
+    "titlu": "Sprintul de Lămâie",
+    "ghicitoare": "Timpul zboară ca un fulger galben! Adună 2.800 de puncte în doar 85 de secunde!",
+    "indiciu": "Nu sta pe gânduri — caută combo-uri rapide de 2 linii.",
+    "tip_provocare": "scor_tinta",
+    "culoare_tinta": "galben",
+    "cantitate_tinta": 2800,
+    "limita_mutari": null,
+    "limita_secunde": 85,
+    "obstacole_initiale": [
+      { "r": 0, "c": 3, "tip": "caramel" },
+      { "r": 7, "c": 4, "tip": "caramel" }
+    ],
+    "blocuri_initiale_random": 14,
+    "nume_artefact": "Clepsidra de Aur",
+    "prag_stele": [2800, 4200, 6000]
+  },
+  {
+    "nivel": 13,
+    "titlu": "Labirintul de Caramel",
+    "ghicitoare": "Zece ziduri lipicioase de caramel îți taie drumul. Curăță-le pe toate înainte de ultima mutare!",
+    "indiciu": "Concentrează-te pe rândurile 1, 3, 4 și 6 pentru a distruge mai multe obstacole odată.",
+    "tip_provocare": "curata_obstacole",
+    "culoare_tinta": null,
+    "cantitate_tinta": 10,
+    "limita_mutari": 28,
+    "limita_secunde": null,
+    "obstacole_initiale": [
+      { "r": 1, "c": 1, "tip": "caramel" },
+      { "r": 1, "c": 6, "tip": "caramel" },
+      { "r": 3, "c": 2, "tip": "caramel" },
+      { "r": 3, "c": 5, "tip": "caramel" },
+      { "r": 4, "c": 2, "tip": "gheata" },
+      { "r": 4, "c": 5, "tip": "gheata" },
+      { "r": 6, "c": 1, "tip": "caramel" },
+      { "r": 6, "c": 6, "tip": "caramel" },
+      { "r": 0, "c": 7, "tip": "gheata" },
+      { "r": 7, "c": 0, "tip": "gheata" }
+    ],
+    "blocuri_initiale_random": 14,
+    "nume_artefact": "Potirul de Caramel",
+    "prag_stele": [2000, 3400, 5200]
+  },
+  {
+    "nivel": 14,
+    "titlu": "Dansul Combo-urilor",
+    "ghicitoare": "Doar adevărații maeștri reușesc 4 combo-uri multiple într-o singură rundă. Arată ce poți!",
+    "indiciu": "Lasă intenționat câte un loc liber pe două rânduri vecine și închide-le cu o piesă mare.",
+    "tip_provocare": "combo_linii",
+    "culoare_tinta": null,
+    "cantitate_tinta": 4,
+    "limita_mutari": 30,
+    "limita_secunde": null,
+    "obstacole_initiale": [
+      { "r": 3, "c": 3, "tip": "gheata" },
+      { "r": 4, "c": 4, "tip": "gheata" }
+    ],
+    "blocuri_initiale_random": 16,
+    "nume_artefact": "Bagueta Ritmului",
+    "prag_stele": [2200, 3600, 5500]
+  },
+  {
+    "nivel": 15,
+    "titlu": "Rubinul Aprins",
+    "ghicitoare": "Foc de zmeură pe tabla înghețată! Adună 26 de blocuri Roșu-Zmeură în 30 de mutări!",
+    "indiciu": "Păstrează spațiu în colțuri pentru piesele roșii mari.",
+    "tip_provocare": "colectare_culoare",
+    "culoare_tinta": "rosu",
+    "cantitate_tinta": 26,
+    "limita_mutari": 30,
+    "limita_secunde": null,
+    "obstacole_initiale": [
+      { "r": 2, "c": 0, "tip": "gheata" },
+      { "r": 2, "c": 7, "tip": "gheata" },
+      { "r": 5, "c": 0, "tip": "gheata" },
+      { "r": 5, "c": 7, "tip": "gheata" }
+    ],
+    "blocuri_initiale_random": 18,
+    "nume_artefact": "Diamantul Zmeurii",
+    "prag_stele": [2400, 3800, 5800]
+  },
+  {
+    "nivel": 16,
+    "titlu": "Dublă Explozie",
+    "ghicitoare": "O singură Explozie de Culoare nu mai ajunge! Declanșează 2 Explozii de Culoare ×2 în această rundă!",
+    "indiciu": "Construiește un rând complet verde sau galben pe marginea de sus sau de jos.",
+    "tip_provocare": "explozie_culoare",
+    "culoare_tinta": "verde",
+    "cantitate_tinta": 2,
+    "limita_mutari": 34,
+    "limita_secunde": null,
+    "obstacole_initiale": [],
+    "blocuri_initiale_random": 12,
+    "nume_artefact": "Coroana Curcubeului",
+    "prag_stele": [2200, 3800, 6000]
+  },
+  {
+    "nivel": 17,
+    "titlu": "Grădina de Smarald",
+    "ghicitoare": "Mărul verde strălucește sub cronometru! Strânge 24 de blocuri Verde-Măr în 100 de secunde!",
+    "indiciu": "Rotește piesele din zbor pentru a completa linii verticale și orizontale rapid.",
+    "tip_provocare": "colectare_culoare",
+    "culoare_tinta": "verde",
+    "cantitate_tinta": 24,
+    "limita_mutari": null,
+    "limita_secunde": 100,
+    "obstacole_initiale": [
+      { "r": 3, "c": 1, "tip": "caramel" },
+      { "r": 4, "c": 6, "tip": "caramel" }
+    ],
+    "blocuri_initiale_random": 18,
+    "nume_artefact": "Inelul de Smarald",
+    "prag_stele": [2400, 4000, 6200]
+  },
+  {
+    "nivel": 18,
+    "titlu": "Palatul de Gheață",
+    "ghicitoare": "Douăsprezece cristale de gheață au înghețat palatul. Topește-le pe toate în 30 de mutări!",
+    "indiciu": "Încrucișează un rând și o coloană plină chiar prin mijlocul tablei.",
+    "tip_provocare": "curata_obstacole",
+    "culoare_tinta": null,
+    "cantitate_tinta": 12,
+    "limita_mutari": 30,
+    "limita_secunde": null,
+    "obstacole_initiale": [
+      { "r": 1, "c": 2, "tip": "gheata" },
+      { "r": 1, "c": 5, "tip": "gheata" },
+      { "r": 2, "c": 1, "tip": "gheata" },
+      { "r": 2, "c": 6, "tip": "gheata" },
+      { "r": 3, "c": 3, "tip": "caramel" },
+      { "r": 3, "c": 4, "tip": "caramel" },
+      { "r": 4, "c": 3, "tip": "caramel" },
+      { "r": 4, "c": 4, "tip": "caramel" },
+      { "r": 5, "c": 1, "tip": "gheata" },
+      { "r": 5, "c": 6, "tip": "gheata" },
+      { "r": 6, "c": 2, "tip": "gheata" },
+      { "r": 6, "c": 5, "tip": "gheata" }
+    ],
+    "blocuri_initiale_random": 14,
+    "nume_artefact": "Sfera de Gheață",
+    "prag_stele": [2600, 4200, 6400]
+  },
+  {
+    "nivel": 19,
+    "titlu": "Vârtejul Regal",
+    "ghicitoare": "Cinci combo-uri multiple în mijlocul furtunii de prună! Dovedește că ești gata de finala supremă!",
+    "indiciu": "Păstrează centrul tablei curat și pregătește duble linii pe margini.",
+    "tip_provocare": "combo_linii",
+    "culoare_tinta": "mov",
+    "cantitate_tinta": 5,
+    "limita_mutari": 32,
+    "limita_secunde": null,
+    "obstacole_initiale": [
+      { "r": 0, "c": 0, "tip": "caramel" },
+      { "r": 0, "c": 7, "tip": "caramel" },
+      { "r": 7, "c": 0, "tip": "caramel" },
+      { "r": 7, "c": 7, "tip": "caramel" }
+    ],
+    "blocuri_initiale_random": 20,
+    "nume_artefact": "Amuleta Prunei",
+    "prag_stele": [3000, 4800, 7200]
+  },
+  {
+    "nivel": 20,
+    "titlu": "Legenda Bomboanelor",
+    "ghicitoare": "Marea provocare legendară: atinge 5.000 de puncte în 34 de mutări pe o tablă plină de surprize și intră în istorie!",
+    "indiciu": "Combo-urile de 3 linii și Exploziile de Culoare ×2 sunt cheia celor 5.000 de puncte!",
+    "tip_provocare": "scor_tinta",
+    "culoare_tinta": null,
+    "cantitate_tinta": 5000,
+    "limita_mutari": 34,
+    "limita_secunde": null,
+    "obstacole_initiale": [
+      { "r": 2, "c": 2, "tip": "gheata" },
+      { "r": 2, "c": 5, "tip": "gheata" },
+      { "r": 5, "c": 2, "tip": "gheata" },
+      { "r": 5, "c": 5, "tip": "gheata" }
+    ],
+    "blocuri_initiale_random": 22,
+    "nume_artefact": "Coroana Supremă a Cofetarului",
+    "prag_stele": [5000, 7000, 9500]
   }
 ]

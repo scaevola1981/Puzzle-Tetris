@@ -18,11 +18,12 @@ import { voiceEngine } from './engine/voice';
 import { HomeScreen } from './components/HomeScreen';
 import { CampaignMap } from './components/CampaignMap';
 import { MultiplayerHub } from './components/MultiplayerHub';
+import { LeaderboardScreen } from './components/LeaderboardScreen';
 import { GameScreen } from './components/GameScreen';
 import { ProfileModal } from './components/ProfileModal';
 import { AudioMixerModal } from './components/AudioMixerModal';
 
-type Screen = 'home' | 'campaign' | 'multiplayer' | 'game';
+type Screen = 'home' | 'campaign' | 'multiplayer' | 'leaderboard' | 'game';
 
 export const App: React.FC = () => {
   const [profile, setProfile] = useState<PlayerProfile>(() => {
@@ -276,16 +277,25 @@ export const App: React.FC = () => {
       {screen === 'home' && (
         <HomeScreen
           profile={profile}
-          totalLevels={levels.length || 10}
+          totalLevels={levels.length || 20}
           hasClassicSave={hasClassicSave}
           onOpenCampaign={() => setScreen('campaign')}
           onStartClassic={handleStartClassic}
+          onStartDaily={() => {
+            setGameMode('daily_challenge');
+            setScreen('game');
+          }}
+          onOpenLeaderboard={() => setScreen('leaderboard')}
           onOpenMultiplayer={() => setScreen('multiplayer')}
           onOpenProfile={() => setProfileOpen(true)}
           onToggleSound={handleOpenAudioMixer}
           onToggleMusic={handleToggleMusic}
           onToggleVoice={handleToggleVoice}
         />
+      )}
+
+      {screen === 'leaderboard' && (
+        <LeaderboardScreen profile={profile} onBack={() => setScreen('home')} />
       )}
 
       {screen === 'campaign' && (

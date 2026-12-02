@@ -62,7 +62,12 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 14 — Logo Oficial 3D Candy & Iconițe PNG pentru iPhone Home Screen
+### Iterația 15 — Clasament Global Top 10, Provocarea Zilei & Campanie Extinsă (20 Niveluri)
+- **🏆 Clasament Global Live (`LeaderboardScreen.tsx` & `leaderboard.ts`):** Top 10 prin Firebase pe 3 categorii (*Clasic*, *1v1 Live*, *Zilnic*) cu medalii 🥇🥈🥉, evidențierea jucătorului curent și actualizare automată la recorduri noi + reguli noi în `database.rules.json`.
+- **📅 Provocarea Zilei (`daily_challenge`):** tablă și secvență de piese deterministe identice pentru toți jucătorii în fiecare zi (`DAILY-YYYY-MM-DD`), țintă zilnică `1.200 pct` și **Streak Zilnic 🔥**.
+- **🗺️ Campanie Extinsă (20 Niveluri & 20 Artefacte):** dublat `public/ghicitori.json` (Nivelurile 11–20) cu 10 ghicitori și 10 artefacte noi în **Codex**.
+
+### Iterația 14 — Logo Oficial 3D Candy & Iconițe PNG pentru iPhone Home Screen (`4beef5d`)
 - Creat noul logo oficial `public/icons/logo.svg` + iconițe PNG de înaltă rezoluție (`apple-touch-icon.png` 180×180, `icon-192.png`, `icon-512.png`) pentru o iconiță impecabilă pe ecranul iPhone/iPad și în Ecranul Principal al jocului.
 
 ### Iterația 13 — VFX stil Block Blast (Previzualizare Culoare, Cuburi Sparte, Scor Curcubeu & Combo Hero) (`5443b9e`)

@@ -15,6 +15,13 @@
         ".write": "$recoveryCode.matches(/^[A-Z0-9]{4,12}$/)",
         ".validate": "newData.hasChildren(['name', 'recoveryCode']) && newData.child('recoveryCode').val() == $recoveryCode"
       }
+    },
+    "leaderboard": {
+      ".read": true,
+      "$recoveryCode": {
+        ".write": "$recoveryCode.matches(/^[A-Z0-9]{4,12}$/)",
+        ".validate": "newData.hasChildren(['name', 'recoveryCode', 'highScoreClassic', 'multiplayerWins']) && newData.child('recoveryCode').val() == $recoveryCode"
+      }
     }
   }
 }
