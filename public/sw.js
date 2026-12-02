@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bomboane-bloc-v11';
+const CACHE_NAME = 'bomboane-bloc-v12';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const STATIC_ASSETS = [
   './ghicitori.json',
   './icons/icon-192.svg',
   './icons/icon-512.svg',
+  './audio/muzica.mp3',
   './audio/voce/Combo_mutare.mp3.m4a',
   './audio/voce/nivel_nou.mp3.m4a',
 ];

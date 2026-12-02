@@ -62,7 +62,10 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 9 — Muzică de Fundal & Control Audio Complet
+### Iterația 10 — Coloană Sonoră MP3 Reală pe Fundal
+- Integrată melodia MP3 `public/audio/muzica.mp3` în `src/engine/music.ts` (loop automat, volum echilibrat 26%, pauză automată când aplicația trece în background pe iPhone, cache offline în `sw.js` v12).
+
+### Iterația 9 — Muzică de Fundal & Control Audio Complet (`fc99371`)
 - Adăugat `src/engine/music.ts` — melodie veselă și liniștitoare de fundal (marimba + pad cald, ~105 BPM, volum echilibrat, pauză automată când telefonul intră în standby/background).
 - Adăugat buton rapid **Muzică de Fundal (`🎵`)** pe Ecranul Principal și comutatoare independente pentru **Muzică de Fundal**, **Efecte Sonore** și **Voce Încurajatoare** în Setări.
 

@@ -118,7 +118,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               <div>
                 <div style={{ fontWeight: 800, fontSize: '0.94rem' }}>Muzică de Fundal</div>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  Melodie caldă de marimba
+                  Coloană sonoră veselă de joc
                 </div>
               </div>
             </div>
