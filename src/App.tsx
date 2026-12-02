@@ -20,14 +20,15 @@ import { CampaignMap } from './components/CampaignMap';
 import { MultiplayerHub } from './components/MultiplayerHub';
 import { GameScreen } from './components/GameScreen';
 import { ProfileModal } from './components/ProfileModal';
+import { AudioMixerModal } from './components/AudioMixerModal';
 
 type Screen = 'home' | 'campaign' | 'multiplayer' | 'game';
 
 export const App: React.FC = () => {
   const [profile, setProfile] = useState<PlayerProfile>(() => {
     const p = loadProfile();
-    soundEngine.setEnabled(p.soundEnabled);
-    musicEngine.setEnabled(p.musicEnabled);
+    soundEngine.setVolume(p.soundEnabled ? p.sfxVolume : 0);
+    musicEngine.setVolume(p.musicEnabled ? p.musicVolume : 0);
     voiceEngine.setEnabled(p.voiceEnabled);
     return p;
   });
@@ -48,8 +49,9 @@ export const App: React.FC = () => {
   const [roomConn, setRoomConn] = useState<RoomConnection | null>(null);
   const [roomState, setRoomState] = useState<MultiplayerRoomState | null>(null);
 
-  // Profile modal
+  // Profile & Audio Mixer modals
   const [profileOpen, setProfileOpen] = useState(false);
+  const [audioMixerOpen, setAudioMixerOpen] = useState(false);
 
   // Unlock iOS Safari Web Audio, Music & Speech Synthesis on first user touch/pointer gesture
   useEffect(() => {
@@ -129,20 +131,63 @@ export const App: React.FC = () => {
     setProfile((prev) => {
       const next = updater(prev);
       saveProfile(next);
-      soundEngine.setEnabled(next.soundEnabled);
-      musicEngine.setEnabled(next.musicEnabled);
+      soundEngine.setVolume(next.soundEnabled ? next.sfxVolume : 0);
+      musicEngine.setVolume(next.musicEnabled ? next.musicVolume : 0);
       voiceEngine.setEnabled(next.voiceEnabled);
       return next;
     });
   }, []);
 
-  const handleToggleSound = useCallback(() => {
+  const handleOpenAudioMixer = useCallback(() => {
     soundEngine.unlock();
+    musicEngine.unlockAndStart();
+    soundEngine.playClick();
+    setAudioMixerOpen(true);
+  }, []);
+
+  const handleChangeSfxVolume = useCallback(
+    (vol: number) => {
+      updateProfile((prev) => ({
+        ...prev,
+        sfxVolume: vol,
+        soundEnabled: vol > 0,
+      }));
+    },
+    [updateProfile]
+  );
+
+  const handleChangeMusicVolume = useCallback(
+    (vol: number) => {
+      updateProfile((prev) => ({
+        ...prev,
+        musicVolume: vol,
+        musicEnabled: vol > 0,
+      }));
+    },
+    [updateProfile]
+  );
+
+  const handleMuteAllToggle = useCallback(() => {
+    soundEngine.unlock();
+    musicEngine.unlockAndStart();
     updateProfile((prev) => {
-      const nextEnabled = !prev.soundEnabled;
-      soundEngine.setEnabled(nextEnabled);
-      if (nextEnabled) soundEngine.playClick();
-      return { ...prev, soundEnabled: nextEnabled };
+      const currentlyMuted =
+        (!prev.soundEnabled || prev.sfxVolume === 0) &&
+        (!prev.musicEnabled || prev.musicVolume === 0);
+      if (currentlyMuted) {
+        return {
+          ...prev,
+          soundEnabled: true,
+          musicEnabled: true,
+          sfxVolume: prev.sfxVolume > 0 ? prev.sfxVolume : 80,
+          musicVolume: prev.musicVolume > 0 ? prev.musicVolume : 25,
+        };
+      }
+      return {
+        ...prev,
+        soundEnabled: false,
+        musicEnabled: false,
+      };
     });
   }, [updateProfile]);
 
@@ -237,7 +282,7 @@ export const App: React.FC = () => {
           onStartClassic={handleStartClassic}
           onOpenMultiplayer={() => setScreen('multiplayer')}
           onOpenProfile={() => setProfileOpen(true)}
-          onToggleSound={handleToggleSound}
+          onToggleSound={handleOpenAudioMixer}
           onToggleMusic={handleToggleMusic}
           onToggleVoice={handleToggleVoice}
         />
@@ -277,10 +322,20 @@ export const App: React.FC = () => {
           myPlayerId={myPlayerId}
           onExit={handleExitGame}
           onNextLevel={handleNextCampaignLevel}
-          onToggleSound={handleToggleSound}
+          onToggleSound={handleOpenAudioMixer}
           onUpdateProfile={updateProfile}
         />
       )}
+
+      <AudioMixerModal
+        open={audioMixerOpen}
+        profile={profile}
+        onClose={() => setAudioMixerOpen(false)}
+        onChangeSfxVolume={handleChangeSfxVolume}
+        onChangeMusicVolume={handleChangeMusicVolume}
+        onToggleVoice={handleToggleVoice}
+        onMuteAllToggle={handleMuteAllToggle}
+      />
 
       <ProfileModal
         open={profileOpen}

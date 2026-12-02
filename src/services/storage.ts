@@ -30,6 +30,8 @@ export function createDefaultProfile(): PlayerProfile {
     campaignProgress: {},
     soundEnabled: true,
     musicEnabled: true,
+    sfxVolume: 80,
+    musicVolume: 25,
     voiceEnabled: true,
     updatedAt: Date.now(),
   };

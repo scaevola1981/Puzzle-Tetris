@@ -1,7 +1,7 @@
 /**
  * Background Music Engine (public/audio/muzica.mp3)
- * - Routes through a Web Audio GainNode so background volume works reliably on iOS Safari
- *   (iOS ignores HTMLAudioElement.volume and always plays it at 100% unless routed via GainNode!)
+ * - Routes through a Web Audio GainNode so volume +/- works reliably on iOS Safari
+ *   (iOS ignores HTMLAudioElement.volume unless routed via GainNode!)
  * - Auto-pauses when iPhone screen locks or tab goes to background (visibilitychange)
  */
 
@@ -14,6 +14,7 @@ class CandyMusicEngine {
   private gainNode: GainNode | null = null;
   private sourceConnected = false;
   private enabled = true;
+  private volumePercent = 25; // 0..100
   private unlocked = false;
 
   constructor() {
@@ -21,11 +22,17 @@ class CandyMusicEngine {
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
           this.pause();
-        } else if (this.enabled && this.unlocked) {
+        } else if (this.enabled && this.volumePercent > 0 && this.unlocked) {
           this.play();
         }
       });
     }
+  }
+
+  private computeGain(): number {
+    if (!this.enabled || this.volumePercent <= 0) return 0;
+    // Map 0..100% -> 0..0.85 linear gain
+    return (this.volumePercent / 100) * 0.85;
   }
 
   private getAudio(): HTMLAudioElement | null {
@@ -34,7 +41,7 @@ class CandyMusicEngine {
       const el = new Audio(MUSIC_URL);
       el.loop = true;
       el.preload = 'auto';
-      el.volume = 0.22; // Desktop fallback; iOS volume is controlled by GainNode below
+      el.volume = Math.min(1, this.computeGain());
       el.crossOrigin = 'anonymous';
       this.audio = el;
     }
@@ -54,28 +61,49 @@ class CandyMusicEngine {
       }
       const source = this.ctx.createMediaElementSource(el);
       const gain = this.ctx.createGain();
-      // Soft background level (~18%) so SFX and voice commentary stand out clearly on iPhone
-      gain.gain.value = 0.18;
+      gain.gain.value = this.computeGain();
       source.connect(gain);
       gain.connect(this.ctx.destination);
       this.gainNode = gain;
       this.sourceConnected = true;
     } catch {
-      // Keep direct HTMLAudioElement playback if MediaElementSource is unavailable
+      // Fallback to direct HTMLAudioElement playback
     }
   }
 
   public setEnabled(enabled: boolean) {
     this.enabled = enabled;
-    if (!enabled) {
+    this.applyVolume();
+    if (!enabled || this.volumePercent <= 0) {
       this.pause();
     } else if (this.unlocked) {
       this.play();
     }
   }
 
+  public setVolume(percent: number) {
+    this.volumePercent = Math.max(0, Math.min(100, Math.round(percent)));
+    this.enabled = this.volumePercent > 0;
+    this.applyVolume();
+    if (this.volumePercent <= 0) {
+      this.pause();
+    } else if (this.unlocked) {
+      this.play();
+    }
+  }
+
+  private applyVolume() {
+    const val = this.computeGain();
+    if (this.gainNode) {
+      this.gainNode.gain.value = val;
+    }
+    if (this.audio && !this.sourceConnected) {
+      this.audio.volume = Math.min(1, val);
+    }
+  }
+
   public isEnabled(): boolean {
-    return this.enabled;
+    return this.enabled && this.volumePercent > 0;
   }
 
   /** Must be called inside a user gesture (pointerdown / touchstart / click) on iOS Safari */
@@ -85,26 +113,22 @@ class CandyMusicEngine {
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
-    if (this.enabled) {
+    if (this.enabled && this.volumePercent > 0) {
       this.play();
     }
   }
 
   private play() {
     const el = this.getAudio();
-    if (!el || !this.enabled) return;
+    if (!el || !this.enabled || this.volumePercent <= 0) return;
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
-    if (this.gainNode) {
-      this.gainNode.gain.value = 0.18;
-    }
+    this.applyVolume();
     if (!el.paused) return;
     const p = el.play();
     if (p) {
-      p.catch(() => {
-        // Will retry on next user gesture if autoplay policy blocked it
-      });
+      p.catch(() => {});
     }
   }
 

@@ -114,6 +114,8 @@ export interface PlayerProfile {
   campaignProgress: Record<number, LevelProgress>;
   soundEnabled: boolean;
   musicEnabled: boolean;
+  sfxVolume: number; // 0..100
+  musicVolume: number; // 0..100
   voiceEnabled: boolean;
   updatedAt: number;
 }

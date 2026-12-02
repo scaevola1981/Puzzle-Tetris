@@ -13,14 +13,29 @@ class CandyAudioEngine {
   private ctx: AudioContext | null = null;
   private sfxMaster: GainNode | null = null;
   private enabled = true;
+  private volumePercent = 80; // 0..100
   private unlocked = false;
 
   public setEnabled(enabled: boolean) {
     this.enabled = enabled;
+    this.applyGain();
   }
 
   public isEnabled(): boolean {
-    return this.enabled;
+    return this.enabled && this.volumePercent > 0;
+  }
+
+  public setVolume(percent: number) {
+    this.volumePercent = Math.max(0, Math.min(100, Math.round(percent)));
+    this.enabled = this.volumePercent > 0;
+    this.applyGain();
+  }
+
+  private applyGain() {
+    if (!this.sfxMaster) return;
+    // Scale 0..100% -> 0..3.2x gain (with DynamicsCompressorNode preventing clipping)
+    const gain = this.enabled ? (this.volumePercent / 100) * 3.2 : 0;
+    this.sfxMaster.gain.value = gain;
   }
 
   private getContext(): AudioContext | null {
@@ -32,8 +47,7 @@ class CandyAudioEngine {
       if (AudioCtx) {
         this.ctx = new AudioCtx();
         const master = this.ctx.createGain();
-        // Punchy SFX boost so marimba, bells, and ice cracks cut clearly over background music on iPhone
-        master.gain.value = 2.4;
+        master.gain.value = this.enabled ? (this.volumePercent / 100) * 3.2 : 0;
         const limiter = this.ctx.createDynamicsCompressor();
         limiter.threshold.value = -6;
         limiter.knee.value = 12;

@@ -62,7 +62,10 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 11 — Mixaj Audio Echilibrat pentru iOS Safari (SFX puternice + Muzică discretă)
+### Iterația 12 — Mixer Audio (+ / −) pe Butonul de Sunet
+- Apăsarea butonului de sunet (`🔊`) din Ecranul Principal sau direct din timpul jocului deschide **Control Sunet & Volum** (`AudioMixerModal.tsx`) cu butoane tactile **`−` / `+`** (0%–100%) separate pentru **Efecte Joc (VFX / SFX)** și **Muzică de Fundal**, plus toggle rapid **Voce Încurajatoare** și **Mut / Pornește Tot**.
+
+### Iterația 11 — Mixaj Audio Echilibrat pentru iOS Safari (SFX puternice + Muzică discretă) (`6215dc3`)
 - Rutat `muzica.mp3` printr-un Web Audio `GainNode` (18%) pentru a controla real volumul muzicii pe iPhone (unde iOS ignoră `audio.volume`).
 - Amplificat volumul tuturor efectelor sonore (`sound.ts` cu `GainNode` 2.4× + `DynamicsCompressorNode` anti-distorsiune) astfel încât *Marimba Caldă*, *Picătură Dulce*, *Clopoțel Vesel*, *Explozie de Stele* și *Gheață Spartă* să se audă clar peste muzică.
 
