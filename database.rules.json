@@ -1,0 +1,20 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$roomCode": {
+        ".read": "$roomCode.matches(/^[0-9]{4}$/)",
+        ".write": "$roomCode.matches(/^[0-9]{4}$/)",
+        ".validate": "newData.hasChildren(['code', 'status', 'seed', 'hostId']) && newData.child('code').val() == $roomCode"
+      }
+    },
+    "profiles": {
+      "$recoveryCode": {
+        ".read": "$recoveryCode.matches(/^[A-Z0-9]{4,12}$/)",
+        ".write": "$recoveryCode.matches(/^[A-Z0-9]{4,12}$/)",
+        ".validate": "newData.hasChildren(['name', 'recoveryCode']) && newData.child('recoveryCode').val() == $recoveryCode"
+      }
+    }
+  }
+}

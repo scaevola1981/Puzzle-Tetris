@@ -62,7 +62,11 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 5 — Multiplayer 1v1 Contra-Cronometru, Revanșă & Codex Artefacte
+### Iterația 6 — Firebase Realtime Database Live (Plan Gratuit Spark)
+- Conectată baza de date Firebase Realtime Database (`europe-west1`) pentru **Multiplayer 1v1 Live între telefoane diferite** (coduri 4 cifre, capcane în timp real, revanșă) și **Backup Profil în Cloud** prin cod PIN.
+- Adăugate reguli dedicate de securitate în `database.rules.json` (acces strict pe `rooms/$roomCode` și `profiles/$recoveryCode`) + `firebase.json` și integrare directă în workflow-ul GitHub Pages.
+
+### Iterația 5 — Multiplayer 1v1 Contra-Cronometru, Revanșă & Codex Artefacte (`ab91a93`)
 - Adăugat selector de mod în **Hub Multiplayer** la crearea camerei 1v1: **Ultimul Supraviețuitor** vs. **Contra-Cronometru (2 min)** cu cronometru sincronizat live pe HUD.
 - Adăugat **Sumar Final 1v1 comparativ** (*Tu vs. Adversar*: câștigător, scor final, linii sparte) și buton **Revanșă** sincronizat între ambii jucători.
 - Adăugat comutator **Hartă / Codex** în Campanie (`CampaignMap.tsx`) cu galeria tuturor celor 10 artefacte (blocate/deblocate, stele, scor maxim) și legenda bonusurilor și capcanelor.

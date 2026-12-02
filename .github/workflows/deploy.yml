@@ -32,7 +32,7 @@ jobs:
 
       - name: Build for GitHub Pages
         env:
-          VITE_FIREBASE_DB_URL: ${{ secrets.VITE_FIREBASE_DB_URL }}
+          VITE_FIREBASE_DB_URL: ${{ secrets.VITE_FIREBASE_DB_URL || 'https://candy-puzzle-d7f2e-default-rtdb.europe-west1.firebasedatabase.app' }}
         run: npm run build
 
       - name: Setup Pages
