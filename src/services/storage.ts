@@ -29,6 +29,7 @@ export function createDefaultProfile(): PlayerProfile {
     asyncBestScore: 0,
     campaignProgress: {},
     soundEnabled: true,
+    musicEnabled: true,
     voiceEnabled: true,
     updatedAt: Date.now(),
   };

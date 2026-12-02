@@ -13,6 +13,7 @@ import {
   getChallengeCodeFromUrl,
 } from './services/multiplayer';
 import { soundEngine } from './engine/sound';
+import { musicEngine } from './engine/music';
 import { voiceEngine } from './engine/voice';
 import { HomeScreen } from './components/HomeScreen';
 import { CampaignMap } from './components/CampaignMap';
@@ -26,6 +27,7 @@ export const App: React.FC = () => {
   const [profile, setProfile] = useState<PlayerProfile>(() => {
     const p = loadProfile();
     soundEngine.setEnabled(p.soundEnabled);
+    musicEngine.setEnabled(p.musicEnabled);
     voiceEngine.setEnabled(p.voiceEnabled);
     return p;
   });
@@ -49,10 +51,11 @@ export const App: React.FC = () => {
   // Profile modal
   const [profileOpen, setProfileOpen] = useState(false);
 
-  // Unlock iOS Safari Web Audio & Speech Synthesis on first user touch/pointer gesture
+  // Unlock iOS Safari Web Audio, Music & Speech Synthesis on first user touch/pointer gesture
   useEffect(() => {
     const unlock = () => {
       soundEngine.unlock();
+      musicEngine.unlockAndStart();
       voiceEngine.unlock();
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('touchstart', unlock);
@@ -127,6 +130,7 @@ export const App: React.FC = () => {
       const next = updater(prev);
       saveProfile(next);
       soundEngine.setEnabled(next.soundEnabled);
+      musicEngine.setEnabled(next.musicEnabled);
       voiceEngine.setEnabled(next.voiceEnabled);
       return next;
     });
@@ -139,6 +143,17 @@ export const App: React.FC = () => {
       soundEngine.setEnabled(nextEnabled);
       if (nextEnabled) soundEngine.playClick();
       return { ...prev, soundEnabled: nextEnabled };
+    });
+  }, [updateProfile]);
+
+  const handleToggleMusic = useCallback(() => {
+    soundEngine.unlock();
+    musicEngine.unlockAndStart();
+    updateProfile((prev) => {
+      const nextMusic = !prev.musicEnabled;
+      musicEngine.setEnabled(nextMusic);
+      soundEngine.playClick();
+      return { ...prev, musicEnabled: nextMusic };
     });
   }, [updateProfile]);
 
@@ -223,6 +238,7 @@ export const App: React.FC = () => {
           onOpenMultiplayer={() => setScreen('multiplayer')}
           onOpenProfile={() => setProfileOpen(true)}
           onToggleSound={handleToggleSound}
+          onToggleMusic={handleToggleMusic}
           onToggleVoice={handleToggleVoice}
         />
       )}
@@ -273,6 +289,7 @@ export const App: React.FC = () => {
         onUpdateProfile={(next) => {
           saveProfile(next);
           soundEngine.setEnabled(next.soundEnabled);
+          musicEngine.setEnabled(next.musicEnabled);
           voiceEngine.setEnabled(next.voiceEnabled);
           setProfile(next);
         }}

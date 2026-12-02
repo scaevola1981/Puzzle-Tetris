@@ -5,6 +5,7 @@ import {
   Gamepad2,
   Mic,
   MicOff,
+  Music,
   Share,
   Sparkles,
   Star,
@@ -25,6 +26,7 @@ interface HomeScreenProps {
   onOpenMultiplayer: () => void;
   onOpenProfile: () => void;
   onToggleSound: () => void;
+  onToggleMusic: () => void;
   onToggleVoice: () => void;
 }
 
@@ -37,6 +39,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenMultiplayer,
   onOpenProfile,
   onToggleSound,
+  onToggleMusic,
   onToggleVoice,
 }) => {
   const totalStars = Object.values(profile.campaignProgress).reduce((s, p) => s + p.stars, 0);
@@ -64,7 +67,22 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </span>
         </button>
 
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <button
+            type="button"
+            className="icon-pill-btn"
+            onClick={onToggleMusic}
+            aria-label={
+              profile.musicEnabled
+                ? 'Oprește muzica de fundal'
+                : 'Pornește muzica de fundal'
+            }
+            title="Muzică de Fundal"
+            style={{ opacity: profile.musicEnabled ? 1 : 0.55 }}
+          >
+            <Music size={20} color={profile.musicEnabled ? '#FFE259' : '#fff'} aria-hidden="true" />
+          </button>
+
           <button
             type="button"
             className="icon-pill-btn"

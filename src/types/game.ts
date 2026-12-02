@@ -113,6 +113,7 @@ export interface PlayerProfile {
   asyncBestScore: number;
   campaignProgress: Record<number, LevelProgress>;
   soundEnabled: boolean;
+  musicEnabled: boolean;
   voiceEnabled: boolean;
   updatedAt: number;
 }

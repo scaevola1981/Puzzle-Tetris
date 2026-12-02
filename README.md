@@ -62,7 +62,11 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 8 — Ritm Animații -20% (mai fluide și mai clare)
+### Iterația 9 — Muzică de Fundal & Control Audio Complet
+- Adăugat `src/engine/music.ts` — melodie veselă și liniștitoare de fundal (marimba + pad cald, ~105 BPM, volum echilibrat, pauză automată când telefonul intră în standby/background).
+- Adăugat buton rapid **Muzică de Fundal (`🎵`)** pe Ecranul Principal și comutatoare independente pentru **Muzică de Fundal**, **Efecte Sonore** și **Voce Încurajatoare** în Setări.
+
+### Iterația 8 — Ritm Animații -20% (mai fluide și mai clare) (`227cab4`)
 - Încetinite cu 20% toate animațiile vizuale (`jellySnap`, fasciculele de spargere linii, particulele, popup-urile de scor, bannerele, rotirea pieselor, apariția tăvii și dialogurile) și sincronizate timeout-urile aferente.
 
 ### Iterația 7 — Paletă Audio Personalizată & Animații Fluide (`0f1baa0`)

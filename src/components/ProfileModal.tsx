@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Cloud, Copy, Download, Mic, MicOff, RefreshCw, Save, Upload, Volume2 } from 'lucide-react';
+import { Cloud, Copy, Download, Mic, MicOff, Music, RefreshCw, Save, Upload, Volume2, VolumeX } from 'lucide-react';
 import { PlayerProfile } from '../types/game';
 import {
   exportProfileBackupString,
@@ -9,6 +9,7 @@ import {
   syncProfileToCloud,
 } from '../services/storage';
 import { soundEngine } from '../engine/sound';
+import { musicEngine } from '../engine/music';
 import { voiceEngine } from '../engine/voice';
 import { CandyModal } from './CandyModal';
 
@@ -98,7 +99,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   return (
     <CandyModal open={open} title="Profil, Setări &amp; Salvare" onClose={onClose}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        {/* Voice & Audio Settings */}
+        {/* Voice, Music & SFX Settings */}
         <div
           style={{
             padding: 12,
@@ -110,6 +111,67 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             gap: 10,
           }}
         >
+          {/* Background Music Toggle */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Music size={18} color={profile.musicEnabled ? '#FFE259' : '#94A3B8'} aria-hidden="true" />
+              <div>
+                <div style={{ fontWeight: 800, fontSize: '0.94rem' }}>Muzică de Fundal</div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  Melodie caldă de marimba
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={profile.musicEnabled}
+              className={`candy-btn ${profile.musicEnabled ? 'candy-btn-gold' : 'candy-btn-ghost'}`}
+              style={{ padding: '7px 14px', fontSize: '0.84rem', flexShrink: 0 }}
+              onClick={() => {
+                soundEngine.playClick();
+                const nextMusic = !profile.musicEnabled;
+                musicEngine.unlockAndStart();
+                musicEngine.setEnabled(nextMusic);
+                onUpdateProfile({ ...profile, musicEnabled: nextMusic });
+              }}
+            >
+              {profile.musicEnabled ? 'Activă' : 'Oprită'}
+            </button>
+          </div>
+
+          {/* SFX Toggle */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              {profile.soundEnabled ? (
+                <Volume2 size={18} color="#7DD3FC" aria-hidden="true" />
+              ) : (
+                <VolumeX size={18} color="#94A3B8" aria-hidden="true" />
+              )}
+              <div>
+                <div style={{ fontWeight: 800, fontSize: '0.94rem' }}>Efecte Sonore</div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  Marimba, clopoței, explozii
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={profile.soundEnabled}
+              className={`candy-btn ${profile.soundEnabled ? 'candy-btn-blue' : 'candy-btn-ghost'}`}
+              style={{ padding: '7px 14px', fontSize: '0.84rem', flexShrink: 0 }}
+              onClick={() => {
+                const nextSound = !profile.soundEnabled;
+                soundEngine.setEnabled(nextSound);
+                if (nextSound) soundEngine.playClick();
+                onUpdateProfile({ ...profile, soundEnabled: nextSound });
+              }}
+            >
+              {profile.soundEnabled ? 'Active' : 'Oprite'}
+            </button>
+          </div>
+
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               {profile.voiceEnabled ? (
