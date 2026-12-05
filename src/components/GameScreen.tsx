@@ -1895,12 +1895,22 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                   );
                 })}
               </div>
-              <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#FFE259', marginTop: -6 }}>
+              <div
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '1.35rem',
+                  fontWeight: 800,
+                  color: '#FFE259',
+                  letterSpacing: '0.02em',
+                  textShadow: '0 2px 10px rgba(255, 226, 89, 0.45)',
+                  marginTop: -4,
+                }}
+              >
                 {earnedStars === 3
-                  ? '⭐⭐⭐ Performanță Perfectă!'
+                  ? 'Performanță Perfectă!'
                   : earnedStars === 2
-                    ? '⭐⭐ Foarte Bine!'
-                    : '⭐ Nivel Completat!'}
+                    ? 'Foarte Bine!'
+                    : 'Nivel Completat!'}
               </div>
               {campaignLevel && (
                 <div
