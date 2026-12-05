@@ -62,9 +62,10 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 28 — Tabel Live „Nume VS Nume” & Modal „VICTORIE!” cu Confetti în Multiplayer 1v1 (`v1.28.0`)
+### Iterația 28 — Tabel Live „Nume VS Nume” & Modal „VICTORIE!” cu Confetti în Multiplayer 1v1 (`v1.28.1`)
 - Eliminat vechiul afișaj separat de scor în Multiplayer 1v1 și înlocuit cu un tabel live în timp real **`Nume Jucător VS Nume Jucător`** (cu coroană 👑 pe lider și sincronizare mai rapidă la 800ms) direct deasupra tablei 8×8.
 - La finalul oricărui duel 1v1 apare modalul **`🎉 VICTORIE!`** cu **Explozie Confetti** și numele mare evidențiat al câștigătorului (`🏆 Nume Câștigător`) + buton **Revanșă**.
+- Rezolvat bug-ul de soft-lock când o capcană (*Gheață* / *Blocuri Surpriză*) bloca ultimul loc disponibil de pe tablă — acum `isGameOver` se verifică reactiv și încheie imediat meciul pe ambele telefoane.
 
 ### Iterația 27 — Buton de Pauză (Max. 2/Nivel) pe Nivelurile Contra-Cronometru din Campanie (`v1.27.0`) (`06acd5b`)
 - Adăugat butonul **⏸️ Pauză** cu contor (`2 → 1 → 0`) în HUD-ul nivelurilor contra-cronometru din Campanie (`GameScreen.tsx`).

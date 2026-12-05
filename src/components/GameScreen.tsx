@@ -477,6 +477,24 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     }
   }, [mode, roomState, opponent, myPlayerId, endState, onUpdateProfile, spawnPopup, triggerShake]);
 
+  // Reactive Game Over guard: catches board lockouts caused by incoming Multiplayer traps (Ice / Surprise Blocks)
+  useEffect(() => {
+    if (endState !== 'none' || isPaused) return;
+    if (isGameOver(grid, tray)) {
+      soundEngine.playGameOver();
+      voiceEngine.speak('gameover', { force: true });
+      setEndState('gameover');
+      setEndReason(
+        mode === 'multiplayer_1v1'
+          ? 'Nu mai încape nicio piesă pe tablă!'
+          : 'Nu mai încape nicio piesă pe tablă (nici rotită).'
+      );
+      if (mode === 'multiplayer_1v1' && roomConnection) {
+        roomConnection.updateMyProgress(score, linesClearedSession, false);
+      }
+    }
+  }, [grid, tray, endState, isPaused, mode, roomConnection, score, linesClearedSession]);
+
   // Bot sparring tick when playing against Botul Cofetar
   useEffect(() => {
     if (mode !== 'multiplayer_1v1' || !roomConnection || !opponent || opponent.id !== 'bot_cofetar') {

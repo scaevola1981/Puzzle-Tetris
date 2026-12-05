@@ -1,10 +1,10 @@
 {
-  "version": "1.28.0",
+  "version": "1.28.1",
   "date": "2026-12-05",
   "title": "Noutăți în Bomboane Bloc!",
   "notes": [
-    "⚔️ Tabel live „Jucător 1 VS Jucător 2” în timp real direct deasupra tablei în Multiplayer 1v1",
-    "🎉 Modal „VICTORIE!” cu Explozie Confetti și numele câștigătorului la final de duel 1v1",
+    "🐛 Rezolvat bug-ul din Multiplayer 1v1 unde o capcană (Gheață/Blocuri) care bloca ultima piesă nu încheia automat meciul",
+    "⚔️ Tabel live „Jucător 1 VS Jucător 2” + Modal „VICTORIE!” cu Confetti și numele câștigătorului",
     "⏸️ Buton de Pauză (max. 2/nivel) pe nivelurile contra-cronometru din Campanie"
   ]
 }
