@@ -1201,136 +1201,34 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           <ArrowLeft size={21} aria-hidden="true" />
         </button>
 
-        {/* Score Pill */}
-        <div
-          className="candy-card"
-          style={{
-            flex: 1,
-            padding: '6px 14px',
-            borderRadius: 18,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          <div>
-            <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>SCOR</div>
-            <div
-              key={score}
-              className={`${score > 0 ? 'score-pop' : ''} ${
-                comboStreak >= 2 || (mode === 'classic' && score > 0 && score >= profile.highScoreClassic)
-                  ? 'score-rainbow'
-                  : ''
-              }`}
-              style={{
-                fontFamily: 'var(--font-display)',
-                fontSize: '1.42rem',
-                fontWeight: 700,
-                color: '#FFE259',
-                lineHeight: 1.1,
-                transformOrigin: 'left center',
-              }}
-            >
-              {displayScore}
+        {/* Score Pill (hidden in 1v1 where we show the live VS Scoreboard instead) */}
+        {mode === 'multiplayer_1v1' ? (
+          <div
+            className="candy-card"
+            style={{
+              flex: 1,
+              padding: '8px 14px',
+              borderRadius: 18,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+            }}
+          >
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 800, fontSize: '0.88rem' }}>
+              <Swords size={17} color="#FF85B3" aria-hidden="true" />
+              <span>
+                {roomState?.matchType === 'timed' ? 'Contra-Cronometru' : 'Ultimul Supraviețuitor'}
+              </span>
             </div>
-          </div>
-
-          {mode === 'classic' && (
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>RECORD</div>
-              <div style={{ fontSize: '0.98rem', fontWeight: 800, color: '#7DD3FC' }}>
-                {Math.max(profile.highScoreClassic, score)}
-              </div>
-            </div>
-          )}
-
-          {mode === 'daily_challenge' && (
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>
-                📅 {formatRomanianDate(todayKey)}
-              </div>
-              <div
-                style={{
-                  fontSize: '0.92rem',
-                  fontWeight: 800,
-                  color: score >= 1200 ? '#4ADE80' : '#FFE259',
-                }}
-              >
-                {score >= 1200 ? '✅ Țintă atinsă!' : 'Țintă: 1200 pct'}
-              </div>
-            </div>
-          )}
-
-          {mode === 'campaign' && movesLeft !== null && (
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>
-                MUTĂRI RĂMASE
-              </div>
-              <div
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontSize: '1.25rem',
-                  fontWeight: 700,
-                  color: movesLeft <= 4 ? '#FF6B8A' : '#7DD3FC',
-                }}
-              >
-                {movesLeft}
-              </div>
-            </div>
-          )}
-
-          {mode === 'campaign' && secondsLeft !== null && (
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>
-                TIMP RĂMAS
-              </div>
+            {roomState?.matchType === 'timed' && mpSecondsLeft !== null ? (
               <div
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 4,
                   fontFamily: 'var(--font-display)',
-                  fontSize: '1.2rem',
-                  fontWeight: 700,
-                  color: secondsLeft <= 15 ? '#FF6B8A' : '#7DD3FC',
-                }}
-              >
-                <Clock size={15} aria-hidden="true" />
-                {secondsLeft}s
-              </div>
-            </div>
-          )}
-
-          {mode === 'async_challenge' && asyncChallenge && (
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>
-                ȚINTĂ ({asyncChallenge.creatorName})
-              </div>
-              <div
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontSize: '1.15rem',
-                  fontWeight: 700,
-                  color: score > asyncChallenge.targetScore ? '#4ADE80' : '#FF85B3',
-                }}
-              >
-                {asyncChallenge.targetScore}
-              </div>
-            </div>
-          )}
-
-          {mode === 'multiplayer_1v1' && roomState?.matchType === 'timed' && mpSecondsLeft !== null && (
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>
-                TIMP 1v1
-              </div>
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 4,
-                  fontFamily: 'var(--font-display)',
-                  fontSize: '1.2rem',
+                  fontSize: '1.18rem',
                   fontWeight: 700,
                   color: mpSecondsLeft <= 15 ? '#FF6B8A' : '#7DD3FC',
                 }}
@@ -1338,20 +1236,140 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                 <Clock size={15} aria-hidden="true" />
                 {formatMmSs(mpSecondsLeft)}
               </div>
+            ) : (
+              <span
+                style={{
+                  fontSize: '0.76rem',
+                  fontWeight: 800,
+                  padding: '3px 9px',
+                  borderRadius: 999,
+                  background: 'rgba(255, 255, 255, 0.12)',
+                  color: '#FFE259',
+                }}
+              >
+                Live 1v1
+              </span>
+            )}
+          </div>
+        ) : (
+          <div
+            className="candy-card"
+            style={{
+              flex: 1,
+              padding: '6px 14px',
+              borderRadius: 18,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>SCOR</div>
+              <div
+                key={score}
+                className={`${score > 0 ? 'score-pop' : ''} ${
+                  comboStreak >= 2 || (mode === 'classic' && score > 0 && score >= profile.highScoreClassic)
+                    ? 'score-rainbow'
+                    : ''
+                }`}
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '1.42rem',
+                  fontWeight: 700,
+                  color: '#FFE259',
+                  lineHeight: 1.1,
+                  transformOrigin: 'left center',
+                }}
+              >
+                {displayScore}
+              </div>
             </div>
-          )}
 
-          {mode === 'multiplayer_1v1' && roomState?.matchType !== 'timed' && (
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>
-                MOD DUEL
+            {mode === 'classic' && (
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>RECORD</div>
+                <div style={{ fontSize: '0.98rem', fontWeight: 800, color: '#7DD3FC' }}>
+                  {Math.max(profile.highScoreClassic, score)}
+                </div>
               </div>
-              <div style={{ fontSize: '0.84rem', fontWeight: 800, color: '#FF85B3' }}>
-                Supraviețuitor
+            )}
+
+            {mode === 'daily_challenge' && (
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>
+                  📅 {formatRomanianDate(todayKey)}
+                </div>
+                <div
+                  style={{
+                    fontSize: '0.92rem',
+                    fontWeight: 800,
+                    color: score >= 1200 ? '#4ADE80' : '#FFE259',
+                  }}
+                >
+                  {score >= 1200 ? '✅ Țintă atinsă!' : 'Țintă: 1200 pct'}
+                </div>
               </div>
-            </div>
-          )}
-        </div>
+            )}
+
+            {mode === 'campaign' && movesLeft !== null && (
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>
+                  MUTĂRI RĂMASE
+                </div>
+                <div
+                  style={{
+                    fontFamily: 'var(--font-display)',
+                    fontSize: '1.25rem',
+                    fontWeight: 700,
+                    color: movesLeft <= 4 ? '#FF6B8A' : '#7DD3FC',
+                  }}
+                >
+                  {movesLeft}
+                </div>
+              </div>
+            )}
+
+            {mode === 'campaign' && secondsLeft !== null && (
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>
+                  TIMP RĂMAS
+                </div>
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    fontFamily: 'var(--font-display)',
+                    fontSize: '1.2rem',
+                    fontWeight: 700,
+                    color: secondsLeft <= 15 ? '#FF6B8A' : '#7DD3FC',
+                  }}
+                >
+                  <Clock size={15} aria-hidden="true" />
+                  {secondsLeft}s
+                </div>
+              </div>
+            )}
+
+            {mode === 'async_challenge' && asyncChallenge && (
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>
+                  ȚINTĂ ({asyncChallenge.creatorName})
+                </div>
+                <div
+                  style={{
+                    fontFamily: 'var(--font-display)',
+                    fontSize: '1.15rem',
+                    fontWeight: 700,
+                    color: score > asyncChallenge.targetScore ? '#4ADE80' : '#FF85B3',
+                  }}
+                >
+                  {asyncChallenge.targetScore}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         <div style={{ display: 'flex', gap: 6 }}>
           {mode === 'campaign' && secondsLeft !== null && (
@@ -1463,70 +1481,152 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         </div>
       )}
 
-      {/* Multiplayer 1v1 Opponent & Trap Bar */}
+      {/* Multiplayer 1v1 Real-Time VS Scoreboard + Interactive Traps */}
       {mode === 'multiplayer_1v1' && opponent && (
-        <div
-          className="candy-card"
-          style={{
-            padding: '8px 12px',
-            borderRadius: 16,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 8,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-            <Swords size={18} color="#FF85B3" aria-hidden="true" />
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, width: '100%', maxWidth: 392, margin: '0 auto' }}>
+          {/* Live "Nume Jucător VS Nume Jucător" Scoreboard */}
+          <div
+            className="candy-card"
+            style={{
+              padding: '9px 12px',
+              borderRadius: 18,
+              display: 'grid',
+              gridTemplateColumns: '1fr auto 1fr',
+              alignItems: 'center',
+              gap: 8,
+              borderColor: 'rgba(255, 212, 59, 0.45)',
+            }}
+          >
+            {/* Player 1 (You) */}
+            <div style={{ minWidth: 0, textAlign: 'left' }}>
+              <div
+                style={{
+                  fontSize: '0.78rem',
+                  fontWeight: 800,
+                  color: '#FFE259',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {score > opponent.score ? '👑 ' : ''}
+                {profile.name}
+              </div>
+              <div
+                key={score}
+                className={score > 0 ? 'score-pop' : undefined}
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '1.22rem',
+                  fontWeight: 800,
+                  color: '#FFFFFF',
+                  lineHeight: 1.1,
+                }}
+              >
+                {displayScore} <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>pct</span>
+              </div>
+            </div>
+
+            {/* Center VS Badge */}
+            <div
+              style={{
+                padding: '4px 10px',
+                borderRadius: 999,
+                background: 'linear-gradient(135deg, #FF4D8D, #9B36F5)',
+                border: '1.5px solid rgba(255, 255, 255, 0.5)',
+                fontFamily: 'var(--font-display)',
+                fontWeight: 900,
+                fontSize: '0.88rem',
+                letterSpacing: '0.06em',
+                color: '#FFE259',
+                boxShadow: '0 4px 12px rgba(225, 29, 103, 0.4)',
+              }}
+            >
+              VS
+            </div>
+
+            {/* Player 2 (Opponent) */}
+            <div style={{ minWidth: 0, textAlign: 'right' }}>
+              <div
+                style={{
+                  fontSize: '0.78rem',
+                  fontWeight: 800,
+                  color: '#FF85B3',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {opponent.score > score ? '👑 ' : ''}
                 {opponent.name}
               </div>
-              <div style={{ fontSize: '0.98rem', fontWeight: 900, color: '#FF85B3' }}>
-                {opponent.score} pct
+              <div
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '1.22rem',
+                  fontWeight: 800,
+                  color: '#FFFFFF',
+                  lineHeight: 1.1,
+                }}
+              >
+                {opponent.score} <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>pct</span>
               </div>
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          {/* Compact Traps Strip */}
+          <div
+            className="candy-card"
+            style={{
+              padding: '6px 12px',
+              borderRadius: 14,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+            }}
+          >
             <span
               style={{
-                fontSize: '0.74rem',
+                fontSize: '0.78rem',
                 fontWeight: 800,
                 color: trapCharges > 0 ? '#FFE259' : 'var(--text-muted)',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 3,
+                gap: 4,
               }}
             >
-              <Zap size={14} aria-hidden="true" />
-              {trapCharges}
+              <Zap size={15} aria-hidden="true" />
+              Capcane: {trapCharges}
             </span>
-            {(['gheata', 'blocuri_surpriza', 'ceata_dulce'] as TrapType[]).map((t) => (
-              <button
-                key={t}
-                type="button"
-                disabled={trapCharges <= 0}
-                onClick={() => handleSendTrap(t)}
-                title={TRAP_INFO_RO[t].name}
-                aria-label={`Trimite ${TRAP_INFO_RO[t].name}`}
-                style={{
-                  width: 38,
-                  height: 38,
-                  minWidth: 38,
-                  minHeight: 38,
-                  borderRadius: 12,
-                  fontSize: '1.1rem',
-                  background:
-                    trapCharges > 0
-                      ? 'linear-gradient(155deg, #FF6AA3, #9B36F5)'
-                      : 'rgba(255,255,255,0.08)',
-                  border: '1.5px solid rgba(255,255,255,0.22)',
-                }}
-              >
-                {TRAP_INFO_RO[t].emoji}
-              </button>
-            ))}
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              {(['gheata', 'blocuri_surpriza', 'ceata_dulce'] as TrapType[]).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  disabled={trapCharges <= 0}
+                  onClick={() => handleSendTrap(t)}
+                  title={TRAP_INFO_RO[t].name}
+                  aria-label={`Trimite ${TRAP_INFO_RO[t].name}`}
+                  style={{
+                    width: 36,
+                    height: 36,
+                    minWidth: 36,
+                    minHeight: 36,
+                    borderRadius: 11,
+                    fontSize: '1.05rem',
+                    background:
+                      trapCharges > 0
+                        ? 'linear-gradient(155deg, #FF6AA3, #9B36F5)'
+                        : 'rgba(255,255,255,0.08)',
+                    border: '1.5px solid rgba(255,255,255,0.22)',
+                  }}
+                >
+                  {TRAP_INFO_RO[t].emoji}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       )}
@@ -1971,11 +2071,19 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       {/* Victory / Game Over Modal */}
       <CandyModal
         open={endState !== 'none'}
-        title={endState === 'victory' ? '🎉 Victorie!' : '😢 Joc Încheiat'}
+        title={
+          mode === 'multiplayer_1v1'
+            ? '🎉 VICTORIE!'
+            : endState === 'victory'
+              ? '🎉 Victorie!'
+              : '😢 Joc Încheiat'
+        }
         onClose={onExit}
         closeable={false}
       >
-        <VictoryConfetti active={endState === 'victory'} />
+        <VictoryConfetti
+          active={endState === 'victory' || (mode === 'multiplayer_1v1' && endState !== 'none')}
+        />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, textAlign: 'center' }}>
           {endState === 'victory' && mode === 'campaign' && (
             <>
@@ -2065,26 +2173,32 @@ export const GameScreen: React.FC<GameScreenProps> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div
                 style={{
-                  padding: '8px 12px',
-                  borderRadius: 14,
-                  background:
-                    endState === 'victory'
-                      ? 'rgba(74, 222, 128, 0.2)'
-                      : 'rgba(255, 106, 163, 0.2)',
-                  border:
-                    endState === 'victory'
-                      ? '1px solid rgba(74, 222, 128, 0.45)'
-                      : '1px solid rgba(255, 106, 163, 0.45)',
-                  fontWeight: 800,
-                  fontSize: '0.94rem',
-                  color: '#FFF',
+                  padding: '12px 14px',
+                  borderRadius: 18,
+                  background: 'linear-gradient(135deg, rgba(255, 226, 89, 0.25), rgba(255, 106, 163, 0.25))',
+                  border: '2px solid rgba(255, 226, 89, 0.75)',
+                  boxShadow: '0 0 20px rgba(255, 226, 89, 0.25)',
                 }}
               >
-                {endState === 'victory'
-                  ? score === opponent.score && roomState?.matchType === 'timed'
-                    ? '🤝 Egalitate!'
-                    : `🏆 Câștigător: ${profile.name}`
-                  : `🏆 Câștigător: ${opponent.name}`}
+                <div style={{ fontSize: '0.76rem', color: '#FFE259', fontWeight: 800, letterSpacing: '0.06em' }}>
+                  CÂȘTIGĂTORUL DUELULUI
+                </div>
+                <div
+                  style={{
+                    fontFamily: 'var(--font-display)',
+                    fontSize: '1.55rem',
+                    fontWeight: 900,
+                    color: '#FFFFFF',
+                    marginTop: 2,
+                    textShadow: '0 2px 10px rgba(255, 226, 89, 0.5)',
+                  }}
+                >
+                  {endState === 'victory'
+                    ? score === opponent.score && roomState?.matchType === 'timed'
+                      ? '🤝 Egalitate!'
+                      : `🏆 ${profile.name}`
+                    : `🏆 ${opponent.name}`}
+                </div>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>

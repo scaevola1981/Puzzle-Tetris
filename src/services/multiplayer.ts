@@ -362,7 +362,7 @@ export class RoomConnection {
     this.pollTimer = window.setInterval(async () => {
       const room = await this.fetchRoom();
       if (room) this.onUpdate(room);
-    }, isCloudConfigured() ? 1400 : 1200);
+    }, isCloudConfigured() ? 800 : 800);
   }
 
   public disconnect() {
