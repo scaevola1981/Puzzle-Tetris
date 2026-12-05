@@ -4,6 +4,8 @@ import {
   Clock,
   Copy,
   HelpCircle,
+  Pause,
+  Play,
   RotateCcw,
   Share2,
   Sparkles,
@@ -224,6 +226,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
   const [activeBooster, setActiveBooster] = useState<'hammer' | 'bomb' | null>(null);
   const [victoryBoosterText, setVictoryBoosterText] = useState<string | null>(null);
+  const [isPaused, setIsPaused] = useState(false);
+  const [pausesLeft, setPausesLeft] = useState(2);
 
   // Multiplayer traps & timed match state
   const [trapCharges, setTrapCharges] = useState(0);
@@ -275,14 +279,16 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       setLinesClearedSession(0);
       setGoalProgress(0);
       setSecondsLeft(campaignLevel.limita_secunde ?? null);
+      setIsPaused(false);
+      setPausesLeft(2);
       setEndState('none');
       setEndReason('');
     }
   }, [mode, campaignLevel, initRng]);
 
-  // Countdown timer for timed campaign levels
+  // Countdown timer for timed campaign levels (freezes while paused)
   useEffect(() => {
-    if (mode !== 'campaign' || secondsLeft === null || endState !== 'none') return;
+    if (mode !== 'campaign' || secondsLeft === null || endState !== 'none' || isPaused) return;
     if (secondsLeft === 15) {
       voiceEngine.speak('pressure');
     }
@@ -297,7 +303,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       setSecondsLeft((prev) => (prev !== null ? Math.max(0, prev - 1) : null));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [mode, secondsLeft, endState]);
+  }, [mode, secondsLeft, endState, isPaused]);
 
   // Auto-save Classic mode mid-game
   useEffect(() => {
@@ -909,7 +915,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const handleTrayPointerDown = (e: React.PointerEvent, index: number) => {
     soundEngine.unlock();
     voiceEngine.unlock();
-    if (endState !== 'none') return;
+    if (endState !== 'none' || isPaused) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     const piece = tray[index];
     if (!piece) return;
@@ -993,6 +999,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     setLinesClearedSession(0);
     setGoalProgress(0);
     setSecondsLeft(mode === 'campaign' && campaignLevel?.limita_secunde ? campaignLevel.limita_secunde : null);
+    setIsPaused(false);
+    setPausesLeft(2);
     setEndState('none');
     setEndReason('');
     setTrapCharges(0);
@@ -1346,6 +1354,46 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         </div>
 
         <div style={{ display: 'flex', gap: 6 }}>
+          {mode === 'campaign' && secondsLeft !== null && (
+            <button
+              type="button"
+              className="icon-pill-btn"
+              disabled={pausesLeft <= 0 || isPaused || endState !== 'none'}
+              onClick={() => {
+                if (pausesLeft <= 0 || isPaused) return;
+                soundEngine.playClick();
+                setDrag(null);
+                setPausesLeft((p) => Math.max(0, p - 1));
+                setIsPaused(true);
+              }}
+              aria-label={`Pauză (${pausesLeft} din 2 rămase)`}
+              title={`Pauză (${pausesLeft}/2 rămase)`}
+              style={{ position: 'relative' }}
+            >
+              <Pause size={19} aria-hidden="true" />
+              <span
+                style={{
+                  position: 'absolute',
+                  bottom: -4,
+                  right: -4,
+                  minWidth: 18,
+                  height: 18,
+                  padding: '0 4px',
+                  borderRadius: 999,
+                  background: pausesLeft > 0 ? '#FFE259' : '#64748B',
+                  color: '#210738',
+                  fontSize: '0.68rem',
+                  fontWeight: 900,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  border: '1.5px solid #210738',
+                }}
+              >
+                {pausesLeft}
+              </span>
+            </button>
+          )}
           {mode === 'campaign' && (
             <button
               type="button"
@@ -1820,6 +1868,72 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           <PiecePreview piece={drag.piece} cellSize={boardCellPx} gap={4} />
         </div>
       )}
+
+      {/* Timed Campaign Pause Modal */}
+      <CandyModal
+        open={isPaused}
+        title="⏸️ Joc pe Pauză"
+        onClose={() => {
+          soundEngine.playClick();
+          setIsPaused(false);
+        }}
+        closeable={false}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, textAlign: 'center' }}>
+          <div
+            style={{
+              padding: 14,
+              borderRadius: 18,
+              background: 'rgba(255, 255, 255, 0.08)',
+              display: 'flex',
+              justifyContent: 'space-around',
+            }}
+          >
+            <div>
+              <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>TIMP RĂMAS</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#7DD3FC' }}>
+                {secondsLeft ?? 0}s
+              </div>
+            </div>
+            <div>
+              <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>PAUZE RĂMASE</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#FFE259' }}>
+                {pausesLeft} / 2
+              </div>
+            </div>
+          </div>
+
+          <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+            Cronometrul este oprit. Apasă <strong>Continuă Jocul</strong> când ești gata!
+          </p>
+
+          <button
+            type="button"
+            className="candy-btn candy-btn-green"
+            style={{ width: '100%', fontSize: '1.08rem' }}
+            onClick={() => {
+              soundEngine.playClick();
+              setIsPaused(false);
+            }}
+          >
+            <Play size={19} fill="#fff" aria-hidden="true" />
+            Continuă Jocul
+          </button>
+
+          <button
+            type="button"
+            className="candy-btn candy-btn-ghost"
+            style={{ width: '100%' }}
+            onClick={() => {
+              soundEngine.playClick();
+              setIsPaused(false);
+              onExit();
+            }}
+          >
+            Ieși la Hartă
+          </button>
+        </div>
+      </CandyModal>
 
       {/* Campaign Riddle Quick Modal */}
       <CandyModal

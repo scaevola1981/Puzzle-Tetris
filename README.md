@@ -62,7 +62,11 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 26 — Modal de Notificare Actualizări (Acceptă / Rămân pe versiunea actuală)
+### Iterația 27 — Buton de Pauză (Max. 2/Nivel) pe Nivelurile Contra-Cronometru din Campanie (`v1.27.0`)
+- Adăugat butonul **⏸️ Pauză** cu contor (`2 → 1 → 0`) în HUD-ul nivelurilor contra-cronometru din Campanie (`GameScreen.tsx`).
+- Oprește instant cronometrul și afișează modalul **Joc pe Pauză** (cu timp rămas, pauze rămase și buton **Continuă Jocul**); după epuizarea celor 2 pauze butonul se dezactivează pentru acea încercare.
+
+### Iterația 26 — Modal de Notificare Actualizări (Acceptă / Rămân pe versiunea actuală) (`7d7e7fb`)
 - Adăugat `public/version.json`, `src/version.ts` și componenta `UpdateModal.tsx` — când publicăm un update nou, fiecare jucător primește independent un modal cu lista noutăților și butoane **Acceptă și Actualizează** sau **Rămân pe versiunea actuală** (decizia se salvează local per dispozitiv, fără să afecteze ceilalți jucători).
 - Actualizat `public/sw.js` (`v31`) astfel încât noul Service Worker să se activeze doar la apăsarea butonului **Acceptă**.
 
