@@ -132,6 +132,20 @@ export const App: React.FC = () => {
     };
   }, []);
 
+  // Clean temporary ?v= cache-buster query param after an accepted update
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('v')) {
+      params.delete('v');
+      const nextSearch = params.toString();
+      window.history.replaceState(
+        {},
+        '',
+        window.location.pathname + (nextSearch ? `?${nextSearch}` : '')
+      );
+    }
+  }, []);
+
   // Check URL for shared Asynchronous Challenge (?provocare=BB-...)
   useEffect(() => {
     const code = getChallengeCodeFromUrl();
@@ -239,29 +253,21 @@ export const App: React.FC = () => {
 
     setApplyingUpdate(true);
 
-    try {
-      if (waitingSwRef.current) {
-        navigator.serviceWorker.addEventListener(
-          'controllerchange',
-          () => {
-            window.location.reload();
-          },
-          { once: true }
-        );
-        waitingSwRef.current.postMessage({ type: 'SKIP_WAITING' });
-        // Safety fallback reload in case controllerchange doesn't fire
-        window.setTimeout(() => window.location.reload(), 1200);
-        return;
-      }
+    const targetUrl = `${window.location.pathname}?v=${encodeURIComponent(updateInfo.version)}`;
 
+    try {
       if ('caches' in window) {
         const keys = await caches.keys();
         await Promise.all(keys.map((k) => caches.delete(k)));
       }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
     } catch {
-      // Fall through to reload
+      // Fall through to clean cache-busted reload
     }
-    window.location.reload();
+    window.location.replace(targetUrl);
   }, [updateInfo, isNewUpdateAvailable]);
 
   const handleRejectUpdate = useCallback(() => {

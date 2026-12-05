@@ -1,7 +1,5 @@
-const CACHE_NAME = 'bomboane-bloc-v32';
+const CACHE_NAME = 'bomboane-bloc-v33';
 const STATIC_ASSETS = [
-  './',
-  './index.html',
   './manifest.json',
   './ghicitori.json',
   './icons/logo.svg',
@@ -24,7 +22,6 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// Only activate the new Service Worker when the player explicitly clicks "Acceptă și Actualizează"
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
@@ -47,16 +44,22 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache version.json so players always detect new updates live
+  // Never cache version.json so update checks are always live
   if (url.pathname.endsWith('/version.json')) {
     event.respondWith(fetch(request, { cache: 'no-store' }));
     return;
   }
 
-  // Network-first for ghicitori.json so new campaign levels show up right away
-  if (url.pathname.endsWith('/ghicitori.json')) {
+  // Network-first (no-cache) for HTML navigations & ghicitori.json so index.html NEVER points to a deleted 404 JS hash!
+  const isHtmlOrRiddles =
+    request.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('/ghicitori.json');
+
+  if (isHtmlOrRiddles) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then((response) => {
           if (response && response.status === 200) {
             const clone = response.clone();
@@ -69,19 +72,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for app shell & assets so players who reject an update stay on their current version
+  // Cache-first for immutable hashed JS/CSS & static media assets
   event.respondWith(
     caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
+      if (cached) return cached;
+      return fetch(request).then((response) => {
+        if (response && response.status === 200) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        }
+        return response;
+      });
     })
   );
 });

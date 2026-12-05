@@ -1,10 +1,10 @@
 {
-  "version": "1.27.0",
+  "version": "1.27.1",
   "date": "2026-12-05",
   "title": "Noutăți în Bomboane Bloc!",
   "notes": [
     "⏸️ Buton de Pauză pe nivelurile contra-cronometru din Campanie (maxim 2 pauze per nivel)",
-    "🎉 Explozie Confetti și steluțe animate de jos în sus la Victorie",
-    "🔊 Sunete noi reale pentru 1 linie, 2+ linii, Victorie și final de mutări"
+    "🔧 Reîncărcare curată la actualizare (fără ecran gol din cache)",
+    "🎉 Explozie Confetti și steluțe animate la Victorie"
   ]
 }
