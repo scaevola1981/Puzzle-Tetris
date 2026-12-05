@@ -63,7 +63,7 @@ npm run build    # Verificare TypeScript + build de producție
 ## 📋 Istoric Iterații (Changelog)
 
 ### Iterația 21 — Explozie Confetti (Tunuri Laterale + Centru) & Steluțe Animate la Victorie
-- Creată componenta `<VictoryConfetti />` pe `<canvas>` (60fps, ~2.8s, cele 5 culori Candy + steluțe aurii, stil **Tunuri Laterale + Centru**) integrată în modalul de Victorie (Campanie & Multiplayer 1v1).
+- Creată componenta `<VictoryConfetti />` pe `<canvas>` (60fps, cele 5 culori Candy + steluțe aurii, stil **Tunuri Laterale + Centru**, viteză lină -20%) integrată în modalul de Victorie (Campanie & Multiplayer 1v1).
 - Adăugată animația de **steluțe care zboară din partea de jos** și se așază pe rând în locașurile lor (1, 2 sau 3 stele în funcție de scorul obținut pe nivel) cu halou auriu.
 
 ### Iterația 20 — Sunet Real WAV pentru Terminarea Nivelului / Victorie (`1eb401f`)

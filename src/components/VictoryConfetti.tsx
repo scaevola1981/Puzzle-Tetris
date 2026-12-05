@@ -99,7 +99,7 @@ export const VictoryConfetti: React.FC<VictoryConfettiProps> = ({ active }) => {
           vTilt: 0.08 + Math.random() * 0.13,
           swayPhase: Math.random() * Math.PI * 2,
           life: 0,
-          maxLife: 2300 + Math.random() * 750,
+          maxLife: 2760 + Math.random() * 900,
         });
       }
     };
@@ -110,7 +110,7 @@ export const VictoryConfetti: React.FC<VictoryConfettiProps> = ({ active }) => {
 
     const centerTimer = window.setTimeout(() => {
       spawnBurst(w * 0.5, h * 0.24, 38, -Math.PI * 0.92, -Math.PI * 0.08, 2.5, 6.8);
-    }, 220);
+    }, 265);
 
     let rafId = 0;
     let lastT = performance.now();
@@ -118,7 +118,8 @@ export const VictoryConfetti: React.FC<VictoryConfettiProps> = ({ active }) => {
     const frame = (now: number) => {
       const dt = Math.min(32, now - lastT);
       lastT = now;
-      const dtScale = dt / 16.67;
+      // 20% slower, silky floating confetti pace
+      const dtScale = (dt / 16.67) * 0.8;
 
       ctx.clearRect(0, 0, w, h);
 
