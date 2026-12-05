@@ -11,8 +11,9 @@
 
 const BASE = import.meta.env.BASE_URL || '/';
 
-const CUSTOM_SFX_URLS: Partial<Record<'line1', string>> = {
+const CUSTOM_SFX_URLS: Partial<Record<'line1' | 'victory', string>> = {
   line1: `${BASE}audio/sunet-spargere-1-linie.wav`,
+  victory: `${BASE}audio/trecere-nivel-urmator.wav`,
 };
 
 class CandyAudioEngine {
@@ -289,6 +290,9 @@ class CandyAudioEngine {
   }
 
   public playVictory() {
+    if (this.playCustomBuffer('victory', 0.85, 1)) {
+      return;
+    }
     const fanfare = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5];
     const delays = [0, 0.09, 0.18, 0.28, 0.42, 0.52];
     fanfare.forEach((freq, i) => {

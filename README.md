@@ -62,7 +62,10 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 19 — Sunet Real WAV pentru Spargere 1 Linie
+### Iterația 20 — Sunet Real WAV pentru Terminarea Nivelului / Victorie
+- Înlocuită fanfara sintetizată de victorie cu `public/audio/trecere-nivel-urmator.wav` prin Web Audio `AudioBuffer` (controlat de Mixer-ul Audio + cache offline în `sw.js` v22).
+
+### Iterația 19 — Sunet Real WAV pentru Spargere 1 Linie (`7035a4c`)
 - Înlocuit sunetul sintetizat de spargere 1 linie cu `public/audio/sunet-spargere-1-linie.wav` (decodat prin Web Audio `AudioBuffer` pentru latență zero pe iOS Safari și control de volum `−`/`+` din Mixer Audio, plus cache offline în `sw.js` v21).
 
 ### Iterația 18 — Sistem Complet de Câștigare Ajutoare (Skill, Stele, Zilnic & Realizări) (`75d216d`)
