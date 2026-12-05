@@ -58,6 +58,7 @@ import {
 import {
   RoomConnection,
   TRAP_INFO_RO,
+  publishAsyncChallengeCode,
 } from '../services/multiplayer';
 import { PiecePreview } from './PiecePreview';
 import { CandyModal } from './CandyModal';
@@ -226,6 +227,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const [endReason, setEndReason] = useState<string>('');
   const [showRiddleModal, setShowRiddleModal] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
+  const [publishedAsyncCode, setPublishedAsyncCode] = useState<string | null>(null);
   const [activeBooster, setActiveBooster] = useState<'hammer' | 'bomb' | null>(null);
   const [victoryBoosterText, setVictoryBoosterText] = useState<string | null>(null);
   const [isPaused, setIsPaused] = useState(false);
@@ -1025,6 +1027,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     setPausesLeft(2);
     setEndState('none');
     setEndReason('');
+    setPublishedAsyncCode(null);
     setTrapCharges(0);
     setFogActive(false);
     if (mode === 'classic') saveClassicSave(null);
@@ -1154,14 +1157,36 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     }
   };
 
+  // Publish a short 4-digit Async Challenge code automatically when an async round finishes
+  useEffect(() => {
+    if (mode !== 'async_challenge' || endState === 'none' || !asyncChallenge || publishedAsyncCode) {
+      return;
+    }
+    let cancelled = false;
+    publishAsyncChallengeCode({
+      seed: asyncChallenge.seed,
+      creatorName: profile.name,
+      targetScore: score,
+      createdAt: Date.now(),
+    }).then((code) => {
+      if (!cancelled) setPublishedAsyncCode(code);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [mode, endState, asyncChallenge, publishedAsyncCode, profile.name, score]);
+
   const asyncWhatsAppUrl = useMemo(() => {
     if (!asyncChallenge) return '';
+    const codeLine = publishedAsyncCode
+      ? `\n🔑 Cod provocare (aceleași piese): ${publishedAsyncCode}`
+      : '';
     const message =
       score > asyncChallenge.targetScore
-        ? `🏆 Bomboane Bloc — Provocare Asincronă!\n${profile.name}: ${score} puncte (${linesClearedSession} linii sparte) — am depășit scorul lui ${asyncChallenge.creatorName} (${asyncChallenge.targetScore} pct)! 🔥`
-        : `🍬 Bomboane Bloc — Provocare Asincronă!\n${profile.name}: ${score} puncte (${linesClearedSession} linii sparte)! Poți să îmi depășești scorul? 🏆`;
+        ? `🏆 Bomboane Bloc — Provocare Asincronă!\n${profile.name}: ${score} puncte (${linesClearedSession} linii sparte) — am depășit scorul lui ${asyncChallenge.creatorName} (${asyncChallenge.targetScore} pct)! 🔥${codeLine}`
+        : `🍬 Bomboane Bloc — Provocare Asincronă!\n${profile.name}: ${score} puncte (${linesClearedSession} linii sparte)! Poți să îmi depășești scorul? 🏆${codeLine}`;
     return `https://wa.me/?text=${encodeURIComponent(message)}`;
-  }, [asyncChallenge, score, linesClearedSession, profile.name]);
+  }, [asyncChallenge, publishedAsyncCode, score, linesClearedSession, profile.name]);
 
   const movesLeft =
     mode === 'campaign' && campaignLevel?.limita_mutari
@@ -2312,12 +2337,44 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                   </span>
                 )}
               </div>
+              <div
+                style={{
+                  padding: '10px 14px',
+                  borderRadius: 16,
+                  background: 'rgba(255, 212, 59, 0.14)',
+                  border: '1.5px solid rgba(255, 212, 59, 0.5)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                }}
+              >
+                <div style={{ textAlign: 'left' }}>
+                  <div style={{ fontSize: '0.72rem', color: '#FFE259', fontWeight: 800 }}>
+                    COD PROVOCARE (ACELEAȘI PIESE)
+                  </div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                    Prietenul îl introduce la Acceptă Provocarea
+                  </div>
+                </div>
+                <div
+                  style={{
+                    fontFamily: 'var(--font-display)',
+                    fontSize: '1.55rem',
+                    fontWeight: 900,
+                    letterSpacing: '0.14em',
+                    color: '#FFE259',
+                  }}
+                >
+                  {publishedAsyncCode ?? '····'}
+                </div>
+              </div>
               <a
                 href={asyncWhatsAppUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="candy-btn candy-btn-gold"
-                style={{ textDecoration: 'none' }}
+                style={{ textDecoration: 'none', opacity: publishedAsyncCode ? 1 : 0.7 }}
                 onClick={() => soundEngine.playClick()}
               >
                 <Share2 size={18} aria-hidden="true" />

@@ -1,9 +1,9 @@
 {
-  "version": "1.30.2",
+  "version": "1.31.0",
   "date": "2026-12-05",
   "title": "Noutăți în Bomboane Bloc!",
   "notes": [
-    "📲 În Provocare Asincronă, butonul „Trimite Scorul pe WhatsApp” deschide direct aplicația WhatsApp și trimite doar mesajul cu scorul tău (fără link-ul jocului)",
+    "🔑 Cod scurt din 4 cifre în Provocare Asincronă: trimiți pe WhatsApp doar scorul + codul din 4 cifre, iar prietenul îl introduce la „Acceptă Provocarea” și primește exact aceeași tablă și aceleași piese!",
     "🎉 Mesaje instant de 1s în Joc Clasic: „BUN!”, „SUPERB!”, „FANTASTIC!”"
   ]
 }

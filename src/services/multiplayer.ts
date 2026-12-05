@@ -76,6 +76,87 @@ export function getChallengeCodeFromUrl(): string | null {
   return params.get('provocare');
 }
 
+const LOCAL_ASYNC_PREFIX = 'bomboane_async_';
+
+/**
+ * Publishes an Async Score Challenge under a short 4-digit code (e.g. "4829")
+ * in Firebase RTDB (/rooms/<code>.json, matching deployed database.rules.json)
+ * + localStorage fallback, preserving the exact deterministic seed & target score.
+ */
+export async function publishAsyncChallengeCode(data: AsyncChallengeData): Promise<string> {
+  const code = generateRoomCode();
+  const record = {
+    code,
+    status: 'async_challenge',
+    seed: data.seed,
+    hostId: data.creatorName.slice(0, 24) || 'Jucator',
+    asyncData: {
+      seed: data.seed,
+      creatorName: data.creatorName,
+      targetScore: Math.max(0, Math.round(data.targetScore)),
+      createdAt: data.createdAt || Date.now(),
+    },
+  };
+
+  try {
+    localStorage.setItem(`${LOCAL_ASYNC_PREFIX}${code}`, JSON.stringify(record.asyncData));
+  } catch {
+    // ignore storage quota errors
+  }
+
+  if (isCloudConfigured() && FIREBASE_DB_URL) {
+    try {
+      await fetch(`${FIREBASE_DB_URL}/rooms/${code}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(record),
+      });
+    } catch {
+      // Keep local fallback silently
+    }
+  }
+
+  return code;
+}
+
+/**
+ * Resolves either a short 4-digit challenge code (from Firebase / localStorage)
+ * or a legacy BB-... encoded challenge string.
+ */
+export async function fetchAsyncChallengeByCode(rawInput: string): Promise<AsyncChallengeData | null> {
+  const clean = rawInput.trim();
+  if (/^\d{4}$/.test(clean)) {
+    if (isCloudConfigured() && FIREBASE_DB_URL) {
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/rooms/${clean}.json`);
+        if (res.ok) {
+          const remote = (await res.json()) as {
+            status?: string;
+            asyncData?: AsyncChallengeData;
+          } | null;
+          if (remote && remote.status === 'async_challenge' && remote.asyncData?.seed) {
+            return remote.asyncData;
+          }
+        }
+      } catch {
+        // Fall through to localStorage
+      }
+    }
+    try {
+      const localRaw = localStorage.getItem(`${LOCAL_ASYNC_PREFIX}${clean}`);
+      if (localRaw) {
+        const parsed = JSON.parse(localRaw) as AsyncChallengeData;
+        if (parsed?.seed) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return null;
+  }
+
+  return decodeAsyncChallenge(clean);
+}
+
 /**
  * Dual-transport 1v1 Room Manager:
  * - Uses Firebase Realtime Database (Free Spark Plan REST) when VITE_FIREBASE_DB_URL is set.
@@ -174,7 +255,7 @@ export class RoomConnection {
       room = readLocalRoom(this.code);
     }
 
-    if (!room) return null;
+    if (!room || (room.status as string) === 'async_challenge') return null;
 
     // Backwards-safe defaults for any older room objects
     room.matchType = room.matchType ?? 'survivor';
@@ -204,7 +285,7 @@ export class RoomConnection {
 
   public async addBotOpponent(): Promise<MultiplayerRoomState | null> {
     const room = await this.fetchRoom();
-    if (!room) return null;
+    if (!room || (room.status as string) === 'async_challenge') return null;
     const botId = 'bot_cofetar';
     room.players[botId] = {
       id: botId,
@@ -244,7 +325,7 @@ export class RoomConnection {
 
   public async requestRematch(): Promise<MultiplayerRoomState | null> {
     const room = await this.fetchRoom();
-    if (!room) return null;
+    if (!room || (room.status as string) === 'async_challenge') return null;
     const now = Date.now();
     const resetPlayers: MultiplayerRoomState['players'] = {};
     for (const [id, p] of Object.entries(room.players)) {

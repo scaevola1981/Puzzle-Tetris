@@ -62,8 +62,10 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 31 — Trimitere Directă a Scorului pe WhatsApp în Provocare Asincronă (`v1.30.2`)
-- În modul **Provocare Asincronă**, butonul de la finalul rundei (**„Trimite Scorul pe WhatsApp”**) deschide direct aplicația **WhatsApp** (`https://wa.me/?text=...`) cu mesajul care conține **doar scorul și liniile sparte** (fără link-ul jocului), pentru a-l trimite direct prietenului ales.
+### Iterația 31 — Cod Scurt din 4 Cifre & Trimitere Directă a Scorului pe WhatsApp în Provocare Asincronă (`v1.31.0`)
+- La finalul unei runde din **Provocare Asincronă**, jocul generează automat un **cod scurt din 4 cifre** (salvat în Firebase + fallback local) care păstrează exact același `seed` (aceeași tablă și exact aceeași secvență de piese) și scorul țintă.
+- Butonul **„Trimite Scorul pe WhatsApp”** deschide direct aplicația **WhatsApp** (`https://wa.me/?text=...`) cu mesajul care conține **doar scorul și codul din 4 cifre** (fără link-ul jocului).
+- Prietenul introduce cele 4 cifre la **Multiplayer → Provocare Asincronă → Acceptă Provocarea** și joacă 100% egal în șanse pe exact aceleași piese.
 
 ### Iterația 30 — Mesaje Instant de 1 Secundă în Joc Clasic (`BUN!`, `SUPERB!`, `FANTASTIC!`) & Curățare Afișaj (`v1.30.1`)
 - În modul **Joc Clasic**, spargerea simultană a mai multor linii afișează acum timp de **1 secundă** un mesaj central animat și luminos: **`BUN!`** (2 linii), **`SUPERB!`** (3 linii) și **`FANTASTIC!`** (4+ linii).

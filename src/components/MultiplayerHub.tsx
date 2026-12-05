@@ -4,7 +4,7 @@ import { AsyncChallengeData, MatchType, MultiplayerRoomState, PlayerProfile } fr
 import {
   RoomConnection,
   TRAP_INFO_RO,
-  decodeAsyncChallenge,
+  fetchAsyncChallengeByCode,
   generateRoomCode,
   generateSeed,
 } from '../services/multiplayer';
@@ -114,11 +114,18 @@ export const MultiplayerHub: React.FC<MultiplayerHubProps> = ({
     });
   };
 
-  const handleAcceptAsync = () => {
+  const handleAcceptAsync = async () => {
     soundEngine.playClick();
-    const parsed = decodeAsyncChallenge(asyncCodeInput);
+    if (!asyncCodeInput.trim()) {
+      setStatusMsg('Introdu codul de provocare din 4 cifre primit de la prieten.');
+      return;
+    }
+    setBusy(true);
+    setStatusMsg(null);
+    const parsed = await fetchAsyncChallengeByCode(asyncCodeInput);
+    setBusy(false);
     if (!parsed) {
-      setStatusMsg('Cod de provocare invalid. Verifică textul primit de la prieten.');
+      setStatusMsg('Cod de provocare invalid sau expirat. Verifică cele 4 cifre primite.');
       return;
     }
     onStartAsyncChallenge(parsed);
@@ -435,8 +442,8 @@ export const MultiplayerHub: React.FC<MultiplayerHubProps> = ({
           <div className="candy-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <h2 style={{ fontSize: '1.1rem' }}>Pornește o Provocare cu Seed</h2>
             <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-muted)' }}>
-              Joacă o rundă pe o secvență fixă de piese, apoi trimite link-ul sau codul prietenilor
-              tăi ca să vadă dacă îți pot bate scorul pe exact aceleași piese!
+              Joacă o rundă pe o secvență fixă de piese, apoi trimite scorul și codul din 4 cifre
+              pe WhatsApp ca prietenul tău să joace pe exact aceeași tablă și aceleași piese!
             </p>
             <button
               type="button"
@@ -450,22 +457,25 @@ export const MultiplayerHub: React.FC<MultiplayerHubProps> = ({
 
           <div className="candy-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <label htmlFor="async-code-input" style={{ fontWeight: 800 }}>
-              Ai primit un Cod de Provocare?
+              Ai primit un Cod de Provocare (4 cifre)?
             </label>
             <input
               id="async-code-input"
               className="candy-input"
+              inputMode="numeric"
               value={asyncCodeInput}
               onChange={(e) => setAsyncCodeInput(e.target.value)}
-              placeholder="Lipește codul BB-..."
+              placeholder="Ex: 4829"
+              style={{ textAlign: 'center', fontSize: '1.25rem', letterSpacing: '0.2em', fontWeight: 900 }}
             />
             <button
               type="button"
               className="candy-btn candy-btn-blue"
+              disabled={busy}
               onClick={handleAcceptAsync}
             >
               <Swords size={18} aria-hidden="true" />
-              Acceptă Provocarea!
+              {busy ? 'Se caută provocarea...' : 'Acceptă Provocarea!'}
             </button>
           </div>
         </div>
