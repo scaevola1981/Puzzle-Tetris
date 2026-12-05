@@ -414,7 +414,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       setPopups((prev) => [...prev.slice(-6), { id, text, subtext, x, y, accent }]);
       window.setTimeout(() => {
         setPopups((prev) => prev.filter((p) => p.id !== id));
-      }, 1440);
+      }, 2420);
     },
     []
   );
@@ -582,7 +582,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       window.setTimeout(() => {
         const ids = new Set(created.map((p) => p.id));
         setParticles((prev) => prev.filter((p) => !ids.has(p.id)));
-      }, 900);
+      }, 1520);
     },
     []
   );
@@ -627,7 +627,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         window.setTimeout(() => {
           const ids = new Set(newBeams.map((b) => b.id));
           setClearBeams((prev) => prev.filter((b) => !ids.has(b.id)));
-        }, 620);
+        }, 1050);
 
         if (result.obstaclesCleared > 0) {
           soundEngine.playObstacleBreak();
@@ -640,7 +640,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           setComboHero({ id: badgeId, count: badgeCount });
           window.setTimeout(() => {
             setComboHero((curr) => (curr?.id === badgeId ? null : curr));
-          }, 1480);
+          }, 2540);
         }
 
         if (result.hadColorExplosion) {

@@ -497,7 +497,7 @@ button:disabled {
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
-  animation: popupFloat 1.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: popupFloat 2.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   text-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
 }
 
@@ -535,7 +535,7 @@ button:disabled {
   border-radius: 3px;
   pointer-events: none;
   border: 1px solid rgba(255, 255, 255, 0.65);
-  animation: particleShardBurst 0.86s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: particleShardBurst 1.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .score-rainbow {
@@ -564,7 +564,7 @@ button:disabled {
     0 4px 0 #1e1b4b,
     0 0 24px rgba(255, 212, 59, 0.95),
     0 0 42px rgba(255, 106, 163, 0.75);
-  animation: comboHeroPop 1.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: comboHeroPop 2.47s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
 .combo-badge-hero .combo-num {
@@ -589,7 +589,7 @@ button:disabled {
     rgba(255, 255, 255, 0) 100%
   );
   box-shadow: 0 0 20px rgba(255, 226, 89, 0.9), 0 0 36px rgba(255, 106, 163, 0.7);
-  animation: beamSweepX 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: beamSweepX 0.99s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .clear-beam-col {
@@ -607,7 +607,7 @@ button:disabled {
     rgba(255, 255, 255, 0) 100%
   );
   box-shadow: 0 0 20px rgba(98, 216, 255, 0.9), 0 0 36px rgba(255, 226, 89, 0.7);
-  animation: beamSweepY 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: beamSweepY 0.99s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .piece-rotate-pop {

@@ -62,7 +62,10 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 23 — Sunet Real WAV pentru Spargere 2+ Linii (Combo)
+### Iterația 24 — Animație Completare Linii −70% Mai Lentă
+- Încetinită cu 70% animația de completare a liniilor (fascicule luminoase `0.99s`, cioburi `1.46s`, popup scor `2.35s`, emblemă Combo `2.47s`) și sincronizate timeout-urile aferente (`sw.js` v27).
+
+### Iterația 23 — Sunet Real WAV pentru Spargere 2+ Linii (Combo) (`111b457`)
 - Înlocuit sunetul sintetizat de combo 2+ linii cu `public/audio/sunet-spargere-doua-linii.wav` prin Web Audio `AudioBuffer` (cu urcare subtilă de pitch pe 3+ linii / streak + cache offline în `sw.js` v26).
 
 ### Iterația 22 — Sunet Real WAV pentru Ratare Nivel / Final Mutări (`6b430c5`)
