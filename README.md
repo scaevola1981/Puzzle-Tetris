@@ -62,7 +62,10 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 18 — Sistem Complet de Câștigare Ajutoare (Skill, Stele, Zilnic & Realizări)
+### Iterația 19 — Sunet Real WAV pentru Spargere 1 Linie
+- Înlocuit sunetul sintetizat de spargere 1 linie cu `public/audio/sunet-spargere-1-linie.wav` (decodat prin Web Audio `AudioBuffer` pentru latență zero pe iOS Safari și control de volum `−`/`+` din Mixer Audio, plus cache offline în `sw.js` v21).
+
+### Iterația 18 — Sistem Complet de Câștigare Ajutoare (Skill, Stele, Zilnic & Realizări) (`75d216d`)
 - **În nivel (Skill):** *Tablă Curată* → **JACKPOT (+1 🔨 +1 💣 +1 🔀)**; Combo 3+ linii / Explozie de Culoare ×2 → **+1 💣**; 2+ obstacole sparte într-o mutare → **+1 🔨**; Streak de 3 mutări cu linii → **+1 🔀**.
 - **Campanie pe Stele:** 2 stele → **+1 🔨**; 3 stele → **+1 💣 +1 🔨** (afișate în modalul de Victorie).
 - **Provocarea Zilei:** la 1.200 pct primești **Pachetul Zilei (+1 🔨 +1 🔀)**, iar la Streak de 3 zile primești bonus **+1 💣**.

@@ -9,12 +9,20 @@
  * - Obstacle Break: Gheață Spartă
  */
 
+const BASE = import.meta.env.BASE_URL || '/';
+
+const CUSTOM_SFX_URLS: Partial<Record<'line1', string>> = {
+  line1: `${BASE}audio/sunet-spargere-1-linie.wav`,
+};
+
 class CandyAudioEngine {
   private ctx: AudioContext | null = null;
   private sfxMaster: GainNode | null = null;
   private enabled = true;
   private volumePercent = 80; // 0..100
   private unlocked = false;
+  private customBuffers: Map<string, AudioBuffer> = new Map();
+  private loadingBuffers = false;
 
   public setEnabled(enabled: boolean) {
     this.enabled = enabled;
@@ -78,6 +86,52 @@ class CandyAudioEngine {
       } catch {
         // Ignore if not yet allowed
       }
+    }
+    this.preloadCustomBuffers();
+  }
+
+  private preloadCustomBuffers() {
+    if (this.loadingBuffers) return;
+    const ctx = this.getContext();
+    if (!ctx) return;
+    this.loadingBuffers = true;
+
+    for (const [key, url] of Object.entries(CUSTOM_SFX_URLS)) {
+      if (!url || this.customBuffers.has(key)) continue;
+      fetch(url)
+        .then((res) => (res.ok ? res.arrayBuffer() : null))
+        .then((arr) => (arr ? ctx.decodeAudioData(arr) : null))
+        .then((decoded) => {
+          if (decoded) {
+            this.customBuffers.set(key, decoded);
+          }
+        })
+        .catch(() => {
+          // Keep synthesized fallback if decoding fails
+        });
+    }
+  }
+
+  private playCustomBuffer(key: keyof typeof CUSTOM_SFX_URLS, gainVal = 0.65, playbackRate = 1): boolean {
+    if (!this.enabled) return true;
+    const ctx = this.getContext();
+    const buffer = this.customBuffers.get(key);
+    if (!ctx || !buffer) return false;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    try {
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.playbackRate.value = playbackRate;
+      const g = ctx.createGain();
+      g.gain.value = gainVal;
+      src.connect(g);
+      g.connect(this.sfxMaster ?? ctx.destination);
+      src.start(0);
+      return true;
+    } catch {
+      return false;
     }
   }
 
@@ -182,7 +236,11 @@ class CandyAudioEngine {
     const pitchBoost = 1 + Math.min(streak, 5) * 0.04;
 
     if (linesCount <= 1) {
-      // Clopoțel Vesel
+      // Custom recorded WAV for 1-line clear (routed through sfxMaster GainNode for iOS volume control)
+      if (this.playCustomBuffer('line1', 0.72, 1 + Math.min(streak, 5) * 0.03)) {
+        return;
+      }
+      // Fallback: Clopoțel Vesel
       [523.25, 659.25, 783.99].forEach((f, i) => {
         const freq = f * pitchBoost;
         this.playTone(freq, 0.22, 'sine', 0.2, i * 0.055);
