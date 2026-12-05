@@ -622,6 +622,25 @@ button:disabled {
   animation: scorePop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
+.victory-star-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+}
+
+.victory-star-earned {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 12px rgba(255, 226, 89, 0.9));
+  animation: starFlyFromBottom 0.72s cubic-bezier(0.22, 1.35, 0.36, 1) both;
+}
+
 /* Celebratory Banner */
 .celebration-banner {
   position: absolute;
@@ -962,6 +981,24 @@ dialog.candy-dialog[open] .candy-dialog-inner {
   }
   100% {
     transform: scale(1);
+  }
+}
+
+@keyframes starFlyFromBottom {
+  0% {
+    opacity: 0;
+    transform: translateY(130px) scale(0.3) rotate(-55deg);
+  }
+  58% {
+    opacity: 1;
+    transform: translateY(-14px) scale(1.26) rotate(12deg);
+  }
+  80% {
+    transform: translateY(4px) scale(0.94) rotate(-4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
   }
 }
 

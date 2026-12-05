@@ -61,6 +61,7 @@ import {
 } from '../services/multiplayer';
 import { PiecePreview } from './PiecePreview';
 import { CandyModal } from './CandyModal';
+import { VictoryConfetti } from './VictoryConfetti';
 
 interface GameScreenProps {
   mode: GameMode;
@@ -1860,19 +1861,46 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         onClose={onExit}
         closeable={false}
       >
+        <VictoryConfetti active={endState === 'victory'} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, textAlign: 'center' }}>
           {endState === 'victory' && mode === 'campaign' && (
             <>
-              <div style={{ display: 'flex', justifyContent: 'center', gap: 8 }}>
-                {[1, 2, 3].map((s) => (
-                  <Star
-                    key={s}
-                    size={36}
-                    fill={s <= earnedStars ? '#FFE259' : 'transparent'}
-                    color={s <= earnedStars ? '#FFE259' : 'rgba(255,255,255,0.28)'}
-                    aria-hidden="true"
-                  />
-                ))}
+              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10, padding: '6px 0' }}>
+                {[1, 2, 3].map((s) => {
+                  const isEarned = s <= earnedStars;
+                  const isCenter = s === 2;
+                  return (
+                    <div
+                      key={s}
+                      className="victory-star-slot"
+                      style={{ transform: isCenter ? 'translateY(-8px) scale(1.12)' : undefined }}
+                    >
+                      {/* Empty target slot */}
+                      <Star
+                        size={40}
+                        fill="rgba(255,255,255,0.06)"
+                        color="rgba(255,255,255,0.28)"
+                        aria-hidden="true"
+                      />
+                      {/* Animated star flying up from bottom into place */}
+                      {isEarned && (
+                        <span
+                          className="victory-star-earned"
+                          style={{ animationDelay: `${160 + (s - 1) * 260}ms` }}
+                        >
+                          <Star size={40} fill="#FFE259" color="#FFF8D6" aria-hidden="true" />
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#FFE259', marginTop: -6 }}>
+                {earnedStars === 3
+                  ? '⭐⭐⭐ Performanță Perfectă!'
+                  : earnedStars === 2
+                    ? '⭐⭐ Foarte Bine!'
+                    : '⭐ Nivel Completat!'}
               </div>
               {campaignLevel && (
                 <div

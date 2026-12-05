@@ -62,7 +62,11 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 20 — Sunet Real WAV pentru Terminarea Nivelului / Victorie
+### Iterația 21 — Explozie Confetti (Tunuri Laterale + Centru) & Steluțe Animate la Victorie
+- Creată componenta `<VictoryConfetti />` pe `<canvas>` (60fps, ~2.8s, cele 5 culori Candy + steluțe aurii, stil **Tunuri Laterale + Centru**) integrată în modalul de Victorie (Campanie & Multiplayer 1v1).
+- Adăugată animația de **steluțe care zboară din partea de jos** și se așază pe rând în locașurile lor (1, 2 sau 3 stele în funcție de scorul obținut pe nivel) cu halou auriu.
+
+### Iterația 20 — Sunet Real WAV pentru Terminarea Nivelului / Victorie (`1eb401f`)
 - Înlocuită fanfara sintetizată de victorie cu `public/audio/trecere-nivel-urmator.wav` prin Web Audio `AudioBuffer` (controlat de Mixer-ul Audio + cache offline în `sw.js` v22).
 
 ### Iterația 19 — Sunet Real WAV pentru Spargere 1 Linie (`7035a4c`)
