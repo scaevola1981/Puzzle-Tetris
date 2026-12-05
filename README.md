@@ -62,7 +62,10 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 24 — Animație Completare Linii −70% Mai Lentă
+### Iterația 25 — Actualizare Sunet Spargere 1 Linie (V2)
+- Înlocuit sunetul de spargere 1 linie cu `public/audio/spargere-o-linie-V2.wav` (`sound.ts`, `sw.js` v28).
+
+### Iterația 24 — Animație Completare Linii −70% Mai Lentă (`eda4e52`)
 - Încetinită cu 70% animația de completare a liniilor (fascicule luminoase `0.99s`, cioburi `1.46s`, popup scor `2.35s`, emblemă Combo `2.47s`) și sincronizate timeout-urile aferente (`sw.js` v27).
 
 ### Iterația 23 — Sunet Real WAV pentru Spargere 2+ Linii (Combo) (`111b457`)

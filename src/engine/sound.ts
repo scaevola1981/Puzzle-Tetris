@@ -12,7 +12,7 @@
 const BASE = import.meta.env.BASE_URL || '/';
 
 const CUSTOM_SFX_URLS: Partial<Record<'line1' | 'line2' | 'victory' | 'gameover', string>> = {
-  line1: `${BASE}audio/sunet-spargere-1-linie.wav`,
+  line1: `${BASE}audio/spargere-o-linie-V2.wav`,
   line2: `${BASE}audio/sunet-spargere-doua-linii.wav`,
   victory: `${BASE}audio/trecere-nivel-urmator.wav`,
   gameover: `${BASE}audio/ratare-cerinte-nivel.wav`,
