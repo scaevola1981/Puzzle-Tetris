@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AsyncChallengeData,
   CampaignLevel,
@@ -16,6 +16,7 @@ import { soundEngine } from './engine/sound';
 import { musicEngine } from './engine/music';
 import { voiceEngine } from './engine/voice';
 import { AchievementDef, BOOSTER_EMOJI, evaluateNewAchievements } from './engine/achievements';
+import { APP_VERSION, RemoteVersionInfo } from './version';
 import { HomeScreen } from './components/HomeScreen';
 import { CampaignMap } from './components/CampaignMap';
 import { MultiplayerHub } from './components/MultiplayerHub';
@@ -23,6 +24,31 @@ import { LeaderboardScreen } from './components/LeaderboardScreen';
 import { GameScreen } from './components/GameScreen';
 import { ProfileModal } from './components/ProfileModal';
 import { AudioMixerModal } from './components/AudioMixerModal';
+import { UpdateModal } from './components/UpdateModal';
+
+const VERSION_DECISION_KEY = 'bomboane_bloc_version_decision_v1';
+
+interface VersionDecision {
+  version: string;
+  action: 'accepted' | 'rejected';
+}
+
+function readVersionDecision(): VersionDecision | null {
+  try {
+    const raw = localStorage.getItem(VERSION_DECISION_KEY);
+    return raw ? (JSON.parse(raw) as VersionDecision) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeVersionDecision(decision: VersionDecision) {
+  try {
+    localStorage.setItem(VERSION_DECISION_KEY, JSON.stringify(decision));
+  } catch {
+    // ignore
+  }
+}
 
 type Screen = 'home' | 'campaign' | 'multiplayer' | 'leaderboard' | 'game';
 
@@ -51,10 +77,15 @@ export const App: React.FC = () => {
   const [roomConn, setRoomConn] = useState<RoomConnection | null>(null);
   const [roomState, setRoomState] = useState<MultiplayerRoomState | null>(null);
 
-  // Profile & Audio Mixer modals + Achievement Toast
+  // Profile, Audio Mixer & Update Notification modals + Achievement Toast
   const [profileOpen, setProfileOpen] = useState(false);
   const [audioMixerOpen, setAudioMixerOpen] = useState(false);
   const [achievementToast, setAchievementToast] = useState<AchievementDef | null>(null);
+  const [updateInfo, setUpdateInfo] = useState<RemoteVersionInfo | null>(null);
+  const [updateModalOpen, setUpdateModalOpen] = useState(false);
+  const [isNewUpdateAvailable, setIsNewUpdateAvailable] = useState(false);
+  const [applyingUpdate, setApplyingUpdate] = useState(false);
+  const waitingSwRef = useRef<ServiceWorker | null>(null);
 
   // Apply selected visual theme to <html>
   useEffect(() => {
@@ -115,25 +146,131 @@ export const App: React.FC = () => {
     }
   }, []);
 
-  // Register Service Worker for PWA offline caching & auto-refresh when a new version activates
+  // Register Service Worker & check for updates with explicit Accept / Reject modal per player
   useEffect(() => {
+    const checkRemoteVersion = async () => {
+      try {
+        const res = await fetch(`${import.meta.env.BASE_URL}version.json?t=${Date.now()}`, {
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const remote = (await res.json()) as RemoteVersionInfo;
+        if (!remote?.version) return;
+
+        const decision = readVersionDecision();
+        // If this player already accepted or rejected this exact version on their device, don't nag again
+        if (decision && decision.version === remote.version) {
+          return;
+        }
+
+        const hasNewer = remote.version !== APP_VERSION || waitingSwRef.current !== null;
+        if (hasNewer) {
+          setUpdateInfo(remote);
+          setIsNewUpdateAvailable(true);
+          setUpdateModalOpen(true);
+        } else if (decision && decision.version !== APP_VERSION) {
+          // Returning player who just landed on the new version -> show What's New once
+          setUpdateInfo(remote);
+          setIsNewUpdateAvailable(false);
+          setUpdateModalOpen(true);
+        } else if (!decision) {
+          // Brand-new player on latest version: mark current version as seen so they get notified on future updates
+          writeVersionDecision({ version: APP_VERSION, action: 'accepted' });
+        }
+      } catch {
+        // Offline — skip update check silently
+      }
+    };
+
+    checkRemoteVersion();
+
+    const onVisibility = () => {
+      if (!document.hidden) {
+        checkRemoteVersion();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    let swCleanup: (() => void) | undefined;
     if ('serviceWorker' in navigator && import.meta.env.PROD) {
-      let reloaded = false;
-      const onControllerChange = () => {
-        if (reloaded) return;
-        reloaded = true;
-        window.location.reload();
-      };
-      navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
       navigator.serviceWorker
         .register(`${import.meta.env.BASE_URL}sw.js`)
-        .then((reg) => reg.update().catch(() => {}))
+        .then((reg) => {
+          if (reg.waiting) {
+            waitingSwRef.current = reg.waiting;
+            checkRemoteVersion();
+          }
+          const onUpdateFound = () => {
+            const installing = reg.installing;
+            if (!installing) return;
+            installing.addEventListener('statechange', () => {
+              if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+                waitingSwRef.current = installing;
+                checkRemoteVersion();
+              }
+            });
+          };
+          reg.addEventListener('updatefound', onUpdateFound);
+          reg.update().catch(() => {});
+          swCleanup = () => reg.removeEventListener('updatefound', onUpdateFound);
+        })
         .catch(() => {});
-      return () => {
-        navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
-      };
     }
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      swCleanup?.();
+    };
   }, []);
+
+  const handleAcceptUpdate = useCallback(async () => {
+    soundEngine.playClick();
+    if (!updateInfo) {
+      setUpdateModalOpen(false);
+      return;
+    }
+
+    writeVersionDecision({ version: updateInfo.version, action: 'accepted' });
+
+    if (!isNewUpdateAvailable) {
+      setUpdateModalOpen(false);
+      return;
+    }
+
+    setApplyingUpdate(true);
+
+    try {
+      if (waitingSwRef.current) {
+        navigator.serviceWorker.addEventListener(
+          'controllerchange',
+          () => {
+            window.location.reload();
+          },
+          { once: true }
+        );
+        waitingSwRef.current.postMessage({ type: 'SKIP_WAITING' });
+        // Safety fallback reload in case controllerchange doesn't fire
+        window.setTimeout(() => window.location.reload(), 1200);
+        return;
+      }
+
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+    } catch {
+      // Fall through to reload
+    }
+    window.location.reload();
+  }, [updateInfo, isNewUpdateAvailable]);
+
+  const handleRejectUpdate = useCallback(() => {
+    soundEngine.playClick();
+    if (updateInfo) {
+      writeVersionDecision({ version: updateInfo.version, action: 'rejected' });
+    }
+    setUpdateModalOpen(false);
+  }, [updateInfo]);
 
   const updateProfile = useCallback((updater: (prev: PlayerProfile) => PlayerProfile) => {
     setProfile((prev) => {
@@ -408,6 +545,16 @@ export const App: React.FC = () => {
           voiceEngine.setEnabled(next.voiceEnabled);
           setProfile(next);
         }}
+      />
+
+      <UpdateModal
+        open={updateModalOpen}
+        info={updateInfo}
+        currentVersion={APP_VERSION}
+        isNewUpdateAvailable={isNewUpdateAvailable}
+        applying={applyingUpdate}
+        onAccept={handleAcceptUpdate}
+        onReject={handleRejectUpdate}
       />
     </main>
   );

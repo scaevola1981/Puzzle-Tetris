@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bomboane-bloc-v30';
+const CACHE_NAME = 'bomboane-bloc-v31';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -20,8 +20,15 @@ const STATIC_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
   );
+});
+
+// Only activate the new Service Worker when the player explicitly clicks "Acceptă și Actualizează"
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -40,14 +47,14 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML navigations and ghicitori.json so updates appear immediately on iOS PWA
-  const isHtmlOrRiddles =
-    request.mode === 'navigate' ||
-    url.pathname.endsWith('/') ||
-    url.pathname.endsWith('.html') ||
-    url.pathname.endsWith('/ghicitori.json');
+  // Never cache version.json so players always detect new updates live
+  if (url.pathname.endsWith('/version.json')) {
+    event.respondWith(fetch(request, { cache: 'no-store' }));
+    return;
+  }
 
-  if (isHtmlOrRiddles) {
+  // Network-first for ghicitori.json so new campaign levels show up right away
+  if (url.pathname.endsWith('/ghicitori.json')) {
     event.respondWith(
       fetch(request)
         .then((response) => {
@@ -62,7 +69,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first with background update for hashed JS/CSS/icons/audio assets
+  // Cache-first for app shell & assets so players who reject an update stay on their current version
   event.respondWith(
     caches.match(request).then((cached) => {
       const networkFetch = fetch(request)

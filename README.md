@@ -62,7 +62,11 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 25 — Actualizare Sunet Spargere 1 Linie (V2)
+### Iterația 26 — Modal de Notificare Actualizări (Acceptă / Rămân pe versiunea actuală)
+- Adăugat `public/version.json`, `src/version.ts` și componenta `UpdateModal.tsx` — când publicăm un update nou, fiecare jucător primește independent un modal cu lista noutăților și butoane **Acceptă și Actualizează** sau **Rămân pe versiunea actuală** (decizia se salvează local per dispozitiv, fără să afecteze ceilalți jucători).
+- Actualizat `public/sw.js` (`v31`) astfel încât noul Service Worker să se activeze doar la apăsarea butonului **Acceptă**.
+
+### Iterația 25 — Actualizare Sunet Spargere 1 Linie (V2) (`3a08a8b`)
 - Înlocuit sunetul de spargere 1 linie cu `public/audio/spargere-o-linie-V2.wav` (`sound.ts`, `sw.js` v28).
 
 ### Iterația 24 — Animație Completare Linii −70% Mai Lentă (`eda4e52`)
