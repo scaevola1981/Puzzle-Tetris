@@ -212,6 +212,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const [colorExplosionFx, setColorExplosionFx] = useState(false);
   const [bannerText, setBannerText] = useState<string | null>(null);
   const [comboHero, setComboHero] = useState<{ id: string; count: number } | null>(null);
+  const [classicPraise, setClassicPraise] = useState<{
+    id: string;
+    label: string;
+    tier: 'bun' | 'superb' | 'fantastic';
+  } | null>(null);
   const [popups, setPopups] = useState<FloatingPopup[]>([]);
   const [particles, setParticles] = useState<Array<Particle & { rot: number }>>([]);
   const [clearBeams, setClearBeams] = useState<
@@ -657,8 +662,22 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           soundEngine.playObstacleBreak();
         }
 
+        // Classic mode 1-second praise flash for 2 / 3 / 4+ lines cleared at once
+        const showClassicPraise = mode === 'classic' && result.totalLines >= 2;
+        if (showClassicPraise) {
+          const praiseId = `prs_${beamNow}`;
+          const tier =
+            result.totalLines >= 4 ? 'fantastic' : result.totalLines === 3 ? 'superb' : 'bun';
+          const label =
+            result.totalLines >= 4 ? 'FANTASTIC!' : result.totalLines === 3 ? 'SUPERB!' : 'BUN!';
+          setClassicPraise({ id: praiseId, label, tier });
+          window.setTimeout(() => {
+            setClassicPraise((curr) => (curr?.id === praiseId ? null : curr));
+          }, 1050);
+        }
+
         // Big glossy "Combo 2 / 3" hero badge on consecutive streak or multi-line clear
-        if (nextCombo >= 2 || result.totalLines >= 2) {
+        if (!showClassicPraise && (nextCombo >= 2 || result.totalLines >= 2)) {
           const badgeId = `cmb_${beamNow}`;
           const badgeCount = Math.max(nextCombo, result.totalLines);
           setComboHero({ id: badgeId, count: badgeCount });
@@ -1895,13 +1914,24 @@ export const GameScreen: React.FC<GameScreenProps> = ({
             </div>
           ))}
 
-          {comboHero && (
+          {classicPraise && (
+            <div
+              key={classicPraise.id}
+              className={`classic-praise-flash tier-${classicPraise.tier}`}
+            >
+              {classicPraise.label}
+            </div>
+          )}
+
+          {comboHero && !classicPraise && (
             <div key={comboHero.id} className="combo-badge-hero">
               Combo<span className="combo-num">{comboHero.count}</span>
             </div>
           )}
 
-          {bannerText && !comboHero && <div className="celebration-banner">{bannerText}</div>}
+          {bannerText && !comboHero && !classicPraise && (
+            <div className="celebration-banner">{bannerText}</div>
+          )}
         </div>
       </div>
 

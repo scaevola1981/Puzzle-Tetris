@@ -1,10 +1,9 @@
 {
-  "version": "1.29.0",
+  "version": "1.30.0",
   "date": "2026-12-05",
   "title": "Noutăți în Bomboane Bloc!",
   "notes": [
-    "✨ Buton dedicat „Actualizare disponibilă” pe ecranul principal și în Profil — dacă ai refuzat un update, poți actualiza oricând ulterior cu o singură atingere",
-    "🔄 Opțiune „Verifică actualizări” direct în Profilul tău",
-    "🐛 Fix complet 1v1 Live: final instant pe ambele telefoane când o capcană blochează ultima mutare"
+    "🎉 Mesaje instant de 1 secundă în Joc Clasic la spargeri multiple: „BUN!” (2 linii), „SUPERB!” (3 linii) și „FANTASTIC!” (4+ linii)",
+    "✨ Buton dedicat „Actualizare disponibilă” pe ecranul principal și verificare manuală în Profil"
   ]
 }
