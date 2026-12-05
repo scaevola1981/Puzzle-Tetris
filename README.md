@@ -62,8 +62,9 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 30 — Mesaje Instant de 1 Secundă în Joc Clasic (`BUN!`, `SUPERB!`, `FANTASTIC!`) (`v1.30.0`)
+### Iterația 30 — Mesaje Instant de 1 Secundă în Joc Clasic (`BUN!`, `SUPERB!`, `FANTASTIC!`) & Curățare Afișaj (`v1.30.1`)
 - În modul **Joc Clasic**, spargerea simultană a mai multor linii afișează acum timp de **1 secundă** un mesaj central animat și luminos: **`BUN!`** (2 linii), **`SUPERB!`** (3 linii) și **`FANTASTIC!`** (4+ linii).
+- Înlăturat afișajul vizual **Combo** (`comboHero` și bannerul `🔥 Combo x...`) pentru o tablă mai curată.
 
 ### Iterația 29 — Buton Dedicat de Actualizare Ulterioară (După Refuz) & Verificare Manuală (`v1.29.0`)
 - Dacă un jucător refuză inițial o actualizare (*„Rămân pe versiunea actuală”*), aplicația păstrează versiunea nouă disponibilă în fundal și afișează un buton dedicat **`✨ Actualizare disponibilă (vX.Y.Z)`** pe **Ecranul Principal** (sub `Zilnic | Clasament`), astfel încât jucătorul să poată actualiza oricând ulterior cu o singură atingere.

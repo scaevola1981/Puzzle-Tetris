@@ -211,7 +211,6 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const [shaking, setShaking] = useState(false);
   const [colorExplosionFx, setColorExplosionFx] = useState(false);
   const [bannerText, setBannerText] = useState<string | null>(null);
-  const [comboHero, setComboHero] = useState<{ id: string; count: number } | null>(null);
   const [classicPraise, setClassicPraise] = useState<{
     id: string;
     label: string;
@@ -663,8 +662,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         }
 
         // Classic mode 1-second praise flash for 2 / 3 / 4+ lines cleared at once
-        const showClassicPraise = mode === 'classic' && result.totalLines >= 2;
-        if (showClassicPraise) {
+        if (mode === 'classic' && result.totalLines >= 2) {
           const praiseId = `prs_${beamNow}`;
           const tier =
             result.totalLines >= 4 ? 'fantastic' : result.totalLines === 3 ? 'superb' : 'bun';
@@ -674,16 +672,6 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           window.setTimeout(() => {
             setClassicPraise((curr) => (curr?.id === praiseId ? null : curr));
           }, 1050);
-        }
-
-        // Big glossy "Combo 2 / 3" hero badge on consecutive streak or multi-line clear
-        if (!showClassicPraise && (nextCombo >= 2 || result.totalLines >= 2)) {
-          const badgeId = `cmb_${beamNow}`;
-          const badgeCount = Math.max(nextCombo, result.totalLines);
-          setComboHero({ id: badgeId, count: badgeCount });
-          window.setTimeout(() => {
-            setComboHero((curr) => (curr?.id === badgeId ? null : curr));
-          }, 2540);
         }
 
         if (result.hadColorExplosion) {
@@ -699,9 +687,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           soundEngine.playLineClear(result.totalLines, comboStreak);
           voiceEngine.speak('combo');
           triggerShake();
-          triggerBanner(`🔥 Combo x${result.totalLines}!`);
           spawnPopup(`+${result.pointsEarned}`, 'gold', 50, 42, `${result.totalLines} Linii deodată!`);
-          setLiveAnnouncement(`Combo ${result.totalLines} linii! +${result.pointsEarned} puncte.`);
+          setLiveAnnouncement(`${result.totalLines} linii sparte! +${result.pointsEarned} puncte.`);
         } else {
           soundEngine.playLineClear(1, comboStreak);
           spawnPopup(`+${result.pointsEarned}`, 'gold', 50, 46);
@@ -1923,13 +1910,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
             </div>
           )}
 
-          {comboHero && !classicPraise && (
-            <div key={comboHero.id} className="combo-badge-hero">
-              Combo<span className="combo-num">{comboHero.count}</span>
-            </div>
-          )}
-
-          {bannerText && !comboHero && !classicPraise && (
+          {bannerText && !classicPraise && (
             <div className="celebration-banner">{bannerText}</div>
           )}
         </div>
