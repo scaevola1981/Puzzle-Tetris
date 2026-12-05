@@ -62,7 +62,10 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 22 — Sunet Real WAV pentru Ratare Nivel / Final Mutări
+### Iterația 23 — Sunet Real WAV pentru Spargere 2+ Linii (Combo)
+- Înlocuit sunetul sintetizat de combo 2+ linii cu `public/audio/sunet-spargere-doua-linii.wav` prin Web Audio `AudioBuffer` (cu urcare subtilă de pitch pe 3+ linii / streak + cache offline în `sw.js` v26).
+
+### Iterația 22 — Sunet Real WAV pentru Ratare Nivel / Final Mutări (`6b430c5`)
 - Înlocuit sunetul sintetizat de Game Over / final mutări cu `public/audio/ratare-cerinte-nivel.wav` prin Web Audio `AudioBuffer` (controlat de Mixer-ul Audio + cache offline în `sw.js` v25).
 
 ### Iterația 21 — Explozie Confetti (Tunuri Laterale + Centru) & Steluțe Animate la Victorie (`3f81940`)

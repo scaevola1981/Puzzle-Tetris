@@ -11,8 +11,9 @@
 
 const BASE = import.meta.env.BASE_URL || '/';
 
-const CUSTOM_SFX_URLS: Partial<Record<'line1' | 'victory' | 'gameover', string>> = {
+const CUSTOM_SFX_URLS: Partial<Record<'line1' | 'line2' | 'victory' | 'gameover', string>> = {
   line1: `${BASE}audio/sunet-spargere-1-linie.wav`,
+  line2: `${BASE}audio/sunet-spargere-doua-linii.wav`,
   victory: `${BASE}audio/trecere-nivel-urmator.wav`,
   gameover: `${BASE}audio/ratare-cerinte-nivel.wav`,
 };
@@ -249,7 +250,12 @@ class CandyAudioEngine {
         this.playTone(freq * 2, 0.14, 'triangle', 0.06, i * 0.055);
       });
     } else {
-      // Explozie de Stele (scales up for 3+ lines)
+      // Custom recorded WAV for 2+ lines cleared (slight pitch lift on 3+ lines / streak)
+      const rate = (linesCount >= 3 ? 1.07 : 1) + Math.min(streak, 5) * 0.025;
+      if (this.playCustomBuffer('line2', 0.8, rate)) {
+        return;
+      }
+      // Fallback: Explozie de Stele (scales up for 3+ lines)
       this.playNoiseBurst(0.12, 1850, 0.16, 0);
       const baseNotes =
         linesCount >= 3
