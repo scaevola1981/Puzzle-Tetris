@@ -62,6 +62,9 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
+### Iterația 31 — Trimitere Directă a Scorului pe WhatsApp în Provocare Asincronă (`v1.30.2`)
+- În modul **Provocare Asincronă**, butonul de la finalul rundei (**„Trimite Scorul pe WhatsApp”**) deschide direct aplicația **WhatsApp** (`https://wa.me/?text=...`) cu mesajul care conține **doar scorul și liniile sparte** (fără link-ul jocului), pentru a-l trimite direct prietenului ales.
+
 ### Iterația 30 — Mesaje Instant de 1 Secundă în Joc Clasic (`BUN!`, `SUPERB!`, `FANTASTIC!`) & Curățare Afișaj (`v1.30.1`)
 - În modul **Joc Clasic**, spargerea simultană a mai multor linii afișează acum timp de **1 secundă** un mesaj central animat și luminos: **`BUN!`** (2 linii), **`SUPERB!`** (3 linii) și **`FANTASTIC!`** (4+ linii).
 - Înlăturat afișajul vizual **Combo** (`comboHero` și bannerul `🔥 Combo x...`) pentru o tablă mai curată.

@@ -58,8 +58,6 @@ import {
 import {
   RoomConnection,
   TRAP_INFO_RO,
-  buildChallengeShareUrl,
-  encodeAsyncChallenge,
 } from '../services/multiplayer';
 import { PiecePreview } from './PiecePreview';
 import { CandyModal } from './CandyModal';
@@ -1156,22 +1154,14 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     }
   };
 
-  const handleCopyAsyncResult = async () => {
-    if (!asyncChallenge) return;
-    const code = encodeAsyncChallenge({
-      seed: asyncChallenge.seed,
-      creatorName: profile.name,
-      targetScore: score,
-      createdAt: Date.now(),
-    });
-    const url = buildChallengeShareUrl(code);
-    try {
-      await navigator.clipboard.writeText(url);
-      setShareFeedback('Link-ul provocării a fost copiat! Trimite-l unui prieten!');
-    } catch {
-      setShareFeedback(`Cod provocare: ${code}`);
-    }
-  };
+  const asyncWhatsAppUrl = useMemo(() => {
+    if (!asyncChallenge) return '';
+    const message =
+      score > asyncChallenge.targetScore
+        ? `🏆 Bomboane Bloc — Provocare Asincronă!\n${profile.name}: ${score} puncte (${linesClearedSession} linii sparte) — am depășit scorul lui ${asyncChallenge.creatorName} (${asyncChallenge.targetScore} pct)! 🔥`
+        : `🍬 Bomboane Bloc — Provocare Asincronă!\n${profile.name}: ${score} puncte (${linesClearedSession} linii sparte)! Poți să îmi depășești scorul? 🏆`;
+    return `https://wa.me/?text=${encodeURIComponent(message)}`;
+  }, [asyncChallenge, score, linesClearedSession, profile.name]);
 
   const movesLeft =
     mode === 'campaign' && campaignLevel?.limita_mutari
@@ -2322,14 +2312,17 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                   </span>
                 )}
               </div>
-              <button
-                type="button"
+              <a
+                href={asyncWhatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="candy-btn candy-btn-gold"
-                onClick={handleCopyAsyncResult}
+                style={{ textDecoration: 'none' }}
+                onClick={() => soundEngine.playClick()}
               >
                 <Share2 size={18} aria-hidden="true" />
-                Provoacă un Prieten cu Scorul Tău
-              </button>
+                Trimite Scorul pe WhatsApp
+              </a>
               {shareFeedback && (
                 <div style={{ fontSize: '0.82rem', color: '#FFE259', fontWeight: 700 }}>
                   <Copy size={13} style={{ verticalAlign: 'middle' }} /> {shareFeedback}
