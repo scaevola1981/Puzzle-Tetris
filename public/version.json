@@ -1,9 +1,10 @@
 {
-  "version": "1.28.2",
+  "version": "1.29.0",
   "date": "2026-12-05",
   "title": "Noutăți în Bomboane Bloc!",
   "notes": [
-    "🐛 Rezolvat complet bug-ul din 1v1: când o capcană (Gheață/Blocuri) blochează ultima mutare, meciul se încheie instant pe AMBELE telefoane (PATCH atomic Firebase)",
-    "⚔️ Tabel live „Jucător 1 VS Jucător 2” + Modal „VICTORIE!” cu Confetti și numele câștigătorului"
+    "✨ Buton dedicat „Actualizare disponibilă” pe ecranul principal și în Profil — dacă ai refuzat un update, poți actualiza oricând ulterior cu o singură atingere",
+    "🔄 Opțiune „Verifică actualizări” direct în Profilul tău",
+    "🐛 Fix complet 1v1 Live: final instant pe ambele telefoane când o capcană blochează ultima mutare"
   ]
 }

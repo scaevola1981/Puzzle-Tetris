@@ -11,6 +11,7 @@ import {
   Palette,
   RefreshCw,
   Save,
+  Sparkles,
   Upload,
   Volume2,
   VolumeX,
@@ -27,11 +28,15 @@ import { ACHIEVEMENTS, BOOSTER_EMOJI, VISUAL_THEMES } from '../engine/achievemen
 import { soundEngine } from '../engine/sound';
 import { musicEngine } from '../engine/music';
 import { voiceEngine } from '../engine/voice';
+import { APP_VERSION } from '../version';
 import { CandyModal } from './CandyModal';
 
 interface ProfileModalProps {
   open: boolean;
   profile: PlayerProfile;
+  pendingUpdateVersion?: string | null;
+  onOpenUpdateModal?: () => void;
+  onCheckForUpdates?: () => Promise<'update' | 'up-to-date' | 'offline'>;
   onClose: () => void;
   onUpdateProfile: (next: PlayerProfile) => void;
 }
@@ -39,10 +44,14 @@ interface ProfileModalProps {
 export const ProfileModal: React.FC<ProfileModalProps> = ({
   open,
   profile,
+  pendingUpdateVersion,
+  onOpenUpdateModal,
+  onCheckForUpdates,
   onClose,
   onUpdateProfile,
 }) => {
   const [nameInput, setNameInput] = useState(profile.name);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [restorePin, setRestorePin] = useState('');
   const [backupCodeInput, setBackupCodeInput] = useState('');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -487,6 +496,67 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               Importă
             </button>
           </div>
+        </div>
+
+        {/* App Version & Manual Update */}
+        <div
+          style={{
+            borderTop: '1px solid rgba(255,255,255,0.12)',
+            paddingTop: 12,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              fontSize: '0.82rem',
+              color: 'var(--text-muted)',
+              fontWeight: 700,
+            }}
+          >
+            <span>Versiune aplicație</span>
+            <span style={{ color: '#fff', fontWeight: 800 }}>v{APP_VERSION}</span>
+          </div>
+
+          {pendingUpdateVersion && onOpenUpdateModal ? (
+            <button
+              type="button"
+              className="candy-btn candy-btn-green"
+              style={{ width: '100%', padding: '10px 14px', fontSize: '0.9rem' }}
+              onClick={onOpenUpdateModal}
+            >
+              <Sparkles size={17} aria-hidden="true" />
+              Actualizează acum la v{pendingUpdateVersion}
+            </button>
+          ) : (
+            onCheckForUpdates && (
+              <button
+                type="button"
+                className="candy-btn candy-btn-ghost"
+                style={{ width: '100%', padding: '9px 14px', fontSize: '0.86rem' }}
+                disabled={checkingUpdate}
+                onClick={async () => {
+                  setCheckingUpdate(true);
+                  const result = await onCheckForUpdates();
+                  setCheckingUpdate(false);
+                  if (result === 'update') {
+                    onClose();
+                  } else if (result === 'up-to-date') {
+                    setStatusMsg(`Ești deja la ultima versiune (v${APP_VERSION})!`);
+                  } else {
+                    setStatusMsg('Nu am putut verifica actualizările (verifică conexiunea la internet).');
+                  }
+                }}
+              >
+                <RefreshCw size={15} aria-hidden="true" />
+                {checkingUpdate ? 'Se verifică...' : 'Verifică actualizări'}
+              </button>
+            )
+          )}
         </div>
 
         {statusMsg && (

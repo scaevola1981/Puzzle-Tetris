@@ -62,7 +62,11 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 28 — Tabel Live „Nume VS Nume” & Modal „VICTORIE!” cu Confetti în Multiplayer 1v1 (`v1.28.1`)
+### Iterația 29 — Buton Dedicat de Actualizare Ulterioară (După Refuz) & Verificare Manuală (`v1.29.0`)
+- Dacă un jucător refuză inițial o actualizare (*„Rămân pe versiunea actuală”*), aplicația păstrează versiunea nouă disponibilă în fundal și afișează un buton dedicat **`✨ Actualizare disponibilă (vX.Y.Z)`** pe **Ecranul Principal** (sub `Zilnic | Clasament`), astfel încât jucătorul să poată actualiza oricând ulterior cu o singură atingere.
+- Adăugată secțiunea **Versiune aplicație** în **Profil** (`ProfileModal.tsx`) cu buton **`Actualizează acum`** (când există un update în așteptare) sau **`Verifică actualizări`** manual.
+
+### Iterația 28 — Tabel Live „Nume VS Nume” & Modal „VICTORIE!” cu Confetti în Multiplayer 1v1 (`v1.28.2`)
 - Eliminat vechiul afișaj separat de scor în Multiplayer 1v1 și înlocuit cu un tabel live în timp real **`Nume Jucător VS Nume Jucător`** (cu coroană 👑 pe lider și sincronizare mai rapidă la 800ms) direct deasupra tablei 8×8.
 - La finalul oricărui duel 1v1 apare modalul **`🎉 VICTORIE!`** cu **Explozie Confetti** și numele mare evidențiat al câștigătorului (`🏆 Nume Câștigător`) + buton **Revanșă**.
 - Rezolvat bug-ul de soft-lock când o capcană (*Gheață* / *Blocuri Surpriză*) bloca ultimul loc disponibil de pe tablă — acum `isGameOver` se verifică reactiv și încheie imediat meciul pe ambele telefoane.

@@ -25,6 +25,8 @@ interface HomeScreenProps {
   profile: PlayerProfile;
   totalLevels: number;
   hasClassicSave: boolean;
+  pendingUpdateVersion?: string | null;
+  onOpenUpdateModal?: () => void;
   onOpenCampaign: () => void;
   onStartClassic: (resume: boolean) => void;
   onStartDaily: () => void;
@@ -40,6 +42,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   profile,
   totalLevels,
   hasClassicSave,
+  pendingUpdateVersion,
+  onOpenUpdateModal,
   onOpenCampaign,
   onStartClassic,
   onStartDaily,
@@ -377,6 +381,42 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <span>Clasament</span>
           </button>
         </div>
+
+        {/* Deferred Update Button (visible whenever a newer version is available after user rejected) */}
+        {pendingUpdateVersion && onOpenUpdateModal && (
+          <button
+            type="button"
+            className="candy-btn candy-btn-ghost"
+            style={{
+              width: '100%',
+              padding: '10px 14px',
+              fontSize: '0.86rem',
+              justifyContent: 'space-between',
+              background: 'linear-gradient(135deg, rgba(74, 222, 128, 0.22), rgba(56, 189, 248, 0.2))',
+              border: '1.5px solid rgba(74, 222, 128, 0.65)',
+              color: '#ECFDF5',
+              boxShadow: '0 6px 18px rgba(74, 222, 128, 0.2)',
+            }}
+            onClick={onOpenUpdateModal}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <Sparkles size={17} color="#FFE259" aria-hidden="true" />
+              Actualizare disponibilă (v{pendingUpdateVersion})
+            </span>
+            <span
+              style={{
+                fontSize: '0.76rem',
+                fontWeight: 900,
+                padding: '3px 9px',
+                borderRadius: 999,
+                background: 'rgba(74, 222, 128, 0.3)',
+                color: '#BBF7D0',
+              }}
+            >
+              Actualizează
+            </span>
+          </button>
+        )}
       </nav>
 
       {/* iOS Safari Add to Home Screen Tip */}

@@ -160,47 +160,51 @@ export const App: React.FC = () => {
     }
   }, []);
 
+  const checkRemoteVersion = useCallback(async (forceOpen = false): Promise<'update' | 'up-to-date' | 'offline'> => {
+    try {
+      const res = await fetch(`${import.meta.env.BASE_URL}version.json?t=${Date.now()}`, {
+        cache: 'no-store',
+      });
+      if (!res.ok) return 'offline';
+      const remote = (await res.json()) as RemoteVersionInfo;
+      if (!remote?.version) return 'offline';
+
+      const decision = readVersionDecision();
+      const alreadyDecidedThisVersion = Boolean(decision && decision.version === remote.version);
+      const hasNewer = remote.version !== APP_VERSION || waitingSwRef.current !== null;
+
+      if (hasNewer) {
+        setUpdateInfo(remote);
+        setIsNewUpdateAvailable(true);
+        if (forceOpen || !alreadyDecidedThisVersion) {
+          setUpdateModalOpen(true);
+        }
+        return 'update';
+      }
+
+      setIsNewUpdateAvailable(false);
+      if (decision && decision.version !== APP_VERSION && !alreadyDecidedThisVersion) {
+        // Returning player who just landed on the new version -> show What's New once
+        setUpdateInfo(remote);
+        setUpdateModalOpen(true);
+      } else if (!decision) {
+        // Brand-new player on latest version: mark current version as seen so they get notified on future updates
+        writeVersionDecision({ version: APP_VERSION, action: 'accepted' });
+      }
+      return 'up-to-date';
+    } catch {
+      // Offline — skip update check silently
+      return 'offline';
+    }
+  }, []);
+
   // Register Service Worker & check for updates with explicit Accept / Reject modal per player
   useEffect(() => {
-    const checkRemoteVersion = async () => {
-      try {
-        const res = await fetch(`${import.meta.env.BASE_URL}version.json?t=${Date.now()}`, {
-          cache: 'no-store',
-        });
-        if (!res.ok) return;
-        const remote = (await res.json()) as RemoteVersionInfo;
-        if (!remote?.version) return;
-
-        const decision = readVersionDecision();
-        // If this player already accepted or rejected this exact version on their device, don't nag again
-        if (decision && decision.version === remote.version) {
-          return;
-        }
-
-        const hasNewer = remote.version !== APP_VERSION || waitingSwRef.current !== null;
-        if (hasNewer) {
-          setUpdateInfo(remote);
-          setIsNewUpdateAvailable(true);
-          setUpdateModalOpen(true);
-        } else if (decision && decision.version !== APP_VERSION) {
-          // Returning player who just landed on the new version -> show What's New once
-          setUpdateInfo(remote);
-          setIsNewUpdateAvailable(false);
-          setUpdateModalOpen(true);
-        } else if (!decision) {
-          // Brand-new player on latest version: mark current version as seen so they get notified on future updates
-          writeVersionDecision({ version: APP_VERSION, action: 'accepted' });
-        }
-      } catch {
-        // Offline — skip update check silently
-      }
-    };
-
-    checkRemoteVersion();
+    checkRemoteVersion(false);
 
     const onVisibility = () => {
       if (!document.hidden) {
-        checkRemoteVersion();
+        checkRemoteVersion(false);
       }
     };
     document.addEventListener('visibilitychange', onVisibility);
@@ -212,7 +216,7 @@ export const App: React.FC = () => {
         .then((reg) => {
           if (reg.waiting) {
             waitingSwRef.current = reg.waiting;
-            checkRemoteVersion();
+            checkRemoteVersion(false);
           }
           const onUpdateFound = () => {
             const installing = reg.installing;
@@ -220,7 +224,7 @@ export const App: React.FC = () => {
             installing.addEventListener('statechange', () => {
               if (installing.state === 'installed' && navigator.serviceWorker.controller) {
                 waitingSwRef.current = installing;
-                checkRemoteVersion();
+                checkRemoteVersion(false);
               }
             });
           };
@@ -235,7 +239,21 @@ export const App: React.FC = () => {
       document.removeEventListener('visibilitychange', onVisibility);
       swCleanup?.();
     };
-  }, []);
+  }, [checkRemoteVersion]);
+
+  const handleOpenPendingUpdate = useCallback(() => {
+    soundEngine.playClick();
+    if (updateInfo) {
+      setUpdateModalOpen(true);
+    } else {
+      checkRemoteVersion(true);
+    }
+  }, [updateInfo, checkRemoteVersion]);
+
+  const handleManualCheckUpdate = useCallback(async () => {
+    soundEngine.playClick();
+    return checkRemoteVersion(true);
+  }, [checkRemoteVersion]);
 
   const handleAcceptUpdate = useCallback(async () => {
     soundEngine.playClick();
@@ -439,6 +457,7 @@ export const App: React.FC = () => {
   const hasClassicSave = screen === 'home' && loadClassicSave() !== null;
   const hasNextLevel =
     activeLevel !== null && levels.some((l) => l.nivel === activeLevel.nivel + 1);
+  const pendingUpdateVersion = isNewUpdateAvailable && updateInfo ? updateInfo.version : null;
 
   return (
     <main className={`app-shell ${screen === 'game' ? 'gameplay-locked' : ''}`}>
@@ -447,6 +466,8 @@ export const App: React.FC = () => {
           profile={profile}
           totalLevels={levels.length || 20}
           hasClassicSave={hasClassicSave}
+          pendingUpdateVersion={pendingUpdateVersion}
+          onOpenUpdateModal={handleOpenPendingUpdate}
           onOpenCampaign={() => setScreen('campaign')}
           onStartClassic={handleStartClassic}
           onStartDaily={() => {
@@ -543,6 +564,12 @@ export const App: React.FC = () => {
       <ProfileModal
         open={profileOpen}
         profile={profile}
+        pendingUpdateVersion={pendingUpdateVersion}
+        onOpenUpdateModal={() => {
+          setProfileOpen(false);
+          handleOpenPendingUpdate();
+        }}
+        onCheckForUpdates={handleManualCheckUpdate}
         onClose={() => setProfileOpen(false)}
         onUpdateProfile={(next) => {
           saveProfile(next);
