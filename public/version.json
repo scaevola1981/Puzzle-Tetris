@@ -1,10 +1,9 @@
 {
-  "version": "1.28.1",
+  "version": "1.28.2",
   "date": "2026-12-05",
   "title": "Noutăți în Bomboane Bloc!",
   "notes": [
-    "🐛 Rezolvat bug-ul din Multiplayer 1v1 unde o capcană (Gheață/Blocuri) care bloca ultima piesă nu încheia automat meciul",
-    "⚔️ Tabel live „Jucător 1 VS Jucător 2” + Modal „VICTORIE!” cu Confetti și numele câștigătorului",
-    "⏸️ Buton de Pauză (max. 2/nivel) pe nivelurile contra-cronometru din Campanie"
+    "🐛 Rezolvat complet bug-ul din 1v1: când o capcană (Gheață/Blocuri) blochează ultima mutare, meciul se încheie instant pe AMBELE telefoane (PATCH atomic Firebase)",
+    "⚔️ Tabel live „Jucător 1 VS Jucător 2” + Modal „VICTORIE!” cu Confetti și numele câștigătorului"
   ]
 }

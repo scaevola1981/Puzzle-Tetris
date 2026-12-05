@@ -1,4 +1,4 @@
-export const APP_VERSION = '1.28.1';
+export const APP_VERSION = '1.28.2';
 
 export interface RemoteVersionInfo {
   version: string;

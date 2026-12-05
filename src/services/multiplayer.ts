@@ -222,6 +222,20 @@ export class RoomConnection {
   }
 
   public async finishTimedMatch(): Promise<void> {
+    if (isCloudConfigured()) {
+      try {
+        await fetch(`${FIREBASE_DB_URL}/rooms/${this.code}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'finished' }),
+        });
+        const updated = await this.fetchRoom();
+        if (updated) this.onUpdate(updated);
+      } catch {
+        // ignore transient network errors
+      }
+      return;
+    }
     const room = await this.fetchRoom();
     if (!room || room.status === 'finished') return;
     room.status = 'finished';
@@ -257,6 +271,37 @@ export class RoomConnection {
   }
 
   public async updateMyProgress(score: number, linesCleared: number, alive: boolean): Promise<void> {
+    if (isCloudConfigured()) {
+      try {
+        // Atomic PATCH on only this player's node so concurrent opponent moves can NEVER overwrite alive:false!
+        await fetch(
+          `${FIREBASE_DB_URL}/rooms/${this.code}/players/${encodeURIComponent(this.playerId)}.json`,
+          {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              score,
+              linesCleared,
+              alive,
+              lastUpdated: Date.now(),
+            }),
+          }
+        );
+        if (!alive) {
+          await fetch(`${FIREBASE_DB_URL}/rooms/${this.code}.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'finished' }),
+          });
+        }
+        const updated = await this.fetchRoom();
+        if (updated) this.onUpdate(updated);
+      } catch {
+        // ignore transient network errors
+      }
+      return;
+    }
+
     const room = await this.fetchRoom();
     if (!room || !room.players[this.playerId]) return;
     room.players[this.playerId] = {
