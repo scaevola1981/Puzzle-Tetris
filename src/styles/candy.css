@@ -130,7 +130,8 @@ button:disabled {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding-top: max(10px, env(safe-area-inset-top, 10px));
+  /* Extra clearance below iOS status bar / Dynamic Island blur curtain */
+  padding-top: calc(env(safe-area-inset-top, 12px) + 18px);
   padding-bottom: max(12px, env(safe-area-inset-bottom, 12px));
   padding-left: max(12px, env(safe-area-inset-left, 12px));
   padding-right: max(12px, env(safe-area-inset-right, 12px));
