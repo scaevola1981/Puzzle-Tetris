@@ -11,9 +11,10 @@
 
 const BASE = import.meta.env.BASE_URL || '/';
 
-const CUSTOM_SFX_URLS: Partial<Record<'line1' | 'victory', string>> = {
+const CUSTOM_SFX_URLS: Partial<Record<'line1' | 'victory' | 'gameover', string>> = {
   line1: `${BASE}audio/sunet-spargere-1-linie.wav`,
   victory: `${BASE}audio/trecere-nivel-urmator.wav`,
+  gameover: `${BASE}audio/ratare-cerinte-nivel.wav`,
 };
 
 class CandyAudioEngine {
@@ -302,6 +303,9 @@ class CandyAudioEngine {
   }
 
   public playGameOver() {
+    if (this.playCustomBuffer('gameover', 0.85, 1)) {
+      return;
+    }
     const notes = [440, 392, 349.23, 293.66];
     notes.forEach((freq, i) => {
       this.playTone(freq, 0.22, 'sine', 0.14, i * 0.12);

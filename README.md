@@ -62,7 +62,10 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 21 — Explozie Confetti (Tunuri Laterale + Centru) & Steluțe Animate la Victorie
+### Iterația 22 — Sunet Real WAV pentru Ratare Nivel / Final Mutări
+- Înlocuit sunetul sintetizat de Game Over / final mutări cu `public/audio/ratare-cerinte-nivel.wav` prin Web Audio `AudioBuffer` (controlat de Mixer-ul Audio + cache offline în `sw.js` v25).
+
+### Iterația 21 — Explozie Confetti (Tunuri Laterale + Centru) & Steluțe Animate la Victorie (`3f81940`)
 - Creată componenta `<VictoryConfetti />` pe `<canvas>` (60fps, cele 5 culori Candy + steluțe aurii, stil **Tunuri Laterale + Centru**, viteză lină -20%) integrată în modalul de Victorie (Campanie & Multiplayer 1v1).
 - Adăugată animația de **steluțe care zboară din partea de jos** și se așază pe rând în locașurile lor (1, 2 sau 3 stele în funcție de scorul obținut pe nivel) cu halou auriu.
 
