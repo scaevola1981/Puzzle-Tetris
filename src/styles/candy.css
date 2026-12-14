@@ -1072,6 +1072,77 @@ dialog.candy-dialog[open] .candy-dialog-inner {
   }
 }
 
+/* Figurine Overlay inside Candy Blocks */
+.block-figurine-wrap {
+  position: absolute;
+  inset: 14%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.block-figurine-wrap::before {
+  content: '';
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(15, 3, 28, 0.48) 0%, rgba(15, 3, 28, 0) 74%);
+  pointer-events: none;
+}
+
+/* Figurine Collection Top HUD (Chapter 2) */
+.figurine-hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 16px;
+  max-width: 392px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.figurine-hud-item {
+  flex: 1;
+  min-width: 0;
+  max-width: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.figurine-hud-item.done {
+  background: rgba(74, 222, 128, 0.16);
+  border-color: rgba(74, 222, 128, 0.55);
+}
+
+.figurine-hud-count {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.figurine-hud-item.done .figurine-hud-count {
+  color: #4ade80;
+}
+
+.figurine-count-pop {
+  animation: scorePop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

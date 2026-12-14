@@ -13,15 +13,23 @@ import {
   Star,
 } from 'lucide-react';
 import { CampaignLevel, PlayerProfile } from '../types/game';
-import { COLOR_HEX, COLOR_LABELS_RO, getCampaignRandomBlockCount } from '../engine/gameLogic';
+import {
+  COLOR_HEX,
+  COLOR_LABELS_RO,
+  FIGURINE_IDS,
+  getCampaignRandomBlockCount,
+} from '../engine/gameLogic';
 import { TRAP_INFO_RO } from '../services/multiplayer';
 import { soundEngine } from '../engine/sound';
 import { CandyModal } from './CandyModal';
 import { CastlePuzzleBoard } from './CastlePuzzleBoard';
+import { FIGURINE_META, FigurineIcon } from './FigurineIcon';
 
 const ARTIFACT_ICONS = [
   '💧', '🍒', '☀️', '🍀', '⚡', '❄️', '🌈', '👑', '🗝️', '🏆',
   '⭐', '⏳', '🍯', '🪄', '💎', '🌟', '💍', '🔮', '🍇', '🎖️',
+  '💠', '🌟', '♦️', '❇️', '👑', '☀️', '🏆', '🔮', '🔱', '🧭',
+  '🪄', '🕯️', '🔐', '🛡️', '🪐', '🏯', '🌀', '🎵', '⌛', '👑',
 ];
 
 interface CampaignMapProps {
@@ -42,13 +50,41 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
   onStartLevel,
 }) => {
   const [activeTab, setActiveTab] = useState<'map' | 'codex'>('map');
+  const [activeChapter, setActiveChapter] = useState<1 | 2>(1);
   const [selectedLevel, setSelectedLevel] = useState<CampaignLevel | null>(null);
   const [showHint, setShowHint] = useState(false);
 
-  const highestCompleted = levels.reduce((max, lvl) => {
-    const prog = profile.campaignProgress[lvl.nivel];
-    return prog && prog.stars > 0 ? Math.max(max, lvl.nivel) : max;
-  }, 0);
+  const chapter1Levels = levels.filter((l) => (l.capitol ?? (l.nivel <= 20 ? 1 : 2)) === 1);
+  const chapter2Levels = levels.filter((l) => (l.capitol ?? (l.nivel <= 20 ? 1 : 2)) === 2);
+
+  const chapter1CompletedCount = chapter1Levels.filter(
+    (l) => (profile.campaignProgress[l.nivel]?.stars ?? 0) > 0
+  ).length;
+  const chapter1Completed =
+    chapter1Levels.length >= 20 && chapter1CompletedCount >= chapter1Levels.length;
+
+  const isLevelUnlocked = (level: CampaignLevel): boolean => {
+    const ch = level.capitol ?? (level.nivel <= 20 ? 1 : 2);
+    const alreadyCleared = (profile.campaignProgress[level.nivel]?.stars ?? 0) > 0;
+    if (ch === 1) {
+      return (
+        level.nivel === 1 ||
+        alreadyCleared ||
+        (profile.campaignProgress[level.nivel - 1]?.stars ?? 0) > 0
+      );
+    }
+    if (!chapter1Completed) return false;
+    return (
+      level.nivel === 21 ||
+      alreadyCleared ||
+      (profile.campaignProgress[level.nivel - 1]?.stars ?? 0) > 0
+    );
+  };
+
+  const shownLevels = activeChapter === 1 ? chapter1Levels : chapter2Levels;
+  const nextPlayableInChapter = shownLevels.find(
+    (l) => isLevelUnlocked(l) && (profile.campaignProgress[l.nivel]?.stars ?? 0) === 0
+  )?.nivel;
 
   const totalStars = Object.values(profile.campaignProgress).reduce((sum, p) => sum + p.stars, 0);
   const maxStars = levels.length * 3;
@@ -142,18 +178,105 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
           }}
         >
           <BookOpen size={17} aria-hidden="true" />
-          Codex ({artifacts.length}/{levels.length || 10})
+          Codex ({artifacts.length}/{levels.length || 40})
         </button>
       </div>
 
-      {/* Full Interactive 5x4 Castle Puzzle Goal */}
-      {activeTab === 'map' && (
+      {/* Chapter 1 / Chapter 2 Switcher */}
+      {activeTab === 'map' && chapter2Levels.length > 0 && (
+        <div
+          role="tablist"
+          aria-label="Etape Campanie"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: 8,
+            padding: 4,
+            borderRadius: 16,
+            background: 'rgba(255, 255, 255, 0.06)',
+            border: '1px solid rgba(255, 255, 255, 0.12)',
+          }}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeChapter === 1}
+            className={`candy-btn ${activeChapter === 1 ? 'candy-btn-gold' : 'candy-btn-ghost'}`}
+            style={{ padding: '8px 10px', fontSize: '0.84rem' }}
+            onClick={() => {
+              soundEngine.playClick();
+              setActiveChapter(1);
+            }}
+          >
+            🏰 Etapa 1 (1–20)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeChapter === 2}
+            className={`candy-btn ${activeChapter === 2 ? 'candy-btn-blue' : 'candy-btn-ghost'}`}
+            style={{ padding: '8px 10px', fontSize: '0.84rem' }}
+            onClick={() => {
+              soundEngine.playClick();
+              setActiveChapter(2);
+            }}
+          >
+            {chapter1Completed ? '💎' : '🔒'} Etapa 2 (21–40)
+          </button>
+        </div>
+      )}
+
+      {/* Full Interactive 5x4 Puzzle Goal for the Active Chapter */}
+      {activeTab === 'map' && activeChapter === 1 && (
         <CastlePuzzleBoard
           profile={profile}
-          totalPieces={levels.length || 20}
-          levels={levels}
+          totalPieces={20}
+          startLevel={1}
+          title="Castelul Bomboanelor"
+          imageSrc={`${import.meta.env.BASE_URL}icons/castel-puzzle.svg`}
+          levels={chapter1Levels}
           onSelectLevel={openLevel}
         />
+      )}
+
+      {activeTab === 'map' && activeChapter === 2 && (
+        <>
+          <CastlePuzzleBoard
+            profile={profile}
+            totalPieces={20}
+            startLevel={21}
+            title="Palatul Cristalelor"
+            imageSrc={`${import.meta.env.BASE_URL}icons/palat-cristale-puzzle.svg`}
+            locked={!chapter1Completed}
+            lockedReason={`Blocat! Termină toate cele 20 de nivele din Etapa 1 (${chapter1CompletedCount}/20 completate) pentru a debloca Palatul Cristalelor.`}
+            completedMessage="🎉 Felicitări! Ai reconstruit întreg Palatul Cristalelor!"
+            levels={chapter2Levels}
+            onSelectLevel={openLevel}
+          />
+          {!chapter1Completed && (
+            <div
+              className="candy-card"
+              style={{
+                padding: '11px 14px',
+                borderRadius: 16,
+                borderColor: 'rgba(255, 212, 59, 0.45)',
+                background: 'rgba(255, 212, 59, 0.1)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+                fontSize: '0.84rem',
+                fontWeight: 700,
+                color: '#FFF3B0',
+              }}
+            >
+              <Lock size={18} color="#FFE259" style={{ flexShrink: 0 }} aria-hidden="true" />
+              <span>
+                Nivelele 21–40 sunt vizibile, dar blocate momentan. Finalizează toate cele 20 de
+                nivele din Etapa 1 ({chapter1CompletedCount}/20) pentru a le debloca pe rând!
+              </span>
+            </div>
+          )}
+        </>
       )}
 
       {/* Artifacts Shelf (Map quick preview) */}
@@ -209,10 +332,18 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
       {/* Levels List (Hartă) */}
       {activeTab === 'map' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingBottom: 16 }}>
-        {levels.map((level) => {
+        {shownLevels.map((level) => {
           const prog = profile.campaignProgress[level.nivel];
-          const unlocked = level.nivel <= highestCompleted + 1;
+          const unlocked = isLevelUnlocked(level);
           const stars = prog?.stars ?? 0;
+          const isNext = unlocked && level.nivel === nextPlayableInChapter;
+          const isChapter2 = (level.capitol ?? (level.nivel <= 20 ? 1 : 2)) === 2;
+          const figurineEntries = level.tinte_figurine
+            ? FIGURINE_IDS.filter((f) => (level.tinte_figurine?.[f] ?? 0) > 0).map((f) => ({
+                id: f,
+                count: level.tinte_figurine?.[f] ?? 0,
+              }))
+            : [];
 
           return (
             <button
@@ -229,10 +360,9 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
                 gap: 14,
                 padding: '14px 16px',
                 opacity: unlocked ? 1 : 0.52,
-                borderColor:
-                  level.nivel === highestCompleted + 1
-                    ? 'rgba(255, 212, 59, 0.65)'
-                    : 'rgba(255, 255, 255, 0.16)',
+                borderColor: isNext
+                  ? 'rgba(255, 212, 59, 0.65)'
+                  : 'rgba(255, 255, 255, 0.16)',
               }}
             >
               <div
@@ -248,16 +378,23 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
                   fontSize: '1.25rem',
                   fontWeight: 700,
                   background: unlocked
-                    ? 'linear-gradient(155deg, #FF6AA3 0%, #9B36F5 100%)'
+                    ? isChapter2
+                      ? 'linear-gradient(155deg, #38BDF8 0%, #6D28D9 100%)'
+                      : 'linear-gradient(155deg, #FF6AA3 0%, #9B36F5 100%)'
                     : 'rgba(255, 255, 255, 0.1)',
-                  boxShadow: unlocked ? '0 4px 12px rgba(225, 29, 103, 0.4)' : 'none',
+                  boxShadow: unlocked
+                    ? isChapter2
+                      ? '0 4px 12px rgba(56, 189, 248, 0.35)'
+                      : '0 4px 12px rgba(225, 29, 103, 0.4)'
+                    : 'none',
                 }}
               >
                 {unlocked ? level.nivel : <Lock size={20} aria-hidden="true" />}
               </div>
 
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 800, fontSize: '1.02rem', marginBottom: 2 }}>
+                <div style={{ fontWeight: 800, fontSize: '1.02rem', marginBottom: 3 }}>
+                  {!unlocked && isChapter2 ? `Nivel ${level.nivel}: ` : ''}
                   {level.titlu}
                 </div>
                 <div
@@ -279,14 +416,34 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
                       {COLOR_LABELS_RO[level.culoare_tinta]}
                     </span>
                   )}
+                  {figurineEntries.map((entry) => (
+                    <span
+                      key={entry.id}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 3,
+                        padding: '1px 6px',
+                        borderRadius: 999,
+                        background: 'rgba(255, 255, 255, 0.1)',
+                        color: '#fff',
+                        fontWeight: 800,
+                      }}
+                    >
+                      <FigurineIcon id={entry.id} size={13} />
+                      <span>{entry.count}</span>
+                    </span>
+                  ))}
                   {level.limita_mutari && <span>🎯 {level.limita_mutari} mutări</span>}
                   {level.limita_secunde && <span>⏱️ {level.limita_secunde}s</span>}
-                  {getCampaignRandomBlockCount(level.nivel, level.blocuri_initiale_random) > 0 && (
-                    <span>
-                      🎲 +{getCampaignRandomBlockCount(level.nivel, level.blocuri_initiale_random)}{' '}
-                      blocuri
-                    </span>
-                  )}
+                  {level.fara_boostere && <span>🛡️ Fără boostere</span>}
+                  {!isChapter2 &&
+                    getCampaignRandomBlockCount(level.nivel, level.blocuri_initiale_random) > 0 && (
+                      <span>
+                        🎲 +{getCampaignRandomBlockCount(level.nivel, level.blocuri_initiale_random)}{' '}
+                        blocuri
+                      </span>
+                    )}
                 </div>
               </div>
 
@@ -347,87 +504,107 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
             </div>
           </div>
 
-          {/* Artifacts Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 9 }}>
-            {levels.map((lvl, idx) => {
-              const prog = profile.campaignProgress[lvl.nivel];
-              const unlocked = Boolean(prog?.artifactUnlocked);
-              const stars = prog?.stars ?? 0;
-              const icon = ARTIFACT_ICONS[idx % ARTIFACT_ICONS.length];
-
-              return (
-                <div
-                  key={lvl.nivel}
-                  className="candy-card"
-                  style={{
-                    padding: '12px 11px',
-                    borderRadius: 18,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 6,
-                    opacity: unlocked ? 1 : 0.62,
-                    borderColor: unlocked
-                      ? 'rgba(255, 212, 59, 0.5)'
-                      : 'rgba(255, 255, 255, 0.12)',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span
-                      style={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: 12,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '1.25rem',
-                        background: unlocked
-                          ? 'linear-gradient(145deg, rgba(255,212,59,0.28), rgba(255,106,163,0.28))'
-                          : 'rgba(255,255,255,0.08)',
-                      }}
-                    >
-                      {unlocked ? icon : <Lock size={16} aria-hidden="true" />}
-                    </span>
-                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 800 }}>
-                      Nivel {lvl.nivel}
-                    </span>
-                  </div>
-
-                  <div style={{ fontWeight: 800, fontSize: '0.88rem', lineHeight: 1.2 }}>
-                    {lvl.nume_artefact}
-                  </div>
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                    {unlocked ? lvl.titlu : 'Blocat — completează nivelul'}
-                  </div>
-
+          {/* Artifacts Grid grouped by Chapter */}
+          {[
+            { heading: '🏰 Etapa 1 — Castelul Bomboanelor (1–20)', list: chapter1Levels, offset: 0 },
+            { heading: '💎 Etapa 2 — Palatul Cristalelor (21–40)', list: chapter2Levels, offset: 20 },
+          ].map(
+            (group) =>
+              group.list.length > 0 && (
+                <React.Fragment key={group.heading}>
                   <div
                     style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      marginTop: 'auto',
-                      paddingTop: 4,
+                      fontWeight: 800,
+                      fontSize: '0.9rem',
+                      color: '#7DD3FC',
+                      padding: '4px 4px 0',
                     }}
                   >
-                    <div style={{ display: 'flex', gap: 2 }}>
-                      {[1, 2, 3].map((s) => (
-                        <Star
-                          key={s}
-                          size={13}
-                          fill={s <= stars ? '#FFE259' : 'transparent'}
-                          color={s <= stars ? '#FFE259' : 'rgba(255,255,255,0.25)'}
-                          aria-hidden="true"
-                        />
-                      ))}
-                    </div>
-                    <span style={{ fontSize: '0.72rem', color: '#7DD3FC', fontWeight: 800 }}>
-                      {prog?.bestScore ? `${prog.bestScore} pct` : '—'}
-                    </span>
+                    {group.heading}
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 9 }}>
+                    {group.list.map((lvl, idx) => {
+                      const prog = profile.campaignProgress[lvl.nivel];
+                      const unlocked = Boolean(prog?.artifactUnlocked);
+                      const stars = prog?.stars ?? 0;
+                      const icon = ARTIFACT_ICONS[(group.offset + idx) % ARTIFACT_ICONS.length];
+
+                      return (
+                        <div
+                          key={lvl.nivel}
+                          className="candy-card"
+                          style={{
+                            padding: '12px 11px',
+                            borderRadius: 18,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 6,
+                            opacity: unlocked ? 1 : 0.62,
+                            borderColor: unlocked
+                              ? 'rgba(255, 212, 59, 0.5)'
+                              : 'rgba(255, 255, 255, 0.12)',
+                          }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                            <span
+                              style={{
+                                width: 36,
+                                height: 36,
+                                borderRadius: 12,
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                fontSize: '1.25rem',
+                                background: unlocked
+                                  ? 'linear-gradient(145deg, rgba(255,212,59,0.28), rgba(255,106,163,0.28))'
+                                  : 'rgba(255,255,255,0.08)',
+                              }}
+                            >
+                              {unlocked ? icon : <Lock size={16} aria-hidden="true" />}
+                            </span>
+                            <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 800 }}>
+                              Nivel {lvl.nivel}
+                            </span>
+                          </div>
+
+                          <div style={{ fontWeight: 800, fontSize: '0.88rem', lineHeight: 1.2 }}>
+                            {lvl.nume_artefact}
+                          </div>
+                          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                            {unlocked ? lvl.titlu : 'Blocat — completează nivelul'}
+                          </div>
+
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              marginTop: 'auto',
+                              paddingTop: 4,
+                            }}
+                          >
+                            <div style={{ display: 'flex', gap: 2 }}>
+                              {[1, 2, 3].map((s) => (
+                                <Star
+                                  key={s}
+                                  size={13}
+                                  fill={s <= stars ? '#FFE259' : 'transparent'}
+                                  color={s <= stars ? '#FFE259' : 'rgba(255,255,255,0.25)'}
+                                  aria-hidden="true"
+                                />
+                              ))}
+                            </div>
+                            <span style={{ fontSize: '0.72rem', color: '#7DD3FC', fontWeight: 800 }}>
+                              {prog?.bestScore ? `${prog.bestScore} pct` : '—'}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </React.Fragment>
+              )
+          )}
 
           {/* Short Legend: Bonuses & Traps */}
           <div className="candy-card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -436,6 +613,10 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
             </div>
 
             <div style={{ fontSize: '0.82rem', display: 'flex', flexDirection: 'column', gap: 7 }}>
+              <div style={{ padding: '7px 10px', borderRadius: 12, background: 'rgba(255,255,255,0.06)' }}>
+                <strong>💎 Colectare Figurine (Etapa 2):</strong> sparge linii complete prin blocurile
+                cu figurine (Diamant, Stea, Rubin, Smarald, Ametist) pentru a le colecta fără boostere!
+              </div>
               <div style={{ padding: '7px 10px', borderRadius: 12, background: 'rgba(255,255,255,0.06)' }}>
                 <strong>🌈 Explozie de Culoare ×2:</strong> o linie completă dintr-o singură culoare
                 oferă puncte duble!
@@ -487,6 +668,46 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
             </div>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {selectedLevel.tinte_figurine &&
+                FIGURINE_IDS.filter((f) => (selectedLevel.tinte_figurine?.[f] ?? 0) > 0).map((f) => (
+                  <span
+                    key={f}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      padding: '6px 11px',
+                      borderRadius: 12,
+                      background: 'rgba(255, 255, 255, 0.12)',
+                      border: `1px solid ${FIGURINE_META[f].accent}55`,
+                      fontSize: '0.84rem',
+                      fontWeight: 800,
+                    }}
+                  >
+                    <FigurineIcon id={f} size={16} />
+                    <span>
+                      {FIGURINE_META[f].shortRo}: {selectedLevel.tinte_figurine?.[f]}
+                    </span>
+                  </span>
+                ))}
+              {selectedLevel.fara_boostere && (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    padding: '6px 12px',
+                    borderRadius: 12,
+                    background: 'rgba(244, 63, 94, 0.18)',
+                    border: '1px solid rgba(251, 113, 133, 0.4)',
+                    fontSize: '0.84rem',
+                    fontWeight: 800,
+                    color: '#FECDD3',
+                  }}
+                >
+                  🛡️ Fără boostere ajutătoare
+                </span>
+              )}
               {selectedLevel.limita_mutari && (
                 <span
                   style={{

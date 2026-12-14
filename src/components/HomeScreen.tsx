@@ -55,6 +55,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onToggleVoice,
 }) => {
   const totalStars = Object.values(profile.campaignProgress).reduce((s, p) => s + p.stars, 0);
+  const chapter1Done = Array.from({ length: 20 }, (_, i) => i + 1).every(
+    (n) => (profile.campaignProgress[n]?.stars ?? 0) > 0
+  );
   const todayDone = profile.lastDailyDate === getTodayDateKey();
   const isStandalone =
     typeof window !== 'undefined' &&
@@ -235,10 +238,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </section>
 
-      {/* Overarching Goal: Castelul Bomboanelor (20-piece puzzle) */}
+      {/* Overarching Goal: Castelul Bomboanelor (1–20) or Palatul Cristalelor (21–40) */}
       <CastlePuzzleBoard
         profile={profile}
-        totalPieces={totalLevels || 20}
+        totalPieces={20}
+        startLevel={chapter1Done ? 21 : 1}
+        title={chapter1Done ? 'Palatul Cristalelor' : 'Castelul Bomboanelor'}
+        imageSrc={
+          chapter1Done
+            ? `${import.meta.env.BASE_URL}icons/palat-cristale-puzzle.svg`
+            : `${import.meta.env.BASE_URL}icons/castel-puzzle.svg`
+        }
+        completedMessage="🎉 Felicitări! Ai reconstruit întreg Palatul Cristalelor!"
         compact
         onOpenCampaign={() => {
           soundEngine.playClick();
@@ -269,7 +280,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               background: 'rgba(0,0,0,0.22)',
             }}
           >
-            {totalLevels} Ghicitori
+            {totalLevels} Nivele
           </span>
         </button>
 

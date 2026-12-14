@@ -1,9 +1,10 @@
-const CACHE_NAME = 'bomboane-bloc-v41';
+const CACHE_NAME = 'bomboane-bloc-v42';
 const STATIC_ASSETS = [
   './manifest.json',
   './ghicitori.json',
   './icons/logo.svg',
   './icons/castel-puzzle.svg',
+  './icons/palat-cristale-puzzle.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',

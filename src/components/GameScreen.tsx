@@ -19,6 +19,7 @@ import {
 import {
   AsyncChallengeData,
   CampaignLevel,
+  FigurineId,
   FloatingPopup,
   GameMode,
   Grid,
@@ -32,12 +33,15 @@ import {
   BOARD_SIZE,
   COLOR_HEX,
   COLOR_LABELS_RO,
+  FIGURINE_IDS,
+  FigurineSpawnOptions,
   applyTrapToGrid,
   canPieceFitAnywhere,
   canPlacePiece,
   cloneGrid,
   countRemainingObstacles,
   createCampaignGrid,
+  createEmptyFigurineCounts,
   createEmptyGrid,
   createSeededRng,
   generatePieceBatch,
@@ -63,6 +67,23 @@ import {
 import { PiecePreview } from './PiecePreview';
 import { CandyModal } from './CandyModal';
 import { VictoryConfetti } from './VictoryConfetti';
+import { FIGURINE_META, FigurineIcon } from './FigurineIcon';
+
+function buildFigurineSpawnOpts(
+  level: CampaignLevel | null | undefined,
+  prog: Record<FigurineId, number>
+): FigurineSpawnOptions | null {
+  if (!level || level.tip_provocare !== 'colectare_figurine' || !level.tinte_figurine) {
+    return null;
+  }
+  const allTargets = FIGURINE_IDS.filter((f) => (level.tinte_figurine?.[f] ?? 0) > 0);
+  if (allTargets.length === 0) return null;
+  const remaining = allTargets.filter((f) => (prog[f] ?? 0) < (level.tinte_figurine?.[f] ?? 0));
+  return {
+    activeFigurines: remaining.length > 0 ? remaining : allTargets,
+    spawnRate: level.rata_figurine_tava ?? 0.75,
+  };
+}
 
 interface GameScreenProps {
   mode: GameMode;
@@ -139,7 +160,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     if (mode === 'campaign' && campaignLevel) {
       return createCampaignGrid(
         campaignLevel.obstacole_initiale,
-        getCampaignRandomBlockCount(campaignLevel.nivel, campaignLevel.blocuri_initiale_random)
+        getCampaignRandomBlockCount(campaignLevel.nivel, campaignLevel.blocuri_initiale_random),
+        Math.random,
+        campaignLevel.celule_initiale ?? []
       );
     }
     return createEmptyGrid();
@@ -151,7 +174,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       const saved = loadClassicSave();
       if (saved) return saved.tray;
     }
-    return generatePieceBatch(rngRef.current, campaignLevel?.culoare_tinta ?? null);
+    return generatePieceBatch(
+      rngRef.current,
+      campaignLevel?.culoare_tinta ?? null,
+      buildFigurineSpawnOpts(campaignLevel, createEmptyFigurineCounts())
+    );
   });
 
   const [score, setScore] = useState<number>(() => {
@@ -202,6 +229,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({
 
   const [linesClearedSession, setLinesClearedSession] = useState(0);
   const [goalProgress, setGoalProgress] = useState(0);
+  const [figurineProgress, setFigurineProgress] = useState<Record<FigurineId, number>>(() =>
+    createEmptyFigurineCounts()
+  );
   const [secondsLeft, setSecondsLeft] = useState<number | null>(
     mode === 'campaign' && campaignLevel?.limita_secunde ? campaignLevel.limita_secunde : null
   );
@@ -270,18 +300,29 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   useEffect(() => {
     if (mode === 'campaign' && campaignLevel) {
       initRng();
+      const emptyFig = createEmptyFigurineCounts();
       setGrid(
         createCampaignGrid(
           campaignLevel.obstacole_initiale,
-          getCampaignRandomBlockCount(campaignLevel.nivel, campaignLevel.blocuri_initiale_random)
+          getCampaignRandomBlockCount(campaignLevel.nivel, campaignLevel.blocuri_initiale_random),
+          Math.random,
+          campaignLevel.celule_initiale ?? []
         )
       );
-      setTray(generatePieceBatch(rngRef.current, campaignLevel.culoare_tinta));
+      setTray(
+        generatePieceBatch(
+          rngRef.current,
+          campaignLevel.culoare_tinta,
+          buildFigurineSpawnOpts(campaignLevel, emptyFig)
+        )
+      );
       setScore(0);
       setMovesMade(0);
       setComboStreak(0);
       setLinesClearedSession(0);
       setGoalProgress(0);
+      setFigurineProgress(emptyFig);
+      setActiveBooster(null);
       setSecondsLeft(campaignLevel.limita_secunde ?? null);
       setIsPaused(false);
       setPausesLeft(2);
@@ -701,12 +742,22 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         }
       }
 
+      const isChapter2 =
+        mode === 'campaign' &&
+        Boolean(
+          campaignLevel &&
+            ((campaignLevel.capitol ?? (campaignLevel.nivel <= 20 ? 1 : 2)) === 2 ||
+              campaignLevel.fara_boostere)
+        );
+      const canEarnBoosters =
+        mode === 'classic' || mode === 'daily_challenge' || (mode === 'campaign' && !isChapter2);
+
       // Compute in-level skill & daily booster rewards
       let deltaHammer = 0;
       let deltaBomb = 0;
       let deltaShuffle = 0;
 
-      if (result.totalLines > 0 && (mode === 'classic' || mode === 'campaign' || mode === 'daily_challenge')) {
+      if (result.totalLines > 0 && canEarnBoosters) {
         // Check All Clear (Tablă Curată!)
         let anyRemaining = false;
         for (let r = 0; r < BOARD_SIZE && !anyRemaining; r++) {
@@ -799,11 +850,45 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         return updated;
       });
 
+      // Precompute updated figurine collection progress before refilling tray
+      let nextFigurineProgress = figurineProgress;
+      let figurinesCollectedThisMove = 0;
+      if (
+        mode === 'campaign' &&
+        campaignLevel?.tip_provocare === 'colectare_figurine' &&
+        campaignLevel.tinte_figurine
+      ) {
+        const updated = { ...figurineProgress };
+        for (const f of FIGURINE_IDS) {
+          const gained = result.figurineCounts[f] ?? 0;
+          if (gained > 0) {
+            updated[f] = (updated[f] ?? 0) + gained;
+            if ((campaignLevel.tinte_figurine[f] ?? 0) > 0) {
+              figurinesCollectedThisMove += gained;
+            }
+          }
+        }
+        nextFigurineProgress = updated;
+        setFigurineProgress(updated);
+        if (figurinesCollectedThisMove > 0) {
+          spawnPopup(
+            `💎 +${figurinesCollectedThisMove} ${figurinesCollectedThisMove === 1 ? 'Figurină' : 'Figurine'}!`,
+            'cyan',
+            50,
+            26
+          );
+        }
+      }
+
       // Update tray: spawn 3 new pieces only after all 3 current pieces are placed
       const nextTray = tray.map((p, idx) => (idx === trayIndex ? null : p));
       const allPlaced = nextTray.every((p) => p === null);
       const finalTray = allPlaced
-        ? generatePieceBatch(rngRef.current, campaignLevel?.culoare_tinta ?? null)
+        ? generatePieceBatch(
+            rngRef.current,
+            campaignLevel?.culoare_tinta ?? null,
+            buildFigurineSpawnOpts(campaignLevel, nextFigurineProgress)
+          )
         : nextTray;
       setTray(finalTray);
 
@@ -816,33 +901,52 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       // Check Campaign Victory / Loss
       if (mode === 'campaign' && campaignLevel) {
         let nextProgress = goalProgress;
-        if (campaignLevel.tip_provocare === 'colectare_culoare' && campaignLevel.culoare_tinta) {
-          nextProgress += result.colorCounts[campaignLevel.culoare_tinta];
-        } else if (campaignLevel.tip_provocare === 'scor_tinta') {
-          nextProgress = nextScore;
-        } else if (campaignLevel.tip_provocare === 'combo_linii') {
-          if (result.totalLines >= 2) nextProgress += 1;
-        } else if (campaignLevel.tip_provocare === 'explozie_culoare') {
-          if (result.hadColorExplosion) nextProgress += result.singleColorLines.length;
-        } else if (campaignLevel.tip_provocare === 'curata_obstacole') {
-          const initialObs = campaignLevel.obstacole_initiale.length;
-          nextProgress = initialObs - countRemainingObstacles(result.newGrid);
+        let wonLevel = false;
+
+        if (campaignLevel.tip_provocare === 'colectare_figurine' && campaignLevel.tinte_figurine) {
+          const targetKeys = FIGURINE_IDS.filter(
+            (f) => (campaignLevel.tinte_figurine?.[f] ?? 0) > 0
+          );
+          nextProgress = targetKeys.reduce(
+            (sum, f) =>
+              sum + Math.min(nextFigurineProgress[f] ?? 0, campaignLevel.tinte_figurine?.[f] ?? 0),
+            0
+          );
+          wonLevel =
+            targetKeys.length > 0 &&
+            targetKeys.every(
+              (f) => (nextFigurineProgress[f] ?? 0) >= (campaignLevel.tinte_figurine?.[f] ?? 0)
+            );
+        } else {
+          if (campaignLevel.tip_provocare === 'colectare_culoare' && campaignLevel.culoare_tinta) {
+            nextProgress += result.colorCounts[campaignLevel.culoare_tinta];
+          } else if (campaignLevel.tip_provocare === 'scor_tinta') {
+            nextProgress = nextScore;
+          } else if (campaignLevel.tip_provocare === 'combo_linii') {
+            if (result.totalLines >= 2) nextProgress += 1;
+          } else if (campaignLevel.tip_provocare === 'explozie_culoare') {
+            if (result.hadColorExplosion) nextProgress += result.singleColorLines.length;
+          } else if (campaignLevel.tip_provocare === 'curata_obstacole') {
+            const initialObs = campaignLevel.obstacole_initiale.length;
+            nextProgress = initialObs - countRemainingObstacles(result.newGrid);
+          }
+          wonLevel = nextProgress >= campaignLevel.cantitate_tinta;
         }
         setGoalProgress(nextProgress);
 
-        if (nextProgress >= campaignLevel.cantitate_tinta) {
+        if (wonLevel) {
           const [s1, s2, s3] = campaignLevel.prag_stele;
           const starsEarned = nextScore >= s3 ? 3 : nextScore >= s2 ? 2 : nextScore >= s1 ? 1 : 1;
           const prevStars = profile.campaignProgress[campaignLevel.nivel]?.stars ?? 0;
 
-          // Star-tier booster rewards (awarded when achieving a new star tier on this level)
+          // Star-tier booster rewards (only in Chapter 1 where boosters are enabled)
           let winHammer = 0;
           let winBomb = 0;
-          if (starsEarned >= 3 && prevStars < 3) {
+          if (!isChapter2 && starsEarned >= 3 && prevStars < 3) {
             winBomb += 1;
             winHammer += 1;
             setVictoryBoosterText('🎁 Recompensă 3 Stele: +1 💣 Bombă +1 🔨 Ciocan!');
-          } else if (starsEarned >= 2 && prevStars < 2) {
+          } else if (!isChapter2 && starsEarned >= 2 && prevStars < 2) {
             winHammer += 1;
             setVictoryBoosterText('🎁 Recompensă 2 Stele: +1 🔨 Ciocan!');
           } else {
@@ -926,6 +1030,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       mode,
       campaignLevel,
       goalProgress,
+      figurineProgress,
       roomConnection,
       onUpdateProfile,
       spawnParticles,
@@ -1006,22 +1111,33 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const handleRestart = () => {
     soundEngine.playClick();
     initRng();
+    const emptyFig = createEmptyFigurineCounts();
     setGrid(
       mode === 'daily_challenge'
         ? createCampaignGrid([], 8, createSeededRng(`DAILY-${todayKey}-BOARD`))
         : mode === 'campaign' && campaignLevel
           ? createCampaignGrid(
               campaignLevel.obstacole_initiale,
-              getCampaignRandomBlockCount(campaignLevel.nivel, campaignLevel.blocuri_initiale_random)
+              getCampaignRandomBlockCount(campaignLevel.nivel, campaignLevel.blocuri_initiale_random),
+              Math.random,
+              campaignLevel.celule_initiale ?? []
             )
           : createEmptyGrid()
     );
-    setTray(generatePieceBatch(rngRef.current, campaignLevel?.culoare_tinta ?? null));
+    setTray(
+      generatePieceBatch(
+        rngRef.current,
+        campaignLevel?.culoare_tinta ?? null,
+        buildFigurineSpawnOpts(campaignLevel, emptyFig)
+      )
+    );
     setScore(0);
     setMovesMade(0);
     setComboStreak(0);
     setLinesClearedSession(0);
     setGoalProgress(0);
+    setFigurineProgress(emptyFig);
+    setActiveBooster(null);
     setSecondsLeft(mode === 'campaign' && campaignLevel?.limita_secunde ? campaignLevel.limita_secunde : null);
     setIsPaused(false);
     setPausesLeft(2);
@@ -1050,8 +1166,18 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     spawnPopup(`${info.emoji} Trimisă lui ${opponent.name}!`, 'pink', 50, 32);
   };
 
+  const isChapter2Level =
+    mode === 'campaign' &&
+    Boolean(
+      campaignLevel &&
+        ((campaignLevel.capitol ?? (campaignLevel.nivel <= 20 ? 1 : 2)) === 2 ||
+          campaignLevel.fara_boostere)
+    );
+
   const boostersAllowed =
-    mode === 'classic' || mode === 'campaign' || mode === 'daily_challenge';
+    mode === 'classic' ||
+    mode === 'daily_challenge' ||
+    (mode === 'campaign' && !isChapter2Level);
 
   const handleUseShuffle = () => {
     if (!boostersAllowed || endState !== 'none' || profile.boosters.shuffle <= 0) return;
@@ -1206,6 +1332,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         return 'Explozii de Culoare x2';
       case 'curata_obstacole':
         return 'Obstacole Distruse';
+      case 'colectare_figurine':
+        return 'Colectează Figurine';
     }
   }, [campaignLevel]);
 
@@ -1479,45 +1607,70 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         </div>
       </header>
 
-      {/* Campaign Goal Progress Bar */}
+      {/* Campaign Goal Progress Bar OR Figurine Collection HUD */}
       {mode === 'campaign' && campaignLevel && (
-        <div
-          className="candy-card"
-          style={{ padding: '8px 12px', borderRadius: 16, display: 'flex', flexDirection: 'column', gap: 5 }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8rem', fontWeight: 800 }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              {campaignLevel.culoare_tinta && (
-                <span
-                  className="color-dot"
-                  style={{ background: COLOR_HEX[campaignLevel.culoare_tinta] }}
-                />
-              )}
-              Nivel {campaignLevel.nivel}: {campaignGoalLabel}
-            </span>
-            <span style={{ color: '#FFE259' }}>
-              {Math.min(goalProgress, campaignLevel.cantitate_tinta)} / {campaignLevel.cantitate_tinta}
-            </span>
+        campaignLevel.tip_provocare === 'colectare_figurine' && campaignLevel.tinte_figurine ? (
+          <div className="candy-card figurine-hud-bar" aria-label="Obiective figurine">
+            {FIGURINE_IDS.filter((f) => (campaignLevel.tinte_figurine?.[f] ?? 0) > 0).map((f) => {
+              const target = campaignLevel.tinte_figurine?.[f] ?? 0;
+              const collected = figurineProgress[f] ?? 0;
+              const remaining = Math.max(0, target - collected);
+              const done = remaining === 0;
+              return (
+                <div
+                  key={f}
+                  className={`figurine-hud-item ${done ? 'done' : ''}`}
+                  title={`${FIGURINE_META[f].labelRo}: ${collected}/${target}`}
+                >
+                  <div style={{ width: 26, height: 26 }}>
+                    <FigurineIcon id={f} />
+                  </div>
+                  <div key={remaining} className="figurine-hud-count figurine-count-pop">
+                    {done ? '✓' : remaining}
+                  </div>
+                </div>
+              );
+            })}
           </div>
+        ) : (
           <div
-            style={{
-              height: 8,
-              borderRadius: 999,
-              background: 'rgba(255,255,255,0.12)',
-              overflow: 'hidden',
-            }}
+            className="candy-card"
+            style={{ padding: '8px 12px', borderRadius: 16, display: 'flex', flexDirection: 'column', gap: 5 }}
           >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8rem', fontWeight: 800 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                {campaignLevel.culoare_tinta && (
+                  <span
+                    className="color-dot"
+                    style={{ background: COLOR_HEX[campaignLevel.culoare_tinta] }}
+                  />
+                )}
+                Nivel {campaignLevel.nivel}: {campaignGoalLabel}
+              </span>
+              <span style={{ color: '#FFE259' }}>
+                {Math.min(goalProgress, campaignLevel.cantitate_tinta)} / {campaignLevel.cantitate_tinta}
+              </span>
+            </div>
             <div
               style={{
-                width: `${Math.min(100, (goalProgress / campaignLevel.cantitate_tinta) * 100)}%`,
-                height: '100%',
+                height: 8,
                 borderRadius: 999,
-                background: 'linear-gradient(90deg, #FF6AA3, #FFE259, #4ADE80)',
-                transition: 'width 0.3s ease',
+                background: 'rgba(255,255,255,0.12)',
+                overflow: 'hidden',
               }}
-            />
+            >
+              <div
+                style={{
+                  width: `${Math.min(100, (goalProgress / campaignLevel.cantitate_tinta) * 100)}%`,
+                  height: '100%',
+                  borderRadius: 999,
+                  background: 'linear-gradient(90deg, #FF6AA3, #FFE259, #4ADE80)',
+                  transition: 'width 0.3s ease',
+                }}
+              />
+            </div>
           </div>
-        </div>
+        )
       )}
 
       {/* Multiplayer 1v1 Real-Time VS Scoreboard + Interactive Traps */}
@@ -1823,7 +1976,13 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                       } ${isLinePreview ? 'line-preview-tint' : ''} ${
                         isRecentSnap ? 'block-snap' : ''
                       } ${isRecentTrap ? 'block-trap-in' : ''}`}
-                    />
+                    >
+                      {cell.figurine && (
+                        <div className="block-figurine-wrap">
+                          <FigurineIcon id={cell.figurine} />
+                        </div>
+                      )}
+                    </div>
                   )}
                   {cell.obstacle === 'caramel' && (
                     <div className="candy-obstacle-caramel" aria-label="Obstacol caramel">
@@ -1839,7 +1998,13 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                     </div>
                   )}
                   {isGhost && drag && (
-                    <div className={`candy-block candy-${drag.piece.color} ghost-block`} />
+                    <div className={`candy-block candy-${drag.piece.color} ghost-block`}>
+                      {drag.piece.figurine && (
+                        <div className="block-figurine-wrap">
+                          <FigurineIcon id={drag.piece.figurine} />
+                        </div>
+                      )}
+                    </div>
                   )}
                 </div>
               );
@@ -2190,7 +2355,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                     color: '#FFE259',
                   }}
                 >
-                  🧩 Piesa #{campaignLevel.nivel} adăugată la Castelul Bomboanelor!
+                  {isChapter2Level
+                    ? `🧩 Piesa #${campaignLevel.nivel - 20} adăugată la Palatul Cristalelor!`
+                    : `🧩 Piesa #${campaignLevel.nivel} adăugată la Castelul Bomboanelor!`}
                 </div>
               )}
               {victoryBoosterText && (

@@ -58,7 +58,16 @@ const countStars = (p: PlayerProfile) =>
   Object.values(p.campaignProgress).reduce((s, lvl) => s + lvl.stars, 0);
 
 const countCastlePieces = (p: PlayerProfile) =>
-  Object.values(p.campaignProgress).filter((lvl) => lvl.stars > 0).length;
+  Object.entries(p.campaignProgress).filter(([lvl, prog]) => {
+    const n = Number(lvl);
+    return n >= 1 && n <= 20 && prog.stars > 0;
+  }).length;
+
+const countPalacePieces = (p: PlayerProfile) =>
+  Object.entries(p.campaignProgress).filter(([lvl, prog]) => {
+    const n = Number(lvl);
+    return n >= 21 && n <= 40 && prog.stars > 0;
+  }).length;
 
 export const ACHIEVEMENTS: AchievementDef[] = [
   {
@@ -140,6 +149,22 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     emoji: '🏆',
     rewardBooster: 'bomb',
     check: (p) => countCastlePieces(p) >= 20,
+  },
+  {
+    id: 'palace_10',
+    title: 'Căutător de Cristale',
+    desc: 'Deblochează 10 piese din Palatul Cristalelor (Etapa 2)',
+    emoji: '💎',
+    rewardBooster: 'shuffle',
+    check: (p) => countPalacePieces(p) >= 10,
+  },
+  {
+    id: 'palace_20',
+    title: 'Stăpânul Palatului Cristalelor',
+    desc: 'Finalizează toate 20 de nivele din Etapa 2 cu figurine!',
+    emoji: '👑',
+    rewardBooster: 'bomb',
+    check: (p) => countPalacePieces(p) >= 20,
   },
 ];
 

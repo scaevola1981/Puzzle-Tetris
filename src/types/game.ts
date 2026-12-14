@@ -1,9 +1,12 @@
 export type CandyColor = 'rosu' | 'albastru' | 'galben' | 'verde' | 'mov';
 
+export type FigurineId = 'diamant' | 'stea' | 'rubin' | 'smarald' | 'ametist';
+
 export type CellObstacle = 'caramel' | 'gheata';
 
 export interface BoardCell {
   color: CandyColor | null;
+  figurine?: FigurineId;
   obstacle?: CellObstacle;
   /** Timestamp for bounce/snap animation */
   placedAt?: number;
@@ -19,6 +22,7 @@ export interface Piece {
   /** 2D matrix of 0/1 */
   matrix: number[][];
   color: CandyColor;
+  figurine?: FigurineId;
   rotationCount: number;
 }
 
@@ -27,7 +31,8 @@ export type ChallengeType =
   | 'scor_tinta'
   | 'combo_linii'
   | 'explozie_culoare'
-  | 'curata_obstacole';
+  | 'curata_obstacole'
+  | 'colectare_figurine';
 
 export interface ObstacleCoord {
   r: number;
@@ -35,14 +40,26 @@ export interface ObstacleCoord {
   tip?: CellObstacle;
 }
 
+export interface InitialBoardCell {
+  r: number;
+  c: number;
+  color: CandyColor;
+  figurine?: FigurineId;
+}
+
 export interface CampaignLevel {
   nivel: number;
+  capitol?: 1 | 2;
   titlu: string;
   ghicitoare: string;
   indiciu: string;
   tip_provocare: ChallengeType;
   culoare_tinta: CandyColor | null;
   cantitate_tinta: number;
+  tinte_figurine?: Partial<Record<FigurineId, number>>;
+  celule_initiale?: InitialBoardCell[];
+  rata_figurine_tava?: number;
+  fara_boostere?: boolean;
   limita_mutari: number | null;
   limita_secunde: number | null;
   obstacole_initiale: ObstacleCoord[];
@@ -87,6 +104,7 @@ export interface ClearResult {
   totalLines: number;
   singleColorLines: CandyColor[];
   colorCounts: Record<CandyColor, number>;
+  figurineCounts: Record<FigurineId, number>;
   obstaclesCleared: number;
   pointsEarned: number;
   hadColorExplosion: boolean;

@@ -2,7 +2,9 @@ import {
   BoardCell,
   CandyColor,
   ClearResult,
+  FigurineId,
   Grid,
+  InitialBoardCell,
   ObstacleCoord,
   Piece,
   TrapType,
@@ -11,6 +13,18 @@ import {
 export const BOARD_SIZE = 8;
 
 export const CANDY_COLORS: CandyColor[] = ['rosu', 'albastru', 'galben', 'verde', 'mov'];
+
+export const FIGURINE_IDS: FigurineId[] = ['diamant', 'stea', 'rubin', 'smarald', 'ametist'];
+
+export function createEmptyFigurineCounts(): Record<FigurineId, number> {
+  return {
+    diamant: 0,
+    stea: 0,
+    rubin: 0,
+    smarald: 0,
+    ametist: 0,
+  };
+}
 
 export const COLOR_LABELS_RO: Record<CandyColor, string> = {
   rosu: 'Roșu-Zmeură',
@@ -90,9 +104,27 @@ export function createEmptyGrid(obstacles: ObstacleCoord[] = []): Grid {
 export function createCampaignGrid(
   obstacles: ObstacleCoord[] = [],
   randomBlocksCount = 0,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  initialCells: InitialBoardCell[] = []
 ): Grid {
   const grid = createEmptyGrid(obstacles);
+
+  for (const cell of initialCells) {
+    if (
+      cell.r >= 0 &&
+      cell.r < BOARD_SIZE &&
+      cell.c >= 0 &&
+      cell.c < BOARD_SIZE &&
+      grid[cell.r][cell.c].color === null &&
+      !grid[cell.r][cell.c].obstacle
+    ) {
+      grid[cell.r][cell.c] = {
+        color: cell.color,
+        ...(cell.figurine ? { figurine: cell.figurine } : {}),
+      };
+    }
+  }
+
   if (randomBlocksCount <= 0) return grid;
 
   const candidates: Array<{ r: number; c: number }> = [];
@@ -174,9 +206,15 @@ export function countPieceCells(matrix: number[][]): number {
 
 let pieceUidCounter = 0;
 
+export interface FigurineSpawnOptions {
+  activeFigurines: FigurineId[];
+  spawnRate: number;
+}
+
 export function generatePieceBatch(
   rng: () => number = Math.random,
-  preferredColor?: CandyColor | null
+  preferredColor?: CandyColor | null,
+  figurineOptions?: FigurineSpawnOptions | null
 ): Piece[] {
   const totalWeight = POLYOMINO_SHAPES.reduce((acc, s) => acc + s.weight, 0);
   const batch: Piece[] = [];
@@ -206,14 +244,41 @@ export function generatePieceBatch(
       color = CANDY_COLORS[Math.floor(rng() * CANDY_COLORS.length)];
     }
 
+    let figurine: FigurineId | undefined;
+    if (
+      figurineOptions &&
+      figurineOptions.activeFigurines.length > 0 &&
+      figurineOptions.spawnRate > 0 &&
+      rng() < figurineOptions.spawnRate
+    ) {
+      const idx = Math.floor(rng() * figurineOptions.activeFigurines.length);
+      figurine = figurineOptions.activeFigurines[idx];
+    }
+
     pieceUidCounter += 1;
     batch.push({
       id: `p_${Date.now()}_${pieceUidCounter}_${i}`,
       shapeId: chosen.id,
       matrix,
       color,
+      ...(figurine ? { figurine } : {}),
       rotationCount: 0,
     });
+  }
+
+  // Guarantee at least one piece in the batch carries an active figurine when figurines are enabled
+  if (
+    figurineOptions &&
+    figurineOptions.activeFigurines.length > 0 &&
+    figurineOptions.spawnRate > 0 &&
+    batch.every((p) => !p.figurine)
+  ) {
+    const slotIdx = Math.floor(rng() * batch.length);
+    const figIdx = Math.floor(rng() * figurineOptions.activeFigurines.length);
+    batch[slotIdx] = {
+      ...batch[slotIdx],
+      figurine: figurineOptions.activeFigurines[figIdx],
+    };
   }
 
   return batch;
@@ -281,6 +346,7 @@ export function placePieceAndClear(
       if (!piece.matrix[r][c]) continue;
       next[startRow + r][startCol + c] = {
         color: piece.color,
+        ...(piece.figurine ? { figurine: piece.figurine } : {}),
         placedAt: now,
       };
       placedCells++;
@@ -340,6 +406,7 @@ export function placePieceAndClear(
     verde: 0,
     mov: 0,
   };
+  const figurineCounts = createEmptyFigurineCounts();
 
   let obstaclesCleared = 0;
   const clearedSet = new Set<string>();
@@ -353,6 +420,9 @@ export function placePieceAndClear(
     if (cell.color) {
       colorCounts[cell.color] += 1;
       clearedCellCoords.push({ r, c, color: cell.color });
+    }
+    if (cell.figurine) {
+      figurineCounts[cell.figurine] += 1;
     }
     if (cell.obstacle) {
       obstaclesCleared += 1;
@@ -395,6 +465,7 @@ export function placePieceAndClear(
     totalLines,
     singleColorLines,
     colorCounts,
+    figurineCounts,
     obstaclesCleared,
     pointsEarned,
     hadColorExplosion,

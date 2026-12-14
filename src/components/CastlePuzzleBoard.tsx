@@ -5,6 +5,12 @@ import { CampaignLevel, PlayerProfile } from '../types/game';
 interface CastlePuzzleBoardProps {
   profile: PlayerProfile;
   totalPieces?: number;
+  startLevel?: number;
+  title?: string;
+  imageSrc?: string;
+  locked?: boolean;
+  lockedReason?: string;
+  completedMessage?: string;
   compact?: boolean;
   levels?: CampaignLevel[];
   onSelectLevel?: (level: CampaignLevel) => void;
@@ -12,25 +18,29 @@ interface CastlePuzzleBoardProps {
 }
 
 /**
- * Overarching Campaign Goal: "Castelul Bomboanelor" (20-piece 5x4 puzzle).
- * Every completed Campaign level reveals 1 tile of the illustrated Candy Castle!
+ * Overarching Campaign Goal: 20-piece 5x4 puzzle ("Castelul Bomboanelor" or "Palatul Cristalelor").
+ * Every completed Campaign level reveals 1 tile of the illustrated artwork!
  */
 export const CastlePuzzleBoard: React.FC<CastlePuzzleBoardProps> = ({
   profile,
   totalPieces = 20,
+  startLevel = 1,
+  title = 'Castelul Bomboanelor',
+  imageSrc = `${import.meta.env.BASE_URL}icons/castel-puzzle.svg`,
+  locked = false,
+  lockedReason,
+  completedMessage,
   compact = false,
   levels = [],
   onSelectLevel,
   onOpenCampaign,
 }) => {
-  const pieces = Array.from({ length: totalPieces }, (_, i) => i + 1);
+  const pieces = Array.from({ length: totalPieces }, (_, i) => startLevel + i);
   const unlockedCount = pieces.filter((n) => (profile.campaignProgress[n]?.stars ?? 0) > 0).length;
   const completedAll = unlockedCount >= totalPieces;
-  const highestCompleted = pieces.reduce(
-    (max, n) => ((profile.campaignProgress[n]?.stars ?? 0) > 0 ? Math.max(max, n) : max),
-    0
-  );
-  const nextLevelNum = Math.min(totalPieces, highestCompleted + 1);
+  const nextLevelNum = locked
+    ? -1
+    : (pieces.find((n) => (profile.campaignProgress[n]?.stars ?? 0) === 0) ?? -1);
 
   const WrapperTag = compact && onOpenCampaign ? 'button' : 'div';
 
@@ -70,13 +80,14 @@ export const CastlePuzzleBoard: React.FC<CastlePuzzleBoardProps> = ({
         }}
       >
         <img
-          src={`${import.meta.env.BASE_URL}icons/castel-puzzle.svg`}
-          alt="Castelul Bomboanelor — Puzzle Campanie"
+          src={imageSrc}
+          alt={`${title} — Puzzle Campanie`}
           style={{
             width: '100%',
             height: '100%',
             objectFit: 'cover',
             display: 'block',
+            filter: locked ? 'grayscale(0.55) brightness(0.65)' : undefined,
           }}
         />
 
@@ -92,7 +103,7 @@ export const CastlePuzzleBoard: React.FC<CastlePuzzleBoardProps> = ({
         >
           {pieces.map((num) => {
             const isRevealed = (profile.campaignProgress[num]?.stars ?? 0) > 0;
-            const isNext = num === nextLevelNum && !completedAll;
+            const isNext = !locked && num === nextLevelNum && !completedAll;
             const matchingLevel = levels.find((l) => l.nivel === num);
 
             if (isRevealed) {
@@ -109,7 +120,7 @@ export const CastlePuzzleBoard: React.FC<CastlePuzzleBoardProps> = ({
               );
             }
 
-            const clickable = !compact && isNext && matchingLevel && onSelectLevel;
+            const clickable = !compact && !locked && isNext && matchingLevel && onSelectLevel;
             return (
               <div
                 key={num}
@@ -189,10 +200,12 @@ export const CastlePuzzleBoard: React.FC<CastlePuzzleBoardProps> = ({
           >
             {completedAll ? (
               <Crown size={16} aria-hidden="true" />
+            ) : locked ? (
+              <Lock size={15} aria-hidden="true" />
             ) : (
               <Puzzle size={16} aria-hidden="true" />
             )}
-            Castelul Bomboanelor
+            {title}
           </span>
           <span style={{ fontSize: '0.82rem', fontWeight: 900, color: '#fff' }}>
             {unlockedCount}/{totalPieces}
@@ -200,11 +213,13 @@ export const CastlePuzzleBoard: React.FC<CastlePuzzleBoardProps> = ({
         </div>
 
         <div style={{ fontSize: compact ? '0.75rem' : '0.82rem', color: 'var(--text-muted)', lineHeight: 1.3 }}>
-          {completedAll
-            ? '🎉 Felicitări! Ai reconstruit întreg Castelul Bomboanelor!'
-            : compact
-              ? `Scopul tău: completează nivelurile din Campanie pentru a descoperi tabloul!`
-              : `Fiecare nivel câștigat adaugă câte o piesă la puzzle! Următoarea piesă: Nivelul ${nextLevelNum}.`}
+          {locked
+            ? (lockedReason ?? 'Completează toate cele 20 de nivele anterioare pentru a debloca acest tablou!')
+            : completedAll
+              ? (completedMessage ?? `🎉 Felicitări! Ai reconstruit întreg ${title}!`)
+              : compact
+                ? `Scopul tău: completează nivelurile din Campanie pentru a descoperi tabloul!`
+                : `Fiecare nivel câștigat adaugă câte o piesă la puzzle! Următoarea piesă: Nivelul ${nextLevelNum}.`}
         </div>
 
         <div

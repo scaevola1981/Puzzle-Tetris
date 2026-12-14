@@ -415,14 +415,24 @@ export const App: React.FC = () => {
     setScreen('game');
   };
 
+  const isChapter1Complete = useMemo(() => {
+    const ch1 = levels.filter((l) => (l.capitol ?? (l.nivel <= 20 ? 1 : 2)) === 1);
+    return ch1.length >= 20 && ch1.every((l) => (profile.campaignProgress[l.nivel]?.stars ?? 0) > 0);
+  }, [levels, profile.campaignProgress]);
+
   const handleNextCampaignLevel = () => {
     if (!activeLevel) return;
     const next = levels.find((l) => l.nivel === activeLevel.nivel + 1);
-    if (next) {
-      setActiveLevel(next);
-    } else {
+    if (!next) {
       setScreen('campaign');
+      return;
     }
+    const nextChapter = next.capitol ?? (next.nivel <= 20 ? 1 : 2);
+    if (nextChapter === 2 && !isChapter1Complete) {
+      setScreen('campaign');
+      return;
+    }
+    setActiveLevel(next);
   };
 
   const handleStartAsyncChallenge = (challenge: AsyncChallengeData) => {
@@ -455,8 +465,14 @@ export const App: React.FC = () => {
   };
 
   const hasClassicSave = screen === 'home' && loadClassicSave() !== null;
-  const hasNextLevel =
-    activeLevel !== null && levels.some((l) => l.nivel === activeLevel.nivel + 1);
+  const nextCampaignCandidate = activeLevel
+    ? levels.find((l) => l.nivel === activeLevel.nivel + 1)
+    : undefined;
+  const hasNextLevel = Boolean(
+    nextCampaignCandidate &&
+      ((nextCampaignCandidate.capitol ?? (nextCampaignCandidate.nivel <= 20 ? 1 : 2)) === 1 ||
+        isChapter1Complete)
+  );
   const pendingUpdateVersion = isNewUpdateAvailable && updateInfo ? updateInfo.version : null;
 
   return (

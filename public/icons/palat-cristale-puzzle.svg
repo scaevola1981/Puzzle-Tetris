@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 400" width="500" height="400">
+  <defs>
+    <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B102E"/>
+      <stop offset="45%" stop-color="#1E1B4B"/>
+      <stop offset="80%" stop-color="#0E7490"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <radialGradient id="auroraGlow" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.55"/>
+      <stop offset="45%" stop-color="#38BDF8" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#0B102E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="auroraRibbon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4ADE80" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#4ADE80" stop-opacity="0.65"/>
+      <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.75"/>
+      <stop offset="80%" stop-color="#C084FC" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#C084FC" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="crystalBody" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E0F7FF"/>
+      <stop offset="50%" stop-color="#7DD3FC"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="crystalCore" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F3E8FF"/>
+      <stop offset="50%" stop-color="#C084FC"/>
+      <stop offset="100%" stop-color="#6D28D9"/>
+    </linearGradient>
+    <linearGradient id="spireGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF79A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="spireRuby" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FDA4AF"/>
+      <stop offset="100%" stop-color="#E11D48"/>
+    </linearGradient>
+    <linearGradient id="spireEmerald" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A7F3D0"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="crystalHillBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#312E81"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <linearGradient id="crystalHillFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0F766E"/>
+      <stop offset="100%" stop-color="#064E3B"/>
+    </linearGradient>
+    <linearGradient id="waterfall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#BAE6FD"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Night Crystal Sky -->
+  <rect width="500" height="400" fill="url(#nightSky)"/>
+  <circle cx="250" cy="170" r="165" fill="url(#auroraGlow)"/>
+
+  <!-- Aurora Borealis Ribbons -->
+  <path d="M0 105 Q130 50 250 110 T500 85 L500 135 Q370 155 250 135 T0 150 Z" fill="url(#auroraRibbon)"/>
+  <path d="M0 68 Q170 25 320 74 T500 50 L500 86 Q340 105 180 76 T0 102 Z" fill="url(#auroraRibbon)" opacity="0.65"/>
+
+  <!-- Twinkling Stars -->
+  <g fill="#FFF8D6">
+    <circle cx="42" cy="36" r="2.6"/>
+    <circle cx="96" cy="22" r="2"/>
+    <circle cx="164" cy="48" r="2.8"/>
+    <circle cx="348" cy="32" r="2.4"/>
+    <circle cx="422" cy="44" r="3"/>
+    <circle cx="470" cy="24" r="2"/>
+    <path d="M72 72 L75 80 L83 83 L75 86 L72 94 L69 86 L61 83 L69 80 Z"/>
+    <path d="M432 76 L435 84 L443 87 L435 90 L432 98 L429 90 L421 87 L429 84 Z"/>
+  </g>
+
+  <!-- Crystal Moon -->
+  <circle cx="92" cy="64" r="22" fill="#E0F2FE" opacity="0.92"/>
+  <circle cx="101" cy="58" r="18" fill="#171940"/>
+
+  <!-- Distant Crystalline Mountains -->
+  <polygon points="0,290 65,205 130,275 205,215 270,280 350,200 435,270 500,220 500,400 0,400" fill="url(#crystalHillBack)"/>
+
+  <!-- Background Side Crystal Formations -->
+  <polygon points="34,295 50,235 66,295" fill="#38BDF8" opacity="0.7" stroke="#BAE6FD" stroke-width="1.5"/>
+  <polygon points="54,295 68,252 82,295" fill="#A855F7" opacity="0.75" stroke="#E9D5FF" stroke-width="1.5"/>
+  <polygon points="424,295 442,240 460,295" fill="#4ADE80" opacity="0.75" stroke="#BBF7D0" stroke-width="1.5"/>
+  <polygon points="448,295 466,256 484,295" fill="#38BDF8" opacity="0.7" stroke="#BAE6FD" stroke-width="1.5"/>
+
+  <!-- THE CRYSTAL PALACE -->
+  <!-- Left Emerald Wing -->
+  <rect x="118" y="176" width="54" height="122" rx="6" fill="url(#crystalBody)" stroke="#BAE6FD" stroke-width="2.5"/>
+  <polygon points="110,178 145,104 180,178" fill="url(#spireEmerald)" stroke="#D1FAE5" stroke-width="2.5"/>
+  <rect x="136" y="204" width="18" height="32" rx="9" fill="#0F172A" stroke="#7DD3FC" stroke-width="1.8"/>
+  <!-- Small Emerald Gem on Left Spire -->
+  <polygon points="145,80 154,90 154,100 145,108 136,100 136,90" fill="#4ADE80" stroke="#ECFDF5" stroke-width="1.5"/>
+
+  <!-- Right Ruby Wing -->
+  <rect x="328" y="176" width="54" height="122" rx="6" fill="url(#crystalBody)" stroke="#BAE6FD" stroke-width="2.5"/>
+  <polygon points="320,178 355,104 390,178" fill="url(#spireRuby)" stroke="#FFE4E6" stroke-width="2.5"/>
+  <rect x="346" y="204" width="18" height="32" rx="9" fill="#0F172A" stroke="#7DD3FC" stroke-width="1.8"/>
+  <!-- Small Ruby Gem on Right Spire -->
+  <polygon points="355,80 364,92 355,106 346,92" fill="#FB7185" stroke="#FFE4E6" stroke-width="1.5"/>
+
+  <!-- Central Crystal Keep -->
+  <rect x="168" y="142" width="164" height="162" rx="10" fill="url(#crystalCore)" stroke="#E9D5FF" stroke-width="3"/>
+  <!-- Faceted Wall Reflections -->
+  <polygon points="168,142 250,142 210,304 168,304" fill="#FFFFFF" opacity="0.12"/>
+  <!-- Crystal Turret Crown -->
+  <polygon points="172,142 186,118 200,142" fill="#7DD3FC" stroke="#E0F2FE" stroke-width="1.8"/>
+  <polygon points="204,142 218,118 232,142" fill="#FDE047" stroke="#FEF9C3" stroke-width="1.8"/>
+  <polygon points="268,142 282,118 296,142" fill="#FDE047" stroke="#FEF9C3" stroke-width="1.8"/>
+  <polygon points="300,142 314,118 328,142" fill="#7DD3FC" stroke="#E0F2FE" stroke-width="1.8"/>
+
+  <!-- Grand Central Diamond Spire -->
+  <rect x="220" y="96" width="60" height="54" rx="6" fill="url(#crystalBody)" stroke="#E0F2FE" stroke-width="2.5"/>
+  <polygon points="210,98 250,34 290,98" fill="url(#spireGold)" stroke="#FFFBEB" stroke-width="2.5"/>
+  <!-- Grand Faceted Diamond Finial -->
+  <polygon points="250,6 266,22 250,38 234,22" fill="#38BDF8" stroke="#E0F7FF" stroke-width="2"/>
+  <polygon points="250,6 250,22 234,22" fill="#E0F7FF" opacity="0.8"/>
+
+  <!-- Palace Rose Window & Arched Crystal Gate -->
+  <polygon points="250,108 263,121 250,134 237,121" fill="#FFE259" stroke="#FFFFFF" stroke-width="2"/>
+  <rect x="188" y="176" width="22" height="34" rx="11" fill="#7DD3FC" stroke="#FFFFFF" stroke-width="2"/>
+  <rect x="290" y="176" width="22" height="34" rx="11" fill="#7DD3FC" stroke="#FFFFFF" stroke-width="2"/>
+  <path d="M218 304 L218 242 A 32 32 0 0 1 282 242 L282 304 Z" fill="#1E1B4B" stroke="#FFE259" stroke-width="4"/>
+  <polygon points="250,226 260,242 250,258 240,242" fill="#C084FC" stroke="#F3E8FF" stroke-width="1.6"/>
+
+  <!-- Front Crystal Terrace & Garden -->
+  <path d="M0 302 Q125 274 250 302 Q375 274 500 302 L500 400 L0 400 Z" fill="url(#crystalHillFront)"/>
+
+  <!-- Glowing Crystal River -->
+  <path d="M226 302 Q250 348 184 400 L318 400 Q272 348 274 302 Z" fill="url(#waterfall)"/>
+  <path d="M244 316 Q248 350 220 388" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.7" fill="none"/>
+
+  <!-- Foreground Collectibles Showcase (5 Figurines as Crystal Pedestals) -->
+  <!-- 1. Blue Diamond -->
+  <polygon points="64,316 80,332 64,348 48,332" fill="#38BDF8" stroke="#E0F7FF" stroke-width="2"/>
+  <!-- 2. Gold Star -->
+  <polygon points="132,334 137,345 149,347 140,355 142,367 132,361 122,367 124,355 115,347 127,345" fill="#FFE259" stroke="#FFFBEB" stroke-width="1.8"/>
+  <!-- 3. Red Ruby -->
+  <polygon points="366,334 371,342 380,342 375,350 380,358 371,358 366,366 361,358 352,358 357,350 352,342 361,342" fill="#FB7185" stroke="#FFE4E6" stroke-width="1.8"/>
+  <!-- 4. Green Emerald -->
+  <polygon points="424,316 440,316 448,324 448,342 440,350 424,350 416,342 416,324" fill="#4ADE80" stroke="#ECFDF5" stroke-width="2"/>
+  <!-- 5. Purple Amethyst -->
+  <polygon points="250,354 263,361 267,374 258,386 250,390 242,386 233,374 237,361" fill="#C084FC" stroke="#FAF5FF" stroke-width="2"/>
+</svg>
