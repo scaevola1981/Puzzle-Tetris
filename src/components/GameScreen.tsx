@@ -747,8 +747,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           soundEngine.playObstacleBreak();
         }
 
-        // Classic mode 1-second praise flash for 2 / 3 / 4+ lines cleared at once
-        if (mode === 'classic' && result.totalLines >= 2) {
+        // Classic & Campaign (including Levels 21-40) 1-second praise flash for 2 / 3 / 4+ lines cleared at once
+        if ((mode === 'classic' || mode === 'campaign') && result.totalLines >= 2) {
           const praiseId = `prs_${beamNow}`;
           const tier =
             result.totalLines >= 4 ? 'fantastic' : result.totalLines === 3 ? 'superb' : 'bun';

@@ -1,9 +1,9 @@
 {
-  "version": "1.32.1",
+  "version": "1.32.2",
   "date": "2026-12-14",
-  "title": "Zbor & Colectare Animată pentru Figurine!",
+  "title": "Mesaje de Încurajare în Toată Campania!",
   "notes": [
-    "✨ Când spargi o linie cu figurine în Etapa 2, fiecare figurină se desprinde, zboară în arc până la contorul de sus cu explozie luminoasă și scade numărul la impact!",
-    "🎵 Sunet cristalin ascendent la aterizarea fiecărei figurine în panoul de colectare."
+    "🎉 Mesajele instant de 1 secundă („BUN!”, „SUPERB!”, „FANTASTIC!”) apar acum și în modul Campanie (inclusiv pe toate nivelele 21–40) când spargi 2, 3 sau 4+ linii deodată!",
+    "✨ Zbor animat al figurinelor către contorul de sus cu explozie luminoasă la impact."
   ]
 }
