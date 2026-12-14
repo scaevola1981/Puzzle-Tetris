@@ -285,6 +285,14 @@ class CandyAudioEngine {
     this.playTone(2400, 0.08, 'triangle', 0.1, 0.03, 1400);
   }
 
+  /** Crystalline ascending chime when a flying figurine lands in the top HUD */
+  public playFigurineCollect(stepIndex = 0) {
+    const notes = [1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093];
+    const freq = notes[stepIndex % notes.length];
+    this.playTone(freq, 0.11, 'sine', 0.13, 0, freq * 1.06);
+    this.playTone(freq * 1.5, 0.075, 'triangle', 0.045, 0.012);
+  }
+
   public playTrapSent() {
     this.playTone(320, 0.12, 'triangle', 0.15, 0, 880);
     this.playTone(880, 0.12, 'sine', 0.12, 0.1, 1180);

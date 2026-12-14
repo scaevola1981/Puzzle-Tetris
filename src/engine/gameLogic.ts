@@ -411,6 +411,7 @@ export function placePieceAndClear(
   let obstaclesCleared = 0;
   const clearedSet = new Set<string>();
   const clearedCellCoords: Array<{ r: number; c: number; color: CandyColor }> = [];
+  const clearedFigurines: Array<{ r: number; c: number; figurine: FigurineId }> = [];
 
   const markCell = (r: number, c: number) => {
     const key = `${r},${c}`;
@@ -423,6 +424,7 @@ export function placePieceAndClear(
     }
     if (cell.figurine) {
       figurineCounts[cell.figurine] += 1;
+      clearedFigurines.push({ r, c, figurine: cell.figurine });
     }
     if (cell.obstacle) {
       obstaclesCleared += 1;
@@ -466,6 +468,7 @@ export function placePieceAndClear(
     singleColorLines,
     colorCounts,
     figurineCounts,
+    clearedFigurines,
     obstaclesCleared,
     pointsEarned,
     hadColorExplosion,

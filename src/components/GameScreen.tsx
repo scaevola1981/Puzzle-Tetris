@@ -113,6 +113,23 @@ interface DragState {
   isTouch: boolean;
 }
 
+interface FlyingFigurine {
+  id: string;
+  figurine: FigurineId;
+  startX: number;
+  startY: number;
+  popX: number;
+  popY: number;
+  midX: number;
+  midY: number;
+  endX: number;
+  endY: number;
+  tiltDeg: number;
+  sizePx: number;
+  delayMs: number;
+  durationMs: number;
+}
+
 const TOUCH_LIFT_OFFSET_Y = 82;
 const MOUSE_LIFT_OFFSET_Y = 18;
 const DRAG_THRESHOLD_PX = 7;
@@ -232,6 +249,21 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const [figurineProgress, setFigurineProgress] = useState<Record<FigurineId, number>>(() =>
     createEmptyFigurineCounts()
   );
+  const [displayedFigurineProgress, setDisplayedFigurineProgress] = useState<
+    Record<FigurineId, number>
+  >(() => createEmptyFigurineCounts());
+  const [flyingFigurines, setFlyingFigurines] = useState<FlyingFigurine[]>([]);
+  const [hudArrivalBurst, setHudArrivalBurst] = useState<Partial<Record<FigurineId, number>>>({});
+  const [pendingVictory, setPendingVictory] = useState(false);
+  const figurineHudRefs = useRef<Partial<Record<FigurineId, HTMLDivElement | null>>>({});
+  const flightTimersRef = useRef<number[]>([]);
+  const clearFlightTimers = useCallback(() => {
+    for (const id of flightTimersRef.current) {
+      window.clearTimeout(id);
+    }
+    flightTimersRef.current = [];
+  }, []);
+  useEffect(() => () => clearFlightTimers(), [clearFlightTimers]);
   const [secondsLeft, setSecondsLeft] = useState<number | null>(
     mode === 'campaign' && campaignLevel?.limita_secunde ? campaignLevel.limita_secunde : null
   );
@@ -299,6 +331,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   // Re-initialize when campaignLevel changes (e.g. Next Level)
   useEffect(() => {
     if (mode === 'campaign' && campaignLevel) {
+      clearFlightTimers();
       initRng();
       const emptyFig = createEmptyFigurineCounts();
       setGrid(
@@ -322,6 +355,10 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       setLinesClearedSession(0);
       setGoalProgress(0);
       setFigurineProgress(emptyFig);
+      setDisplayedFigurineProgress(emptyFig);
+      setFlyingFigurines([]);
+      setHudArrivalBurst({});
+      setPendingVictory(false);
       setActiveBooster(null);
       setSecondsLeft(campaignLevel.limita_secunde ?? null);
       setIsPaused(false);
@@ -329,11 +366,19 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       setEndState('none');
       setEndReason('');
     }
-  }, [mode, campaignLevel, initRng]);
+  }, [mode, campaignLevel, initRng, clearFlightTimers]);
 
-  // Countdown timer for timed campaign levels (freezes while paused)
+  // Countdown timer for timed campaign levels (freezes while paused or awaiting victory flights)
   useEffect(() => {
-    if (mode !== 'campaign' || secondsLeft === null || endState !== 'none' || isPaused) return;
+    if (
+      mode !== 'campaign' ||
+      secondsLeft === null ||
+      endState !== 'none' ||
+      isPaused ||
+      pendingVictory
+    ) {
+      return;
+    }
     if (secondsLeft === 15) {
       voiceEngine.speak('pressure');
     }
@@ -524,7 +569,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
 
   // Reactive Game Over guard: catches board lockouts caused by incoming Multiplayer traps (Ice / Surprise Blocks)
   useEffect(() => {
-    if (endState !== 'none' || isPaused) return;
+    if (endState !== 'none' || isPaused || pendingVictory) return;
     if (isGameOver(grid, tray)) {
       soundEngine.playGameOver();
       voiceEngine.speak('gameover', { force: true });
@@ -850,9 +895,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         return updated;
       });
 
-      // Precompute updated figurine collection progress before refilling tray
+      // Precompute updated figurine collection progress & launch flying transport to top HUD
       let nextFigurineProgress = figurineProgress;
-      let figurinesCollectedThisMove = 0;
+      let maxArrivalMs = 0;
       if (
         mode === 'campaign' &&
         campaignLevel?.tip_provocare === 'colectare_figurine' &&
@@ -863,20 +908,92 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           const gained = result.figurineCounts[f] ?? 0;
           if (gained > 0) {
             updated[f] = (updated[f] ?? 0) + gained;
-            if ((campaignLevel.tinte_figurine[f] ?? 0) > 0) {
-              figurinesCollectedThisMove += gained;
-            }
           }
         }
         nextFigurineProgress = updated;
         setFigurineProgress(updated);
-        if (figurinesCollectedThisMove > 0) {
-          spawnPopup(
-            `💎 +${figurinesCollectedThisMove} ${figurinesCollectedThisMove === 1 ? 'Figurină' : 'Figurine'}!`,
-            'cyan',
-            50,
-            26
-          );
+
+        const targetGems = result.clearedFigurines.filter(
+          (item) => (campaignLevel.tinte_figurine?.[item.figurine] ?? 0) > 0
+        );
+
+        if (targetGems.length > 0) {
+          const boardRect = boardRef.current?.getBoundingClientRect();
+          const immediateCounts = createEmptyFigurineCounts();
+          const spawnedFlights: FlyingFigurine[] = [];
+          const nowTs = Date.now();
+          const durationMs = 580;
+
+          targetGems.forEach((item, idx) => {
+            const hudEl = figurineHudRefs.current[item.figurine];
+            if (!boardRect || !hudEl) {
+              immediateCounts[item.figurine] += 1;
+              return;
+            }
+
+            const gap = 4;
+            const innerLeft = boardRect.left + 5;
+            const innerTop = boardRect.top + 5;
+            const cellW = (boardRect.width - 10 - 7 * gap) / BOARD_SIZE;
+            const cellH = (boardRect.height - 10 - 7 * gap) / BOARD_SIZE;
+            const startX = innerLeft + item.c * (cellW + gap) + cellW / 2;
+            const startY = innerTop + item.r * (cellH + gap) + cellH / 2;
+
+            const hudRect = hudEl.getBoundingClientRect();
+            const endX = hudRect.left + hudRect.width / 2 - startX;
+            const endY = hudRect.top + hudRect.height / 2 - startY;
+
+            const delayMs = Math.min(idx * 55, 440);
+            const arrivalMs = delayMs + durationMs;
+            if (arrivalMs > maxArrivalMs) maxArrivalMs = arrivalMs;
+
+            const flightId = `fly_${nowTs}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+            spawnedFlights.push({
+              id: flightId,
+              figurine: item.figurine,
+              startX,
+              startY,
+              popX: endX * 0.08 + (item.c - 3.5) * 7,
+              popY: 18 + (item.r - 3.5) * 3,
+              midX: endX * 0.56 + (item.c < 4 ? -18 : 18),
+              midY: endY * 0.45 - 24,
+              endX,
+              endY,
+              tiltDeg: (item.c - 3.5) * 4,
+              sizePx: Math.max(26, Math.round(cellW * 0.88)),
+              delayMs,
+              durationMs,
+            });
+
+            const timerId = window.setTimeout(() => {
+              soundEngine.playFigurineCollect(idx);
+              setDisplayedFigurineProgress((prev) => ({
+                ...prev,
+                [item.figurine]: (prev[item.figurine] ?? 0) + 1,
+              }));
+              setHudArrivalBurst((prev) => ({
+                ...prev,
+                [item.figurine]: (prev[item.figurine] ?? 0) + 1,
+              }));
+              setFlyingFigurines((prev) => prev.filter((f) => f.id !== flightId));
+            }, arrivalMs);
+            flightTimersRef.current.push(timerId);
+          });
+
+          const hasImmediate = FIGURINE_IDS.some((f) => immediateCounts[f] > 0);
+          if (hasImmediate) {
+            setDisplayedFigurineProgress((prev) => {
+              const nextDisp = { ...prev };
+              for (const f of FIGURINE_IDS) {
+                nextDisp[f] = (nextDisp[f] ?? 0) + immediateCounts[f];
+              }
+              return nextDisp;
+            });
+          }
+
+          if (spawnedFlights.length > 0) {
+            setFlyingFigurines((prev) => [...prev, ...spawnedFlights]);
+          }
         }
       }
 
@@ -953,10 +1070,6 @@ export const GameScreen: React.FC<GameScreenProps> = ({
             setVictoryBoosterText(null);
           }
 
-          soundEngine.playVictory();
-          voiceEngine.speak('victory', { force: true });
-          setEndState('victory');
-          setEndReason(`Ai deblocat artefactul „${campaignLevel.nume_artefact}”!`);
           onUpdateProfile((prev) => {
             const existing = prev.campaignProgress[campaignLevel.nivel];
             return {
@@ -976,6 +1089,24 @@ export const GameScreen: React.FC<GameScreenProps> = ({
               },
             };
           });
+
+          const artifactReason = `Ai deblocat artefactul „${campaignLevel.nume_artefact}”!`;
+          if (maxArrivalMs > 0) {
+            setPendingVictory(true);
+            const winTimerId = window.setTimeout(() => {
+              setPendingVictory(false);
+              soundEngine.playVictory();
+              voiceEngine.speak('victory', { force: true });
+              setEndState('victory');
+              setEndReason(artifactReason);
+            }, maxArrivalMs + 220);
+            flightTimersRef.current.push(winTimerId);
+          } else {
+            soundEngine.playVictory();
+            voiceEngine.speak('victory', { force: true });
+            setEndState('victory');
+            setEndReason(artifactReason);
+          }
           return;
         }
 
@@ -1044,7 +1175,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const handleTrayPointerDown = (e: React.PointerEvent, index: number) => {
     soundEngine.unlock();
     voiceEngine.unlock();
-    if (endState !== 'none' || isPaused) return;
+    if (endState !== 'none' || isPaused || pendingVictory) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     const piece = tray[index];
     if (!piece) return;
@@ -1110,6 +1241,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
 
   const handleRestart = () => {
     soundEngine.playClick();
+    clearFlightTimers();
     initRng();
     const emptyFig = createEmptyFigurineCounts();
     setGrid(
@@ -1137,6 +1269,10 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     setLinesClearedSession(0);
     setGoalProgress(0);
     setFigurineProgress(emptyFig);
+    setDisplayedFigurineProgress(emptyFig);
+    setFlyingFigurines([]);
+    setHudArrivalBurst({});
+    setPendingVictory(false);
     setActiveBooster(null);
     setSecondsLeft(mode === 'campaign' && campaignLevel?.limita_secunde ? campaignLevel.limita_secunde : null);
     setIsPaused(false);
@@ -1613,17 +1749,30 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           <div className="candy-card figurine-hud-bar" aria-label="Obiective figurine">
             {FIGURINE_IDS.filter((f) => (campaignLevel.tinte_figurine?.[f] ?? 0) > 0).map((f) => {
               const target = campaignLevel.tinte_figurine?.[f] ?? 0;
-              const collected = figurineProgress[f] ?? 0;
+              const collected = displayedFigurineProgress[f] ?? 0;
               const remaining = Math.max(0, target - collected);
               const done = remaining === 0;
+              const burstSeq = hudArrivalBurst[f] ?? 0;
               return (
                 <div
                   key={f}
                   className={`figurine-hud-item ${done ? 'done' : ''}`}
                   title={`${FIGURINE_META[f].labelRo}: ${collected}/${target}`}
                 >
-                  <div style={{ width: 26, height: 26 }}>
-                    <FigurineIcon id={f} />
+                  <div
+                    ref={(el) => {
+                      figurineHudRefs.current[f] = el;
+                    }}
+                    className="figurine-hud-icon-wrap"
+                  >
+                    {burstSeq > 0 && <span key={`burst-${burstSeq}`} className="figurine-hud-burst" />}
+                    <div
+                      key={`icon-${burstSeq}`}
+                      className={burstSeq > 0 ? 'figurine-hud-icon-bounce' : undefined}
+                      style={{ width: '100%', height: '100%', position: 'relative', zIndex: 1 }}
+                    >
+                      <FigurineIcon id={f} />
+                    </div>
                   </div>
                   <div key={remaining} className="figurine-hud-count figurine-count-pop">
                     {done ? '✓' : remaining}
@@ -2175,6 +2324,37 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           }}
         >
           <PiecePreview piece={drag.piece} cellSize={boardCellPx} gap={4} />
+        </div>
+      )}
+
+      {/* Flying Figurines Transport Layer (cleared line -> top HUD) */}
+      {flyingFigurines.length > 0 && (
+        <div className="flying-figurines-layer" aria-hidden="true">
+          {flyingFigurines.map((fly) => (
+            <div
+              key={fly.id}
+              className="flying-figurine"
+              style={
+                {
+                  left: fly.startX,
+                  top: fly.startY,
+                  width: fly.sizePx,
+                  height: fly.sizePx,
+                  animationDelay: `${fly.delayMs}ms`,
+                  animationDuration: `${fly.durationMs}ms`,
+                  '--pop-x': `${fly.popX}px`,
+                  '--pop-y': `${fly.popY}px`,
+                  '--mid-x': `${fly.midX}px`,
+                  '--mid-y': `${fly.midY}px`,
+                  '--end-x': `${fly.endX}px`,
+                  '--end-y': `${fly.endY}px`,
+                  '--tilt': `${fly.tiltDeg}deg`,
+                } as React.CSSProperties
+              }
+            >
+              <FigurineIcon id={fly.figurine} />
+            </div>
+          ))}
         </div>
       )}
 

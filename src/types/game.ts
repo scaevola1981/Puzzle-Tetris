@@ -105,6 +105,7 @@ export interface ClearResult {
   singleColorLines: CandyColor[];
   colorCounts: Record<CandyColor, number>;
   figurineCounts: Record<FigurineId, number>;
+  clearedFigurines: Array<{ r: number; c: number; figurine: FigurineId }>;
   obstaclesCleared: number;
   pointsEarned: number;
   hadColorExplosion: boolean;
