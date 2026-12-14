@@ -62,10 +62,10 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 32 — Etapa 2 Campanie („Palatul Cristalelor”, Nivelele 21–40), Figurine 3D Animate & Mesaje de Încurajare (`v1.32.2`)
+### Iterația 32 — Etapa 2 Campanie („Palatul Cristalelor”, Nivelele 21–40), Figurine 3D Animate & Mesaje de Încurajare (`v1.32.3`)
 - Adăugate **20 de nivele noi (21–40)** în Campanie cu **5 figurine 3D vectoriale** (Diamant, Stea, Rubin, Smarald, Ametist), progresie crescătoare de dificultate (1 → 5 figurine, mutări, cronometru, obstacole), deblocare strictă după nivelele 1–20 și al doilea tablou-puzzle **„Palatul Cristalelor”** (`v1.32.0`).
 - Adăugată **animația de transport în arc** a figurinelor din liniile sparte către contorul din HUD cu efect starburst și sunet cristalin la impact (`v1.32.1`).
-- Extinse **mesajele instant de încurajare** de 1 secundă (**`BUN!`** — 2 linii, **`SUPERB!`** — 3 linii, **`FANTASTIC!`** — 4+ linii) și în **modul Campanie** (inclusiv pe toate nivelele 21–40) (`v1.32.2`).
+- Extinse **mesajele instant de încurajare** de 1 secundă (**`BUN!`** — 1–2 linii, **`SUPERB!`** — 3 linii, **`FANTASTIC!`** — 4+ linii) și în **modul Campanie** (inclusiv pe toate nivelele 21–40) (`v1.32.3`).
 
 ### Iterația 31 — Cod Scurt din 4 Cifre & Trimitere Directă a Scorului pe WhatsApp în Provocare Asincronă (`v1.31.0`)
 - La finalul unei runde din **Provocare Asincronă**, jocul generează automat un **cod scurt din 4 cifre** (salvat în Firebase + fallback local) care păstrează exact același `seed` (aceeași tablă și exact aceeași secvență de piese) și scorul țintă.

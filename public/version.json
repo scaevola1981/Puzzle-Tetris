@@ -1,9 +1,8 @@
 {
-  "version": "1.32.2",
+  "version": "1.32.3",
   "date": "2026-12-14",
-  "title": "Mesaje de Încurajare în Toată Campania!",
+  "title": "Mesaje de Încurajare la Fiecare Linie!",
   "notes": [
-    "🎉 Mesajele instant de 1 secundă („BUN!”, „SUPERB!”, „FANTASTIC!”) apar acum și în modul Campanie (inclusiv pe toate nivelele 21–40) când spargi 2, 3 sau 4+ linii deodată!",
-    "✨ Zbor animat al figurinelor către contorul de sus cu explozie luminoasă la impact."
+    "🎉 Mesajul „BUN!” apare acum chiar și la o singură linie spartă (1–2 linii: „BUN!”, 3 linii: „SUPERB!”, 4+ linii: „FANTASTIC!”) atât în Joc Clasic, cât și în Campanie (inclusiv nivelele 21–40)."
   ]
 }
