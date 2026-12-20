@@ -1,5 +1,6 @@
 import { CandyColor } from '../types/game';
 import { CANDY_COLORS } from './gameLogic';
+import { Match3ObstaclePlacement, Match3ObstacleType } from './match3Levels';
 
 export const MATCH3_SIZE = 8;
 
@@ -9,6 +10,8 @@ export interface Match3Cell {
   id: string;
   color: CandyColor;
   special: Match3Special;
+  /** Optional Candy Crush obstacle: 'ice' freezes a candy in place; 'caramel' is a solid blocker */
+  obstacle?: Match3ObstacleType;
   /** Number of rows dropped in the latest gravity step (for smooth fall animation) */
   fallDistance?: number;
   /** Newly spawned special candy highlight */
@@ -25,6 +28,8 @@ export interface Match3Pos {
 export interface Match3MatchResult {
   /** All coordinates cleared by matches + triggered specials */
   cleared: Match3Pos[];
+  /** Adjacent caramel blockers shattered by this match */
+  shatteredCaramel: Match3Pos[];
   /** New special candies to spawn at anchor positions */
   spawnedSpecials: Array<{ r: number; c: number; color: CandyColor; special: Match3Special }>;
   /** Striped row/col beams triggered for visual VFX */
@@ -45,37 +50,77 @@ export function randomCandyColor(): CandyColor {
   return CANDY_COLORS[Math.floor(Math.random() * CANDY_COLORS.length)];
 }
 
-export function cloneMatch3Board(board: Match3Board): Match3Board {
-  return board.map((row) => row.map((cell) => (cell ? { ...cell, fallDistance: 0, justCreatedSpecial: false } : null)));
+export function canSwapCell(cell: Match3Cell | null): boolean {
+  return Boolean(cell && !cell.obstacle);
 }
 
-/** Creates an 8x8 Match-3 board with ZERO initial 3-in-a-row matches and at least 1 valid move */
-export function createInitialMatch3Board(): Match3Board {
-  for (let attempt = 0; attempt < 25; attempt++) {
+export function cloneMatch3Board(board: Match3Board): Match3Board {
+  return board.map((row) =>
+    row.map((cell) => (cell ? { ...cell, fallDistance: 0, justCreatedSpecial: false } : null))
+  );
+}
+
+/** Creates an 8x8 Match-3 board with optional Ice & Caramel obstacles, ZERO initial matches, and >=1 valid move */
+export function createInitialMatch3Board(
+  obstacles: Match3ObstaclePlacement[] = []
+): Match3Board {
+  const obstacleMap = new Map<string, Match3ObstacleType>();
+  for (const o of obstacles) {
+    if (o.r >= 0 && o.r < MATCH3_SIZE && o.c >= 0 && o.c < MATCH3_SIZE) {
+      obstacleMap.set(`${o.r},${o.c}`, o.type);
+    }
+  }
+
+  for (let attempt = 0; attempt < 40; attempt++) {
     const board: Match3Board = Array.from({ length: MATCH3_SIZE }, () =>
       Array.from({ length: MATCH3_SIZE }, () => null)
     );
 
     for (let r = 0; r < MATCH3_SIZE; r++) {
       for (let c = 0; c < MATCH3_SIZE; c++) {
+        const obsType = obstacleMap.get(`${r},${c}`);
+        if (obsType === 'caramel') {
+          board[r][c] = {
+            id: nextCellId(),
+            color: 'galben',
+            special: 'none',
+            obstacle: 'caramel',
+          };
+          continue;
+        }
+
         const forbidden = new Set<CandyColor>();
+        const left1 = c >= 1 ? board[r][c - 1] : null;
+        const left2 = c >= 2 ? board[r][c - 2] : null;
         if (
-          c >= 2 &&
-          board[r][c - 1]?.color &&
-          board[r][c - 1]?.color === board[r][c - 2]?.color
+          left1 &&
+          left2 &&
+          left1.obstacle !== 'caramel' &&
+          left2.obstacle !== 'caramel' &&
+          left1.color === left2.color
         ) {
-          forbidden.add(board[r][c - 1]!.color);
+          forbidden.add(left1.color);
         }
+        const up1 = r >= 1 ? board[r - 1][c] : null;
+        const up2 = r >= 2 ? board[r - 2][c] : null;
         if (
-          r >= 2 &&
-          board[r - 1][c]?.color &&
-          board[r - 1][c]?.color === board[r - 2][c]?.color
+          up1 &&
+          up2 &&
+          up1.obstacle !== 'caramel' &&
+          up2.obstacle !== 'caramel' &&
+          up1.color === up2.color
         ) {
-          forbidden.add(board[r - 1][c]!.color);
+          forbidden.add(up1.color);
         }
+
         const choices = CANDY_COLORS.filter((col) => !forbidden.has(col));
         const color = choices[Math.floor(Math.random() * choices.length)];
-        board[r][c] = { id: nextCellId(), color, special: 'none' };
+        board[r][c] = {
+          id: nextCellId(),
+          color,
+          special: 'none',
+          ...(obsType === 'ice' ? { obstacle: 'ice' as const } : {}),
+        };
       }
     }
 
@@ -85,14 +130,17 @@ export function createInitialMatch3Board(): Match3Board {
   }
 
   // Fallback
-  const fallback: Match3Board = Array.from({ length: MATCH3_SIZE }, () =>
-    Array.from({ length: MATCH3_SIZE }, () => ({
-      id: nextCellId(),
-      color: randomCandyColor(),
-      special: 'none',
-    }))
+  return Array.from({ length: MATCH3_SIZE }, (_, r) =>
+    Array.from({ length: MATCH3_SIZE }, (_, c) => {
+      const obsType = obstacleMap.get(`${r},${c}`);
+      return {
+        id: nextCellId(),
+        color: randomCandyColor(),
+        special: 'none',
+        ...(obsType ? { obstacle: obsType } : {}),
+      };
+    })
   );
-  return fallback;
 }
 
 export function areAdjacent(a: Match3Pos, b: Match3Pos): boolean {
@@ -107,6 +155,27 @@ export function swapCells(board: Match3Board, a: Match3Pos, b: Match3Pos): Match
   return next;
 }
 
+function collectAdjacentCaramel(board: Match3Board, cleared: Match3Pos[]): Match3Pos[] {
+  const found = new Map<string, Match3Pos>();
+  const dirs = [
+    [-1, 0],
+    [1, 0],
+    [0, -1],
+    [0, 1],
+  ];
+  for (const pos of cleared) {
+    for (const [dr, dc] of dirs) {
+      const nr = pos.r + dr;
+      const nc = pos.c + dc;
+      if (nr < 0 || nr >= MATCH3_SIZE || nc < 0 || nc >= MATCH3_SIZE) continue;
+      if (board[nr][nc]?.obstacle === 'caramel') {
+        found.set(`${nr},${nc}`, { r: nr, c: nc });
+      }
+    }
+  }
+  return Array.from(found.values());
+}
+
 /** Handles swapping two special candies or a Color Bomb + any candy directly */
 export function resolveSpecialSwap(
   board: Match3Board,
@@ -115,14 +184,14 @@ export function resolveSpecialSwap(
 ): Match3MatchResult | null {
   const cellA = board[a.r][a.c];
   const cellB = board[b.r][b.c];
-  if (!cellA || !cellB) return null;
+  if (!canSwapCell(cellA) || !canSwapCell(cellB) || !cellA || !cellB) return null;
 
   const isColorBombA = cellA.special === 'color_bomb';
   const isColorBombB = cellB.special === 'color_bomb';
   const isSpecialA = cellA.special !== 'none';
   const isSpecialB = cellB.special !== 'none';
 
-  // Color Bomb + Color Bomb -> clear ENTIRE board!
+  // Color Bomb + Color Bomb -> clear ENTIRE board (including obstacles)!
   if (isColorBombA && isColorBombB) {
     const cleared: Match3Pos[] = [];
     for (let r = 0; r < MATCH3_SIZE; r++) {
@@ -132,6 +201,7 @@ export function resolveSpecialSwap(
     }
     return {
       cleared,
+      shatteredCaramel: [],
       spawnedSpecials: [],
       beams: [
         { axis: 'row', index: a.r, color: 'galben' },
@@ -154,19 +224,24 @@ export function resolveSpecialSwap(
     for (let r = 0; r < MATCH3_SIZE; r++) {
       for (let c = 0; c < MATCH3_SIZE; c++) {
         const cell = board[r][c];
-        if (cell && cell.color === targetColor) {
+        if (cell && cell.obstacle !== 'caramel' && cell.color === targetColor) {
           clearedMap.set(`${r},${c}`, { r, c });
           if (targetCell.special === 'striped_h' || targetCell.special === 'striped_v') {
-            beams.push({ axis: r % 2 === 0 ? 'row' : 'col', index: r % 2 === 0 ? r : c, color: targetColor });
+            beams.push({
+              axis: r % 2 === 0 ? 'row' : 'col',
+              index: r % 2 === 0 ? r : c,
+              color: targetColor,
+            });
           }
         }
       }
     }
 
-    // Trigger any specials caught in the blast
     const expanded = expandTriggeredSpecials(board, clearedMap, beams);
+    const clearedList = Array.from(expanded.values());
     return {
-      cleared: Array.from(expanded.values()),
+      cleared: clearedList,
+      shatteredCaramel: collectAdjacentCaramel(board, clearedList),
       spawnedSpecials: [],
       beams,
       matchGroups: 2,
@@ -174,14 +249,13 @@ export function resolveSpecialSwap(
     };
   }
 
-  // Two non-color-bomb specials swapped together (Striped + Striped, Striped + Wrapped, Wrapped + Wrapped)
+  // Two non-color-bomb specials swapped together
   if (isSpecialA && isSpecialB) {
     const clearedMap = new Map<string, Match3Pos>();
     const beams: Match3MatchResult['beams'] = [];
     const hasWrapped = cellA.special === 'wrapped' || cellB.special === 'wrapped';
 
     if (hasWrapped) {
-      // Big 3-row + 3-col cross or 5x5 blast!
       for (let dr = -1; dr <= 1; dr++) {
         const rr = b.r + dr;
         if (rr >= 0 && rr < MATCH3_SIZE) {
@@ -197,7 +271,6 @@ export function resolveSpecialSwap(
         }
       }
     } else {
-      // Striped + Striped -> full cross (row + col)
       beams.push({ axis: 'row', index: b.r, color: cellB.color });
       beams.push({ axis: 'col', index: b.c, color: cellA.color });
       for (let c = 0; c < MATCH3_SIZE; c++) clearedMap.set(`${b.r},${c}`, { r: b.r, c });
@@ -205,8 +278,10 @@ export function resolveSpecialSwap(
     }
 
     const expanded = expandTriggeredSpecials(board, clearedMap, beams);
+    const clearedList = Array.from(expanded.values());
     return {
-      cleared: Array.from(expanded.values()),
+      cleared: clearedList,
+      shatteredCaramel: collectAdjacentCaramel(board, clearedList),
       spawnedSpecials: [],
       beams,
       matchGroups: 2,
@@ -261,7 +336,9 @@ function expandTriggeredSpecials(
       const targetColor = randomCandyColor();
       for (let r = 0; r < MATCH3_SIZE; r++) {
         for (let c = 0; c < MATCH3_SIZE; c++) {
-          if (board[r][c]?.color === targetColor) addCell(r, c);
+          if (board[r][c]?.obstacle !== 'caramel' && board[r][c]?.color === targetColor) {
+            addCell(r, c);
+          }
         }
       }
     }
@@ -281,6 +358,9 @@ export function findMatches(
     cells: Match3Pos[];
   }
 
+  const isMatchable = (cell: Match3Cell | null): cell is Match3Cell =>
+    Boolean(cell && cell.obstacle !== 'caramel' && cell.special !== 'color_bomb');
+
   const runs: Run[] = [];
 
   // Horizontal runs
@@ -288,18 +368,13 @@ export function findMatches(
     let c = 0;
     while (c < MATCH3_SIZE) {
       const cell = board[r][c];
-      if (!cell || cell.special === 'color_bomb') {
+      if (!isMatchable(cell)) {
         c++;
         continue;
       }
       const color = cell.color;
       let end = c + 1;
-      while (
-        end < MATCH3_SIZE &&
-        board[r][end] &&
-        board[r][end]!.special !== 'color_bomb' &&
-        board[r][end]!.color === color
-      ) {
+      while (end < MATCH3_SIZE && isMatchable(board[r][end]) && board[r][end]!.color === color) {
         end++;
       }
       if (end - c >= 3) {
@@ -316,18 +391,13 @@ export function findMatches(
     let r = 0;
     while (r < MATCH3_SIZE) {
       const cell = board[r][c];
-      if (!cell || cell.special === 'color_bomb') {
+      if (!isMatchable(cell)) {
         r++;
         continue;
       }
       const color = cell.color;
       let end = r + 1;
-      while (
-        end < MATCH3_SIZE &&
-        board[end][c] &&
-        board[end][c]!.special !== 'color_bomb' &&
-        board[end][c]!.color === color
-      ) {
+      while (end < MATCH3_SIZE && isMatchable(board[end][c]) && board[end][c]!.color === color) {
         end++;
       }
       if (end - r >= 3) {
@@ -341,7 +411,6 @@ export function findMatches(
 
   if (runs.length === 0) return null;
 
-  // Group intersecting runs of the same color (to detect L / T shapes cleanly)
   const visited = new Array(runs.length).fill(false);
   const clearedMap = new Map<string, Match3Pos>();
   const spawnedSpecials: Match3MatchResult['spawnedSpecials'] = [];
@@ -360,7 +429,6 @@ export function findMatches(
     const groupCells = new Map<string, Match3Pos>();
     runs[i].cells.forEach((p) => groupCells.set(`${p.r},${p.c}`, p));
 
-    // BFS merge overlapping runs of same color
     let changed = true;
     while (changed) {
       changed = false;
@@ -405,11 +473,12 @@ export function findMatches(
     }
   }
 
-  // Trigger any existing specials that were inside the matched cells
   expandTriggeredSpecials(board, clearedMap, beams);
+  const clearedList = Array.from(clearedMap.values());
 
   return {
-    cleared: Array.from(clearedMap.values()),
+    cleared: clearedList,
+    shatteredCaramel: collectAdjacentCaramel(board, clearedList),
     spawnedSpecials,
     beams,
     matchGroups,
@@ -417,7 +486,7 @@ export function findMatches(
   };
 }
 
-/** Clears matched cells, spawns newly created specials, applies gravity and refills from top */
+/** Clears matched cells + shattered caramel, spawns specials, applies gravity around anchored obstacles */
 export function applyClearAndGravity(
   board: Match3Board,
   match: Match3MatchResult
@@ -426,6 +495,11 @@ export function applyClearAndGravity(
 
   for (const pos of match.cleared) {
     next[pos.r][pos.c] = null;
+  }
+  for (const pos of match.shatteredCaramel) {
+    if (next[pos.r][pos.c]?.obstacle === 'caramel') {
+      next[pos.r][pos.c] = null;
+    }
   }
 
   for (const sp of match.spawnedSpecials) {
@@ -438,40 +512,43 @@ export function applyClearAndGravity(
     };
   }
 
-  // Gravity per column + refill new candies from top
+  // Gravity per column respecting fixed obstacles (caramel & ice stay anchored in place)
   for (let c = 0; c < MATCH3_SIZE; c++) {
-    let writeRow = MATCH3_SIZE - 1;
+    const movableIndices: number[] = [];
+    const movableCells: Match3Cell[] = [];
+
     for (let r = MATCH3_SIZE - 1; r >= 0; r--) {
       const cell = next[r][c];
-      if (cell) {
-        if (writeRow !== r) {
-          next[writeRow][c] = { ...cell, fallDistance: writeRow - r };
-          next[r][c] = null;
-        }
-        writeRow--;
-      }
+      if (cell?.obstacle) continue;
+      movableIndices.push(r);
+      if (cell) movableCells.push(cell);
     }
 
-    const missingCount = writeRow + 1;
-    for (let r = writeRow; r >= 0; r--) {
-      next[r][c] = {
-        id: nextCellId(),
-        color: randomCandyColor(),
-        special: 'none',
-        fallDistance: missingCount,
-      };
+    let cellPtr = 0;
+    for (const targetRow of movableIndices) {
+      if (cellPtr < movableCells.length) {
+        const srcCell = movableCells[cellPtr++];
+        next[targetRow][c] = { ...srcCell, fallDistance: 1 };
+      } else {
+        next[targetRow][c] = {
+          id: nextCellId(),
+          color: randomCandyColor(),
+          special: 'none',
+          fallDistance: 2,
+        };
+      }
     }
   }
 
   return next;
 }
 
-/** Finds any valid swap on the board (for Hints and deadlock detection) */
+/** Finds any valid swap between two movable candies (for Hints and deadlock detection) */
 export function findHintMove(board: Match3Board): [Match3Pos, Match3Pos] | null {
   for (let r = 0; r < MATCH3_SIZE; r++) {
     for (let c = 0; c < MATCH3_SIZE; c++) {
       const curr = board[r][c];
-      if (!curr) continue;
+      if (!canSwapCell(curr) || !curr) continue;
       const neighbors: Match3Pos[] = [
         { r, c: c + 1 },
         { r: r + 1, c },
@@ -479,7 +556,7 @@ export function findHintMove(board: Match3Board): [Match3Pos, Match3Pos] | null 
       for (const nb of neighbors) {
         if (nb.r >= MATCH3_SIZE || nb.c >= MATCH3_SIZE) continue;
         const other = board[nb.r][nb.c];
-        if (!other) continue;
+        if (!canSwapCell(other) || !other) continue;
         if (
           curr.special === 'color_bomb' ||
           other.special === 'color_bomb' ||
@@ -498,18 +575,19 @@ export function findHintMove(board: Match3Board): [Match3Pos, Match3Pos] | null 
   return null;
 }
 
-/** Shuffles regular candies when no valid move remains */
+/** Shuffles only regular movable candies (leaving obstacles & specials in place) */
 export function shuffleMatch3Board(board: Match3Board): Match3Board {
   const flatColors: CandyColor[] = [];
   for (let r = 0; r < MATCH3_SIZE; r++) {
     for (let c = 0; c < MATCH3_SIZE; c++) {
-      if (board[r][c] && board[r][c]!.special === 'none') {
-        flatColors.push(board[r][c]!.color);
+      const cell = board[r][c];
+      if (cell && !cell.obstacle && cell.special === 'none') {
+        flatColors.push(cell.color);
       }
     }
   }
 
-  for (let attempt = 0; attempt < 20; attempt++) {
+  for (let attempt = 0; attempt < 25; attempt++) {
     for (let i = flatColors.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [flatColors[i], flatColors[j]] = [flatColors[j], flatColors[i]];
@@ -518,9 +596,10 @@ export function shuffleMatch3Board(board: Match3Board): Match3Board {
     let idx = 0;
     for (let r = 0; r < MATCH3_SIZE; r++) {
       for (let c = 0; c < MATCH3_SIZE; c++) {
-        if (next[r][c] && next[r][c]!.special === 'none') {
+        const cell = next[r][c];
+        if (cell && !cell.obstacle && cell.special === 'none') {
           next[r][c] = {
-            ...next[r][c]!,
+            ...cell,
             color: flatColors[idx++],
             fallDistance: 1,
           };

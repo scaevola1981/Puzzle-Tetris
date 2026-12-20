@@ -367,7 +367,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               background: 'rgba(0,0,0,0.22)',
             }}
           >
-            Match-3 🍬
+            20 Nivele 🍬
           </span>
         </button>
 

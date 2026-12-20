@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  Clock,
   Lightbulb,
+  Lock,
+  Move,
   RotateCcw,
   Sparkles,
   Star,
@@ -12,6 +15,13 @@ import {
 import { CandyColor, FigurineId, FloatingPopup, PlayerProfile } from '../types/game';
 import { COLOR_HEX, FIGURINE_IDS, createEmptyFigurineCounts } from '../engine/gameLogic';
 import {
+  MATCH3_LEVELS,
+  Match3LevelDef,
+  Match3LevelProgress,
+  loadMatch3Progress,
+  saveMatch3Progress,
+} from '../engine/match3Levels';
+import {
   MATCH3_SIZE,
   Match3Board,
   Match3Cell,
@@ -19,6 +29,7 @@ import {
   Match3Pos,
   applyClearAndGravity,
   areAdjacent,
+  canSwapCell,
   createInitialMatch3Board,
   findHintMove,
   findMatches,
@@ -32,8 +43,6 @@ import { CandyModal } from './CandyModal';
 import { VictoryConfetti } from './VictoryConfetti';
 import { FIGURINE_META, FigurineIcon } from './FigurineIcon';
 
-const MATCH3_BEST_KEY = 'bomboane_bloc_match3_best_v1';
-
 const COLOR_TO_FIGURINE: Record<CandyColor, FigurineId> = {
   albastru: 'diamant',
   galben: 'stea',
@@ -41,23 +50,6 @@ const COLOR_TO_FIGURINE: Record<CandyColor, FigurineId> = {
   verde: 'smarald',
   mov: 'ametist',
 };
-
-function loadMatch3Best(): number {
-  try {
-    const raw = localStorage.getItem(MATCH3_BEST_KEY);
-    return raw ? Math.max(0, Number.parseInt(raw, 10) || 0) : 0;
-  } catch {
-    return 0;
-  }
-}
-
-function saveMatch3Best(score: number) {
-  try {
-    localStorage.setItem(MATCH3_BEST_KEY, String(score));
-  } catch {
-    // ignore
-  }
-}
 
 interface Match3ScreenProps {
   profile: PlayerProfile;
@@ -90,42 +82,19 @@ interface FlyingMatch3Figurine {
   delayMs: number;
 }
 
-interface Match3LevelConfig {
-  moves: number;
-  targets: Partial<Record<FigurineId, number>>;
-  starThresholds: [number, number, number];
-}
-
-const LEVEL_FIGURINE_SETS: FigurineId[][] = [
-  ['diamant', 'rubin'],
-  ['stea', 'smarald'],
-  ['diamant', 'stea', 'ametist'],
-  ['rubin', 'smarald', 'ametist'],
-  ['diamant', 'stea', 'rubin', 'smarald'],
-];
-
-function getLevelConfig(level: number): Match3LevelConfig {
-  const set = LEVEL_FIGURINE_SETS[(level - 1) % LEVEL_FIGURINE_SETS.length];
-  const baseQty = 10 + Math.min(14, (level - 1) * 2);
-  const targets: Partial<Record<FigurineId, number>> = {};
-  set.forEach((f, idx) => {
-    targets[f] = baseQty + (idx % 2 === 0 ? 0 : 2);
-  });
-  const totalNeeded = Object.values(targets).reduce((s, n) => s + (n ?? 0), 0);
-  const moves = Math.max(16, Math.min(28, Math.round(16 + totalNeeded * 0.25)));
-  const s1 = totalNeeded * 50;
-  return {
-    moves,
-    targets,
-    starThresholds: [s1, Math.round(s1 * 1.45), Math.round(s1 * 1.95)],
-  };
-}
-
-/** Distinct Candy Crush-style glossy piece glyph + optional target figurine badge */
+/** Distinct Candy Crush-style glossy piece glyph + Ice/Caramel obstacles + target figurine badge */
 const Match3CandyGlyph: React.FC<{ cell: Match3Cell; targetFigurine?: FigurineId | null }> = ({
   cell,
   targetFigurine,
 }) => {
+  if (cell.obstacle === 'caramel') {
+    return (
+      <div className="m3-caramel-block" aria-label="Obstacol Caramel">
+        <span>🍯</span>
+      </div>
+    );
+  }
+
   if (cell.special === 'color_bomb') {
     return (
       <div className="m3-color-bomb" aria-label="Bomboană Curcubeu">
@@ -135,6 +104,7 @@ const Match3CandyGlyph: React.FC<{ cell: Match3Cell; targetFigurine?: FigurineId
         <span className="m3-cb-dot d4" />
         <span className="m3-cb-dot d5" />
         <span className="m3-cb-dot d6" />
+        {cell.obstacle === 'ice' && <span className="m3-ice-overlay" aria-hidden="true">❄️</span>}
       </div>
     );
   }
@@ -167,6 +137,15 @@ const Match3CandyGlyph: React.FC<{ cell: Match3Cell; targetFigurine?: FigurineId
           <FigurineIcon id={targetFigurine} />
         </span>
       )}
+      {cell.obstacle === 'ice' && (
+        <span
+          className="m3-ice-overlay"
+          style={{ transform: cell.color === 'galben' ? 'rotate(45deg)' : undefined }}
+          aria-label="Înghețat"
+        >
+          ❄️
+        </span>
+      )}
     </div>
   );
 };
@@ -176,26 +155,31 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
   onExit,
   onToggleSound,
 }) => {
-  const [level, setLevel] = useState(1);
-  const levelCfg = useMemo(() => getLevelConfig(level), [level]);
+  const isDevLocalhost = import.meta.env.DEV;
+  const [view, setView] = useState<'map' | 'play'>('map');
+  const [progress, setProgress] = useState<Record<number, Match3LevelProgress>>(() =>
+    loadMatch3Progress()
+  );
+  const [activeLevel, setActiveLevel] = useState<Match3LevelDef>(MATCH3_LEVELS[0]);
+
   const activeTargetFigurines = useMemo(
-    () => FIGURINE_IDS.filter((f) => (levelCfg.targets[f] ?? 0) > 0),
-    [levelCfg]
+    () => FIGURINE_IDS.filter((f) => (activeLevel.targets[f] ?? 0) > 0),
+    [activeLevel]
   );
 
-  const [board, setBoard] = useState<Match3Board>(() => createInitialMatch3Board());
+  const [board, setBoard] = useState<Match3Board>(() =>
+    createInitialMatch3Board(MATCH3_LEVELS[0].obstacles)
+  );
   const [score, setScore] = useState(0);
-  const [bestScore, setBestScore] = useState<number>(() => loadMatch3Best());
-  const [movesLeft, setMovesLeft] = useState(levelCfg.moves);
+  const [movesLeft, setMovesLeft] = useState<number>(MATCH3_LEVELS[0].movesLimit ?? 20);
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(MATCH3_LEVELS[0].secondsLimit);
   const [selected, setSelected] = useState<Match3Pos | null>(null);
   const [hintPair, setHintPair] = useState<[Match3Pos, Match3Pos] | null>(null);
   const [busy, setBusy] = useState(false);
   const [shaking, setShaking] = useState(false);
   const [clearingKeys, setClearingKeys] = useState<Set<string>>(new Set());
   const [invalidPair, setInvalidPair] = useState<Set<string>>(new Set());
-  const [swapAnim, setSwapAnim] = useState<
-    Record<string, { dx: number; dy: number }>
-  >({});
+  const [swapAnim, setSwapAnim] = useState<Record<string, { dx: number; dy: number }>>({});
   const [beams, setBeams] = useState<
     Array<{ id: string; axis: 'row' | 'col'; index: number; hex: string }>
   >([]);
@@ -206,8 +190,8 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
   const [praise, setPraise] = useState<{ id: string; label: string; tier: PraiseTier } | null>(null);
   const [shuffleToast, setShuffleToast] = useState(false);
   const [endState, setEndState] = useState<'none' | 'victory' | 'gameover'>('none');
+  const [endNote, setEndNote] = useState('');
 
-  // Figurine collection progress + flying arc animations (identical mechanic to Levels 21-40)
   const [figurineProgress, setFigurineProgress] = useState<Record<FigurineId, number>>(() =>
     createEmptyFigurineCounts()
   );
@@ -223,7 +207,12 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
   const figurineHudRefs = useRef<Partial<Record<FigurineId, HTMLDivElement | null>>>({});
   const figurineProgressRef = useRef<Record<FigurineId, number>>(createEmptyFigurineCounts());
   const swipeStartRef = useRef<{ pos: Match3Pos; x: number; y: number } | null>(null);
+  const secondsLeftRef = useRef<number | null>(secondsLeft);
   const mountedRef = useRef(true);
+
+  useEffect(() => {
+    secondsLeftRef.current = secondsLeft;
+  }, [secondsLeft]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -233,6 +222,59 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
   }, []);
 
   const sleep = (ms: number) => new Promise((res) => window.setTimeout(res, ms));
+
+  const isLevelUnlocked = useCallback(
+    (lvlId: number): boolean => {
+      if (isDevLocalhost) return true;
+      if (lvlId === 1) return true;
+      return (progress[lvlId]?.stars ?? 0) > 0 || (progress[lvlId - 1]?.stars ?? 0) > 0;
+    },
+    [isDevLocalhost, progress]
+  );
+
+  const startLevel = useCallback((lvl: Match3LevelDef) => {
+    soundEngine.playClick();
+    const emptyCounts = createEmptyFigurineCounts();
+    figurineProgressRef.current = { ...emptyCounts };
+    setActiveLevel(lvl);
+    setBoard(createInitialMatch3Board(lvl.obstacles));
+    setScore(0);
+    setMovesLeft(lvl.movesLimit ?? 99);
+    setSecondsLeft(lvl.secondsLimit);
+    secondsLeftRef.current = lvl.secondsLimit;
+    setFigurineProgress(emptyCounts);
+    setDisplayedFigurineProgress(emptyCounts);
+    setHudArrivalBurst(emptyCounts);
+    setFlyingFigurines([]);
+    setSelected(null);
+    setHintPair(null);
+    setClearingKeys(new Set());
+    setSwapAnim({});
+    setInvalidPair(new Set());
+    setEndState('none');
+    setEndNote('');
+    setBusy(false);
+    setView('play');
+  }, []);
+
+  // Countdown timer for timed Candy Swap levels
+  useEffect(() => {
+    if (view !== 'play' || endState !== 'none' || secondsLeft === null) return;
+    if (secondsLeft <= 0) {
+      soundEngine.playGameOver();
+      voiceEngine.speak('gameover', { force: true });
+      setEndState('gameover');
+      setEndNote('Timpul a expirat!');
+      return;
+    }
+    if (secondsLeft === 15) {
+      voiceEngine.speak('pressure');
+    }
+    const timer = window.setTimeout(() => {
+      setSecondsLeft((prev) => (prev !== null ? Math.max(0, prev - 1) : null));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [view, endState, secondsLeft]);
 
   const triggerShake = useCallback(() => {
     setShaking(false);
@@ -302,7 +344,6 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
       if (items.length === 0) return;
       const boardRect = boardRef.current?.getBoundingClientRect();
       if (!boardRect) {
-        // Fallback: increment displayed progress immediately
         setDisplayedFigurineProgress((prev) => {
           const next = { ...prev };
           for (const it of items) next[it.figurine] = (next[it.figurine] ?? 0) + 1;
@@ -413,10 +454,12 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
       let anyFlewThisTurn = false;
 
       while (match && mountedRef.current) {
-        const clearedSet = new Set(match.cleared.map((p) => `${p.r},${p.c}`));
+        const clearedSet = new Set([
+          ...match.cleared.map((p) => `${p.r},${p.c}`),
+          ...match.shatteredCaramel.map((p) => `${p.r},${p.c}`),
+        ]);
         setClearingKeys(clearedSet);
 
-        // Energy sweep beams for striped / special blasts + bright sweep on 4+ matches
         const bNow = Date.now();
         const beamList: Array<{ id: string; axis: 'row' | 'col'; index: number; hex: string }> =
           match.beams.map((b, idx) => ({
@@ -451,23 +494,34 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
 
         const burstCoords: Array<{ r: number; c: number; color: CandyColor }> = [];
         const collectedFigurines: Array<{ r: number; c: number; figurine: FigurineId }> = [];
+        let obstaclesBroken = match.shatteredCaramel.length;
 
         for (const p of match.cleared) {
           const cell = currentBoard[p.r][p.c];
           if (!cell) continue;
+          if (cell.obstacle === 'ice') obstaclesBroken += 1;
           burstCoords.push({ r: p.r, c: p.c, color: cell.color });
-          const fig = COLOR_TO_FIGURINE[cell.color];
-          const targetNeeded = levelCfg.targets[fig] ?? 0;
-          if (targetNeeded > 0 && figurineProgressRef.current[fig] < targetNeeded) {
-            figurineProgressRef.current = {
-              ...figurineProgressRef.current,
-              [fig]: figurineProgressRef.current[fig] + 1,
-            };
-            collectedFigurines.push({ r: p.r, c: p.c, figurine: fig });
+          if (cell.obstacle !== 'caramel') {
+            const fig = COLOR_TO_FIGURINE[cell.color];
+            const targetNeeded = activeLevel.targets[fig] ?? 0;
+            if (targetNeeded > 0 && figurineProgressRef.current[fig] < targetNeeded) {
+              figurineProgressRef.current = {
+                ...figurineProgressRef.current,
+                [fig]: figurineProgressRef.current[fig] + 1,
+              };
+              collectedFigurines.push({ r: p.r, c: p.c, figurine: fig });
+            }
           }
         }
 
+        for (const cp of match.shatteredCaramel) {
+          burstCoords.push({ r: cp.r, c: cp.c, color: 'galben' });
+        }
+
         spawnBurst(burstCoords);
+        if (obstaclesBroken > 0) {
+          soundEngine.playObstacleBreak();
+        }
 
         if (collectedFigurines.length > 0) {
           anyFlewThisTurn = true;
@@ -477,15 +531,13 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
 
         soundEngine.playLineClear(Math.min(4, cascade), cascade);
 
-        const gained = match.cleared.length * 40 * cascade + (match.hadBigSpecial ? 220 : 0);
+        const gained =
+          match.cleared.length * 40 * cascade +
+          obstaclesBroken * 55 +
+          (match.hadBigSpecial ? 220 : 0);
         runningScore += gained;
         setScore(runningScore);
-        if (runningScore > bestScore) {
-          setBestScore(runningScore);
-          saveMatch3Best(runningScore);
-        }
 
-        // Compute match center for floating score popup
         const avgC =
           match.cleared.reduce((s, p) => s + p.c, 0) / Math.max(1, match.cleared.length);
         const avgR =
@@ -509,7 +561,6 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
           spawnPopup(`+${gained}`, 'gold', popX, popY);
         }
 
-        // Candy Crush-style golden praise banner
         if (match.hadBigSpecial || match.cleared.length >= 8 || cascade >= 4) {
           triggerPraise('fantastic');
         } else if (match.cleared.length >= 6 || cascade === 3) {
@@ -536,42 +587,63 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
 
       if (!mountedRef.current) return;
 
-      // Check victory: all target figurines collected!
       const allTargetsDone = activeTargetFigurines.every(
-        (f) => (figurineProgressRef.current[f] ?? 0) >= (levelCfg.targets[f] ?? 0)
+        (f) => (figurineProgressRef.current[f] ?? 0) >= (activeLevel.targets[f] ?? 0)
       );
 
       if (allTargetsDone) {
-        // Wait for the final flying figurines to land into the HUD before opening Victory modal
         if (anyFlewThisTurn) {
           await sleep(560);
         }
         if (!mountedRef.current) return;
 
-        const moveBonus = remainingMoves * 90;
-        const finalScore = runningScore + moveBonus;
+        const effBonus = activeLevel.movesLimit
+          ? Math.max(0, remainingMoves) * 110
+          : Math.max(0, secondsLeftRef.current ?? 0) * 25;
+        const finalScore = runningScore + effBonus;
         setScore(finalScore);
-        if (finalScore > bestScore) {
-          setBestScore(finalScore);
-          saveMatch3Best(finalScore);
-        }
+
+        const [, s2, s3] = activeLevel.starThresholds;
+        const stars = finalScore >= s3 ? 3 : finalScore >= s2 ? 2 : 1;
+
+        setProgress((prev) => {
+          const existing = prev[activeLevel.id];
+          const updated = {
+            ...prev,
+            [activeLevel.id]: {
+              stars: Math.max(existing?.stars ?? 0, stars),
+              bestScore: Math.max(existing?.bestScore ?? 0, finalScore),
+            },
+          };
+          saveMatch3Progress(updated);
+          return updated;
+        });
+
+        setEndNote(
+          activeLevel.movesLimit
+            ? `Ai colectat toate figurinele! (+${effBonus} pct bonus ${remainingMoves} mutări rămase)`
+            : `Ai colectat toate figurinele! (+${effBonus} pct bonus ${secondsLeftRef.current ?? 0}s rămase)`
+        );
         soundEngine.playVictory();
-        const isPerfect = finalScore >= levelCfg.starThresholds[2] || remainingMoves >= 8;
-        voiceEngine.speak(isPerfect ? 'victory_perfect' : 'victory', { force: true });
+        voiceEngine.speak(stars >= 3 ? 'victory_perfect' : 'victory', { force: true });
         setEndState('victory');
         setBusy(false);
         return;
       }
 
-      if (remainingMoves <= 0) {
+      if (activeLevel.movesLimit !== null && remainingMoves <= 0) {
         soundEngine.playGameOver();
         voiceEngine.speak('gameover', { force: true });
+        setEndNote('Ai rămas fără mutări! Mai încearcă o dată.');
         setEndState('gameover');
         setBusy(false);
         return;
       }
 
-      // Deadlock guard: auto-shuffle if no valid swap exists
+      if (activeLevel.movesLimit !== null && remainingMoves === 3) {
+        voiceEngine.speak('pressure');
+      }
+
       if (!findHintMove(currentBoard)) {
         setShuffleToast(true);
         soundEngine.playRotate();
@@ -586,10 +658,9 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
       setBusy(false);
     },
     [
+      activeLevel,
       activeTargetFigurines,
-      bestScore,
       launchFlyingFigurines,
-      levelCfg.targets,
       spawnBurst,
       spawnPopup,
       triggerPraise,
@@ -601,13 +672,20 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
     async (a: Match3Pos, b: Match3Pos) => {
       if (busy || endState !== 'none') return;
       if (!areAdjacent(a, b)) return;
+      if (!canSwapCell(board[a.r][a.c]) || !canSwapCell(board[b.r][b.c])) {
+        soundEngine.playInvalid();
+        setInvalidPair(new Set([`${a.r},${a.c}`, `${b.r},${b.c}`]));
+        window.setTimeout(() => {
+          if (mountedRef.current) setInvalidPair(new Set());
+        }, 220);
+        return;
+      }
 
       setSelected(null);
       setHintPair(null);
       setBusy(true);
       soundEngine.playPlace();
 
-      // Animate both candies sliding smoothly toward each other before committing the swap
       const dx = b.c - a.c;
       const dy = b.r - a.r;
       setSwapAnim({
@@ -623,8 +701,8 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
       if (specialMatch) {
         setSwapAnim({});
         setBoard(swapped);
-        const nextMoves = movesLeft - 1;
-        setMovesLeft(nextMoves);
+        const nextMoves = activeLevel.movesLimit !== null ? movesLeft - 1 : movesLeft;
+        if (activeLevel.movesLimit !== null) setMovesLeft(nextMoves);
         await sleep(80);
         await runCascade(swapped, specialMatch, nextMoves, score);
         return;
@@ -632,7 +710,6 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
 
       const match = findMatches(swapped, [a, b]);
       if (!match) {
-        // Invalid swap -> smoothly slide both candies back to their original spots!
         soundEngine.playInvalid();
         setInvalidPair(new Set([`${a.r},${a.c}`, `${b.r},${b.c}`]));
         setSwapAnim({});
@@ -646,16 +723,17 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
 
       setSwapAnim({});
       setBoard(swapped);
-      const nextMoves = movesLeft - 1;
-      setMovesLeft(nextMoves);
+      const nextMoves = activeLevel.movesLimit !== null ? movesLeft - 1 : movesLeft;
+      if (activeLevel.movesLimit !== null) setMovesLeft(nextMoves);
       await sleep(70);
       await runCascade(swapped, match, nextMoves, score);
     },
-    [board, busy, endState, movesLeft, runCascade, score]
+    [activeLevel.movesLimit, board, busy, endState, movesLeft, runCascade, score]
   );
 
   const handleCellPointerDown = (e: React.PointerEvent, r: number, c: number) => {
     if (busy || endState !== 'none') return;
+    if (!canSwapCell(board[r][c])) return;
     swipeStartRef.current = { pos: { r, c }, x: e.clientX, y: e.clientY };
   };
 
@@ -676,18 +754,17 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
       target = { r: pos.r + (dy > 0 ? 1 : -1), c: pos.c };
     }
 
-    if (
-      target.r >= 0 &&
-      target.r < MATCH3_SIZE &&
-      target.c >= 0 &&
-      target.c < MATCH3_SIZE
-    ) {
+    if (target.r >= 0 && target.r < MATCH3_SIZE && target.c >= 0 && target.c < MATCH3_SIZE) {
       attemptSwap(pos, target);
     }
   };
 
   const handleCellClick = (r: number, c: number) => {
     if (busy || endState !== 'none') return;
+    if (!canSwapCell(board[r][c])) {
+      soundEngine.playInvalid();
+      return;
+    }
     if (!selected) {
       soundEngine.playClick();
       setSelected({ r, c });
@@ -717,47 +794,14 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
     }
   };
 
-  const startLevel = (nextLvl: number) => {
-    soundEngine.playClick();
-    const cfg = getLevelConfig(nextLvl);
-    const emptyCounts = createEmptyFigurineCounts();
-    figurineProgressRef.current = { ...emptyCounts };
-    setLevel(nextLvl);
-    setBoard(createInitialMatch3Board());
-    setScore(0);
-    setMovesLeft(cfg.moves);
-    setFigurineProgress(emptyCounts);
-    setDisplayedFigurineProgress(emptyCounts);
-    setHudArrivalBurst(emptyCounts);
-    setFlyingFigurines([]);
-    setSelected(null);
-    setHintPair(null);
-    setClearingKeys(new Set());
-    setEndState('none');
-    setBusy(false);
-  };
-
-  const totalTargetCount = activeTargetFigurines.reduce(
-    (s, f) => s + (levelCfg.targets[f] ?? 0),
-    0
-  );
-  const totalCollectedCount = activeTargetFigurines.reduce(
-    (s, f) => s + Math.min(levelCfg.targets[f] ?? 0, figurineProgress[f] ?? 0),
-    0
-  );
-  const progressPct =
-    totalTargetCount > 0 ? Math.min(100, Math.round((totalCollectedCount / totalTargetCount) * 100)) : 0;
-
-  const earnedStars =
-    score >= levelCfg.starThresholds[2] || movesLeft >= 8
-      ? 3
-      : score >= levelCfg.starThresholds[1] || movesLeft >= 4
-        ? 2
-        : 1;
+  const earnedStars = useMemo(() => {
+    const [, s2, s3] = activeLevel.starThresholds;
+    return score >= s3 ? 3 : score >= s2 ? 2 : 1;
+  }, [activeLevel.starThresholds, score]);
 
   // Play ascending crystalline chime as each earned star lands into its top slot
   useEffect(() => {
-    if (endState !== 'victory' || earnedStars <= 0) return;
+    if (view !== 'play' || endState !== 'victory' || earnedStars <= 0) return;
     const timers: number[] = [];
     for (let s = 1; s <= earnedStars; s++) {
       timers.push(
@@ -769,7 +813,216 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
     return () => {
       timers.forEach((id) => window.clearTimeout(id));
     };
-  }, [endState, earnedStars]);
+  }, [view, endState, earnedStars]);
+
+  const totalStarsAll = Object.values(progress).reduce((s, p) => s + p.stars, 0);
+  const nextPlayableId =
+    MATCH3_LEVELS.find((l) => isLevelUnlocked(l.id) && (progress[l.id]?.stars ?? 0) === 0)?.id ?? 20;
+  const nextLevelDef = MATCH3_LEVELS.find((l) => l.id === activeLevel.id + 1) ?? null;
+
+  /* =========================================================
+     VIEW 1: 20-LEVEL CANDY SWAP MAP
+     ========================================================= */
+  if (view === 'map') {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, flex: 1 }}>
+        <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <button
+            type="button"
+            className="icon-pill-btn"
+            onClick={() => {
+              soundEngine.playClick();
+              onExit();
+            }}
+            aria-label="Înapoi la meniu"
+          >
+            <ArrowLeft size={21} aria-hidden="true" />
+          </button>
+
+          <div style={{ textAlign: 'center', flex: 1 }}>
+            <h1 style={{ fontSize: '1.38rem' }}>🍬 Candy Swap</h1>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+              {isDevLocalhost
+                ? '🧪 Mod Test Local — toate 20 nivele deschise'
+                : '20 de nivele provocatoare • Gheață & Caramel'}
+            </div>
+          </div>
+
+          <div
+            className="candy-card"
+            style={{
+              padding: '6px 11px',
+              borderRadius: 999,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              fontWeight: 900,
+              fontSize: '0.88rem',
+              color: '#FFE259',
+            }}
+          >
+            <Star size={16} fill="#FFE259" aria-hidden="true" />
+            {totalStarsAll}/60
+          </div>
+        </header>
+
+        {/* Legend Card */}
+        <div
+          className="candy-card"
+          style={{
+            padding: '10px 12px',
+            borderRadius: 16,
+            fontSize: '0.78rem',
+            color: 'var(--text-muted)',
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 10,
+            justifyContent: 'space-between',
+          }}
+        >
+          <span>❄️ <strong style={{ color: '#fff' }}>Gheață:</strong> sparge-o într-o linie de 3+</span>
+          <span>🍯 <strong style={{ color: '#fff' }}>Caramel:</strong> sparge bomboane lângă el</span>
+        </div>
+
+        {/* 20 Levels Scrollable List */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 9, paddingBottom: 18 }}>
+          {MATCH3_LEVELS.map((lvl) => {
+            const unlocked = isLevelUnlocked(lvl.id);
+            const prog = progress[lvl.id];
+            const stars = prog?.stars ?? 0;
+            const isNext = unlocked && lvl.id === nextPlayableId;
+            const iceCount = lvl.obstacles.filter((o) => o.type === 'ice').length;
+            const caramelCount = lvl.obstacles.filter((o) => o.type === 'caramel').length;
+            const targets = FIGURINE_IDS.filter((f) => (lvl.targets[f] ?? 0) > 0);
+
+            return (
+              <button
+                key={lvl.id}
+                type="button"
+                disabled={!unlocked}
+                onClick={() => startLevel(lvl)}
+                className="candy-card"
+                style={{
+                  width: '100%',
+                  textAlign: 'left',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 12,
+                  padding: '12px 14px',
+                  opacity: unlocked ? 1 : 0.52,
+                  borderColor: isNext ? 'rgba(255, 212, 59, 0.7)' : 'rgba(255, 255, 255, 0.16)',
+                }}
+              >
+                <div
+                  style={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: 14,
+                    flexShrink: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontFamily: 'var(--font-display)',
+                    fontSize: '1.15rem',
+                    fontWeight: 800,
+                    background: unlocked
+                      ? 'linear-gradient(155deg, #FFB84D 0%, #F97316 100%)'
+                      : 'rgba(255, 255, 255, 0.1)',
+                    boxShadow: unlocked ? '0 4px 12px rgba(249, 115, 22, 0.4)' : 'none',
+                  }}
+                >
+                  {unlocked ? lvl.id : <Lock size={19} aria-hidden="true" />}
+                </div>
+
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontWeight: 800, fontSize: '0.96rem', marginBottom: 4 }}>
+                    {lvl.title}
+                  </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      gap: 7,
+                      fontSize: '0.74rem',
+                      color: 'var(--text-muted)',
+                    }}
+                  >
+                    {targets.map((f) => (
+                      <span
+                        key={f}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 3,
+                          padding: '2px 6px',
+                          borderRadius: 999,
+                          background: 'rgba(255,255,255,0.09)',
+                          color: '#fff',
+                          fontWeight: 800,
+                        }}
+                      >
+                        <span style={{ width: 14, height: 14, display: 'inline-flex' }}>
+                          <FigurineIcon id={f} />
+                        </span>
+                        {lvl.targets[f]}
+                      </span>
+                    ))}
+
+                    {lvl.movesLimit ? (
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                        <Move size={12} aria-hidden="true" /> {lvl.movesLimit}m
+                      </span>
+                    ) : (
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#7DD3FC' }}>
+                        <Clock size={12} aria-hidden="true" /> {lvl.secondsLimit}s
+                      </span>
+                    )}
+
+                    {iceCount > 0 && <span>❄️{iceCount}</span>}
+                    {caramelCount > 0 && <span>🍯{caramelCount}</span>}
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3 }}>
+                  <div style={{ display: 'flex', gap: 2 }}>
+                    {[1, 2, 3].map((s) => (
+                      <Star
+                        key={s}
+                        size={15}
+                        fill={s <= stars ? '#FFE259' : 'transparent'}
+                        color={s <= stars ? '#FFE259' : 'rgba(255,255,255,0.28)'}
+                        aria-hidden="true"
+                      />
+                    ))}
+                  </div>
+                  {prog?.bestScore ? (
+                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>
+                      {prog.bestScore} pct
+                    </span>
+                  ) : null}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  /* =========================================================
+     VIEW 2: ACTIVE CANDY SWAP GAMEPLAY
+     ========================================================= */
+  const totalTargetCount = activeTargetFigurines.reduce(
+    (s, f) => s + (activeLevel.targets[f] ?? 0),
+    0
+  );
+  const totalCollectedCount = activeTargetFigurines.reduce(
+    (s, f) => s + Math.min(activeLevel.targets[f] ?? 0, figurineProgress[f] ?? 0),
+    0
+  );
+  const progressPct =
+    totalTargetCount > 0 ? Math.min(100, Math.round((totalCollectedCount / totalTargetCount) * 100)) : 0;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flex: 1, justifyContent: 'space-between' }}>
@@ -780,9 +1033,9 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
           className="icon-pill-btn"
           onClick={() => {
             soundEngine.playClick();
-            onExit();
+            setView('map');
           }}
-          aria-label="Înapoi la meniu"
+          aria-label="Înapoi la harta Candy Swap"
         >
           <ArrowLeft size={21} aria-hidden="true" />
         </button>
@@ -801,7 +1054,7 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
         >
           <div>
             <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>
-              NIVEL {level} • SCOR
+              NIVEL {activeLevel.id}/20 • SCOR
             </div>
             <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', color: '#FFE259', lineHeight: 1.05 }}>
               {score}
@@ -810,17 +1063,24 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
 
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 800 }}>
-              MUTĂRI
+              {activeLevel.movesLimit !== null ? 'MUTĂRI' : 'TIMP'}
             </div>
             <div
               style={{
                 fontFamily: 'var(--font-display)',
                 fontSize: '1.3rem',
-                color: movesLeft <= 4 ? '#FF6AA3' : '#7DD3FC',
+                color:
+                  activeLevel.movesLimit !== null
+                    ? movesLeft <= 4
+                      ? '#FF6AA3'
+                      : '#7DD3FC'
+                    : (secondsLeft ?? 99) <= 15
+                      ? '#FF6AA3'
+                      : '#7DD3FC',
                 lineHeight: 1.05,
               }}
             >
-              {movesLeft}
+              {activeLevel.movesLimit !== null ? movesLeft : `${secondsLeft ?? 0}s`}
             </div>
           </div>
         </div>
@@ -849,7 +1109,7 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
         </button>
       </header>
 
-      {/* Figurine Collection HUD (same mechanic & flying arrival animation as Levels 21-40) */}
+      {/* Figurine Collection HUD */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <div className="candy-card figurine-hud-bar" aria-label="Obiective figurine Candy Swap">
           <div
@@ -874,12 +1134,12 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
               🎯 Colectează
             </span>
             <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', fontWeight: 700 }}>
-              Nivel {level}
+              {activeLevel.title}
             </span>
           </div>
 
           {activeTargetFigurines.map((f) => {
-            const target = levelCfg.targets[f] ?? 0;
+            const target = activeLevel.targets[f] ?? 0;
             const collected = displayedFigurineProgress[f] ?? 0;
             const remaining = Math.max(0, target - collected);
             const done = remaining === 0;
@@ -914,7 +1174,6 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
           })}
         </div>
 
-        {/* Sleek Overall Collection Bar */}
         <div style={{ height: 6, borderRadius: 999, background: 'rgba(255,255,255,0.12)', overflow: 'hidden', marginInline: 4 }}>
           <div
             style={{
@@ -953,9 +1212,9 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
               const isClearing = clearingKeys.has(key);
               const isInvalid = invalidPair.has(key);
               const cellSwap = swapAnim[key];
-              const cellFigurine = cell ? COLOR_TO_FIGURINE[cell.color] : null;
+              const cellFigurine = cell && cell.obstacle !== 'caramel' ? COLOR_TO_FIGURINE[cell.color] : null;
               const isTargetColor =
-                cellFigurine !== null && (levelCfg.targets[cellFigurine] ?? 0) > 0;
+                cellFigurine !== null && (activeLevel.targets[cellFigurine] ?? 0) > 0;
 
               return (
                 <button
@@ -994,7 +1253,7 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
           )}
         </div>
 
-        {/* Energy beams for striped / special blasts */}
+        {/* Energy beams */}
         {beams.map((b) => (
           <div
             key={b.id}
@@ -1027,7 +1286,7 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
           />
         ))}
 
-        {/* Floating score popups (identical to Levels 1-20) */}
+        {/* Floating score popups */}
         {popups.map((pop) => (
           <div
             key={pop.id}
@@ -1041,7 +1300,7 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
           </div>
         ))}
 
-        {/* Candy Crush-style golden praise banner (DULCE! / DELICIOS! / DIVIN! / FANTASTIC!) */}
+        {/* Candy Crush-style golden praise banner */}
         {praise && (
           <div key={praise.id} className={`m3-praise-banner tier-${praise.tier}`}>
             {praise.label}
@@ -1051,7 +1310,7 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
         {shuffleToast && <div className="celebration-banner">🔀 Amestecare magică!</div>}
       </div>
 
-      {/* Flying figurines arcing from cleared cells up to the HUD counters (exact Levels 21-40 animation) */}
+      {/* Flying figurines arcing up to HUD counters */}
       {flyingFigurines.length > 0 && (
         <div className="flying-figurines-layer" aria-hidden="true">
           {flyingFigurines.map((fly) => (
@@ -1082,32 +1341,32 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
         </div>
       )}
 
-      {/* Bottom Legend / Tips */}
+      {/* Bottom Legend */}
       <div
         className="candy-card"
         style={{
-          padding: '9px 12px',
+          padding: '8px 12px',
           borderRadius: 16,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 8,
-          fontSize: '0.74rem',
+          fontSize: '0.73rem',
           color: 'var(--text-muted)',
           fontWeight: 700,
         }}
       >
-        <span>Glisează 2 bomboane • 4 = Dungată • 5 = Curcubeu</span>
+        <span>4 = Dungată • L/T = Bombă • 5 = Curcubeu</span>
         <span style={{ color: '#FFE259', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-          <Trophy size={13} aria-hidden="true" /> {bestScore}
+          <Trophy size={13} aria-hidden="true" /> {progress[activeLevel.id]?.bestScore ?? score}
         </span>
       </div>
 
-      {/* Victory / Game Over Modal with full-screen Confetti & Flying Stars (Levels 1-20 style) */}
+      {/* Victory / Game Over Modal */}
       <CandyModal
         open={endState !== 'none'}
-        title={endState === 'victory' ? `🎉 Victorie!` : '😢 Mutări Epuizate'}
-        onClose={onExit}
+        title={endState === 'victory' ? `🎉 Victorie!` : '😢 Nivel Neterminat'}
+        onClose={() => setView('map')}
         closeable={false}
         overlay={<VictoryConfetti active={endState === 'victory'} />}
       >
@@ -1169,11 +1428,7 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
             </>
           )}
 
-          <p style={{ margin: 0, color: 'var(--text-muted)', fontWeight: 700 }}>
-            {endState === 'victory'
-              ? `Ai colectat toate figurinele Nivelului ${level}! (+${movesLeft * 90} pct bonus mutări)`
-              : `Ai colectat ${totalCollectedCount} din ${totalTargetCount} figurine. Mai încearcă o dată!`}
-          </p>
+          <p style={{ margin: 0, color: 'var(--text-muted)', fontWeight: 700 }}>{endNote}</p>
 
           <div
             style={{
@@ -1189,28 +1444,30 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
               <div style={{ fontSize: '1.55rem', fontWeight: 900, color: '#FFE259' }}>{score}</div>
             </div>
             <div>
-              <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>RECORD</div>
-              <div style={{ fontSize: '1.55rem', fontWeight: 900, color: '#7DD3FC' }}>{bestScore}</div>
+              <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>RECORD NIVEL</div>
+              <div style={{ fontSize: '1.55rem', fontWeight: 900, color: '#7DD3FC' }}>
+                {Math.max(score, progress[activeLevel.id]?.bestScore ?? 0)}
+              </div>
             </div>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
-            {endState === 'victory' && (
+            {endState === 'victory' && nextLevelDef && (
               <button
                 type="button"
                 className="candy-btn candy-btn-green"
                 style={{ width: '100%', fontSize: '1.06rem' }}
-                onClick={() => startLevel(level + 1)}
+                onClick={() => startLevel(nextLevelDef)}
               >
                 <Sparkles size={19} aria-hidden="true" />
-                Nivelul Următor (Nivel {level + 1})
+                Nivelul Următor (Nivel {nextLevelDef.id})
               </button>
             )}
             <button
               type="button"
               className="candy-btn candy-btn-pink"
               style={{ width: '100%' }}
-              onClick={() => startLevel(level)}
+              onClick={() => startLevel(activeLevel)}
             >
               <RotateCcw size={18} aria-hidden="true" />
               Reîncearcă Nivelul
@@ -1221,10 +1478,10 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
               style={{ width: '100%' }}
               onClick={() => {
                 soundEngine.playClick();
-                onExit();
+                setView('map');
               }}
             >
-              Înapoi la Meniu
+              Harta celor 20 Nivele
             </button>
           </div>
         </div>
