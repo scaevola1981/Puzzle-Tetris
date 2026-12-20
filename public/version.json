@@ -1,9 +1,9 @@
 {
-  "version": "1.34.1",
+  "version": "1.34.2",
   "date": "2026-12-20",
-  "title": "Animații Fluide de Swap & Zbor Lin al Figurinelor!",
+  "title": "Regulă Strategică de Colectare pe Culoare (Nivelele 21–40)!",
   "notes": [
-    "🍬 Reparat animația de glisare/swap în Candy Swap — bomboanele alunecă acum vizibil și fluid una spre cealaltă (inclusiv ricoșeu elastic la mutările invalide)!",
-    "💎 Încetinit zborul figurinelor (diamante, steluțe, rubine) către panoul de sus (~1.15s) ca să se vadă clar și spectaculos traseul fiecărei piese."
+    "💎 Pe Nivelele 21–40, figurinele (diamante, steluțe, rubine, smaralde, ametiste) se colectează DOAR când închizi linia cu o piesă de culoarea / figurina potrivită! Dacă închizi linia cu o altă culoare, linia se sparge normal pentru puncte fără să adauge figurine.",
+    "🍬 Include și animațiile fluide de swap + zborul lin al figurinelor din Candy Swap (20 Nivele)."
   ]
 }

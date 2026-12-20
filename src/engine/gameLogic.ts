@@ -439,8 +439,14 @@ export function placePieceAndClear(
       clearedCellCoords.push({ r, c, color: cell.color });
     }
     if (cell.figurine) {
-      figurineCounts[cell.figurine] += 1;
-      clearedFigurines.push({ r, c, figurine: cell.figurine });
+      // Collect figurine ONLY when the line is closed with the matching figurine or its color
+      const matchesClosingPiece =
+        Boolean(piece.figurine && piece.figurine === cell.figurine) ||
+        FIGURINE_COLOR_MAP[cell.figurine] === piece.color;
+      if (matchesClosingPiece) {
+        figurineCounts[cell.figurine] += 1;
+        clearedFigurines.push({ r, c, figurine: cell.figurine });
+      }
     }
     if (cell.obstacle) {
       obstaclesCleared += 1;

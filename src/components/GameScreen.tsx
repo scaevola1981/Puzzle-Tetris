@@ -1813,8 +1813,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({
               >
                 🎯 Colectează
               </span>
-              <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', fontWeight: 700 }}>
-                sparge linii
+              <span style={{ fontSize: '0.64rem', color: 'var(--text-muted)', fontWeight: 700 }}>
+                închide pe culoare
               </span>
             </div>
             {FIGURINE_IDS.filter((f) => (campaignLevel.tinte_figurine?.[f] ?? 0) > 0).map((f) => {
