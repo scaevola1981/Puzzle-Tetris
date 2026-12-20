@@ -6,6 +6,8 @@
  * - Smart cooldown so lines never spam or overlap
  */
 
+import { soundEngine } from './sound';
+
 export type VoiceCategory =
   | 'line1'
   | 'line2'
@@ -96,31 +98,37 @@ const CUSTOM_CLIPS: Record<VoiceCategory, string[]> = {
 
 class RomanianVoiceEngine {
   private enabled = true;
-  private ctx: AudioContext | null = null;
   private gainNode: GainNode | null = null;
+  private gainCtx: AudioContext | null = null;
   private bufferCache: Map<string, AudioBuffer> = new Map();
   private loadingPromises: Map<string, Promise<AudioBuffer | null>> = new Map();
   private currentSource: AudioBufferSourceNode | null = null;
+  private currentHtmlAudio: HTMLAudioElement | null = null;
   private isPlaying = false;
   private lastSpokenAt = 0;
   private lastUrlPlayed = '';
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
-    if (!this.ctx) {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return null;
-      this.ctx = new AudioCtx();
-      this.gainNode = this.ctx.createGain();
-      this.gainNode.gain.value = 1.05;
-      this.gainNode.connect(this.ctx.destination);
+    // Reuse soundEngine's already-unlocked AudioContext so iOS Safari never blocks a 2nd/3rd context!
+    const ctx = soundEngine.getSharedContext();
+    if (!ctx) return null;
+    if (this.gainCtx !== ctx || !this.gainNode) {
+      const gain = ctx.createGain();
+      gain.gain.value = 1.9;
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -6;
+      limiter.knee.value = 12;
+      limiter.ratio.value = 8;
+      gain.connect(limiter);
+      limiter.connect(ctx.destination);
+      this.gainNode = gain;
+      this.gainCtx = ctx;
     }
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
     }
-    return this.ctx;
+    return ctx;
   }
 
   public isSupported(): boolean {
@@ -149,24 +157,23 @@ class RomanianVoiceEngine {
       }
       this.currentSource = null;
     }
+    if (this.currentHtmlAudio) {
+      try {
+        this.currentHtmlAudio.pause();
+        this.currentHtmlAudio.currentTime = 0;
+      } catch {
+        // ignore
+      }
+      this.currentHtmlAudio = null;
+    }
     this.isPlaying = false;
   }
 
   /** Must be called inside a user gesture (pointerdown / touchstart) on iOS/macOS Safari */
   public unlock(): void {
+    soundEngine.unlock();
     const ctx = this.ensureContext();
     if (!ctx) return;
-
-    // Silent 1-sample unlock buffer for iOS Safari
-    try {
-      const buf = ctx.createBuffer(1, 1, 22050);
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      src.connect(ctx.destination);
-      src.start(0);
-    } catch {
-      // ignore
-    }
 
     // Preload the most common voice clips right away
     const priorityUrls = [
@@ -217,16 +224,22 @@ class RomanianVoiceEngine {
 
   private playUrl(url: string) {
     const ctx = this.ensureContext();
-    if (!ctx || !this.gainNode) return;
+    if (!ctx || !this.gainNode) {
+      this.playHtmlFallback(url);
+      return;
+    }
 
     const startPlayback = (buffer: AudioBuffer | null) => {
-      if (!buffer || !this.enabled || !this.ctx || !this.gainNode) return;
-      if (this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
+      if (!this.enabled) return;
+      if (!buffer) {
+        this.playHtmlFallback(url);
+        return;
       }
+      const activeCtx = this.ensureContext();
+      if (!activeCtx || !this.gainNode) return;
       this.stopAll();
       try {
-        const src = this.ctx.createBufferSource();
+        const src = activeCtx.createBufferSource();
         src.buffer = buffer;
         src.connect(this.gainNode);
         this.currentSource = src;
@@ -240,6 +253,7 @@ class RomanianVoiceEngine {
         src.start(0);
       } catch {
         this.isPlaying = false;
+        this.playHtmlFallback(url);
       }
     };
 
@@ -248,6 +262,28 @@ class RomanianVoiceEngine {
       startPlayback(cached);
     } else {
       this.loadBuffer(url).then(startPlayback);
+    }
+  }
+
+  private playHtmlFallback(url: string) {
+    if (typeof Audio === 'undefined' || !this.enabled) return;
+    try {
+      this.stopAll();
+      const audio = new Audio(url);
+      audio.volume = 1.0;
+      this.currentHtmlAudio = audio;
+      this.isPlaying = true;
+      audio.onended = () => {
+        if (this.currentHtmlAudio === audio) {
+          this.currentHtmlAudio = null;
+          this.isPlaying = false;
+        }
+      };
+      audio.play().catch(() => {
+        this.isPlaying = false;
+      });
+    } catch {
+      this.isPlaying = false;
     }
   }
 

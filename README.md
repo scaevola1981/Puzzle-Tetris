@@ -62,11 +62,11 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 33 — Mod Nou „Candy Swap (Match-3)”, 26 Replici Vocale ElevenLabs (Brian + Lily + Replici Funny), Confetti Full-Screen & Echilibrare 3 Stele (`v1.33.1`)
-- Adăugat modul dedicat **🍬 Candy Swap (Match-3)** pe Ecranul Principal (`match3Logic.ts`, `Match3Screen.tsx`): glisare/swap 8×8, gravitație cu cascade, bomboane speciale (Dungată, Explozivă 3×3, Curcubeu), panou de colectare figurine cu zbor în arc + starburst, fascicule luminoase, popup-uri scor și steluțe animate la victorie.
-- Generate și integrate **26 de replici vocale de studio în română** cu **ElevenLabs (`eleven_multilingual_v2`, duo Brian + Lily)** în `public/audio/voce/` + `src/engine/voice.ts` (Web Audio API, fără fallback TTS robotic), incluzând **8 replici funny** care alternează aleatoriu între replicile clasice în Clasic, Campanie 1–40, Candy Swap și 1v1.
-- Simplificate vizual Nivelele 21–40 (potrivire strictă 1-la-1 culoare ↔ figurină, maxim 2 piese cu figurine per tavă, etichetă `🎯 COLECTEAZĂ`) și reparat `VictoryConfetti` să explodeze full-screen pe toate nivelele (inclusiv 21–40).
-- Adăugat **Bonus de Eficiență** la final de nivel în Campanie (`+120 pct / mutare rămasă`, `+25 pct / secundă rămasă`) și recalibrate pragurile `prag_stele` pe 26 de nivele din `ghicitori.json` (inclusiv 3, 10, 12, 20 și 21–40) astfel încât toate cele 40 de nivele să fie 100% realizabile la **3 stele** (`v1.33.1`).
+### Iterația 33 — Mod Nou „Candy Swap (Match-3)”, 26 Replici Vocale ElevenLabs, 4 Melodii de Fundal & Echilibrare 3 Stele (`v1.33.3`)
+- Adăugat modul dedicat **🍬 Candy Swap (Match-3)** pe Ecranul Principal (`match3Logic.ts`, `Match3Screen.tsx`): glisare/swap animat lin (inclusiv ricoșeu la mutări invalide), gravitație cu cascade, bomboane speciale (Dungată, Explozivă 3×3, Curcubeu), panou de colectare figurine cu zbor în arc + starburst, fascicule luminoase, popup-uri scor și steluțe animate cu explozie aurie la victorie.
+- Generate și integrate **26 de replici vocale de studio în română** cu **ElevenLabs (`eleven_multilingual_v2`, duo Brian + Lily)** + **8 replici funny** în `public/audio/voce/` + `src/engine/voice.ts` (Web Audio API partajat cu `soundEngine`, zero voce robotică).
+- Generate **3 melodii noi de fundal** cu ElevenLabs (`muzica_candy.mp3` — *Cofetăria Veselă*, `muzica_cristal.mp3` — *Palatul Cristalelor*, `muzica_chill.mp3` — *Vacanță Dulce*) + selector de melodie în **Mixerul Audio (`🔊`)** (`music.ts`, `AudioMixerModal.tsx`).
+- Simplificate vizual Nivelele 21–40 (potrivire 1-la-1 culoare ↔ figurină, etichetă `🎯 COLECTEAZĂ`), reparat `VictoryConfetti` full-screen și adăugat **Bonus de Eficiență** (`+120 pct / mutare rămasă`, `+25 pct / secundă rămasă`) + recalibrare praguri 3 stele pe 26 de nivele.
 
 ### Iterația 32 — Etapa 2 Campanie („Palatul Cristalelor”, Nivelele 21–40), Figurine 3D Animate & Mesaje de Încurajare (`v1.32.3`)
 - Adăugate **20 de nivele noi (21–40)** în Campanie cu **5 figurine 3D vectoriale** (Diamant, Stea, Rubin, Smarald, Ametist), progresie crescătoare de dificultate (1 → 5 figurine, mutări, cronometru, obstacole), deblocare strictă după nivelele 1–20 și al doilea tablou-puzzle **„Palatul Cristalelor”** (`v1.32.0`).

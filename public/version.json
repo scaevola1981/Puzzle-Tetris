@@ -1,9 +1,10 @@
 {
-  "version": "1.33.2",
+  "version": "1.33.3",
   "date": "2026-12-20",
-  "title": "Animație Steluțe la Victorie & Echilibrare 3 Stele!",
+  "title": "3 Melodii Noi de Fundal, Swap Animat în Candy Swap & Fix Voci!",
   "notes": [
-    "⭐ Steluțele câștigate la final de nivel zboară acum spectaculos din partea de jos până în locașurile de sus (cu explozie aurie la aterizare — strict câte stele ai meritat: 1, 2 sau 3)!",
-    "🎯 Bonus de eficiență (+120 pct/mutare rămasă sau +25 pct/secundă rămasă) și praguri 3 stele echilibrate pe toate cele 40 de nivele."
+    "🎵 3 melodii noi de fundal generate cu ElevenLabs („Cofetăria Veselă”, „Palatul Cristalelor”, „Vacanță Dulce”) — alege oricând melodia preferată din butonul de Sunet (🔊)!",
+    "🍬 Animație lină de glisare/swap în Candy Swap (inclusiv ricoșeu elastic la mutările invalide)!",
+    "🎙️ Motor audio unificat pentru vocile ElevenLabs (se aud clar și tare pe iPhone, iPad și Mac)."
   ]
 }

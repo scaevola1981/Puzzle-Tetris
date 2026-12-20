@@ -1321,8 +1321,13 @@ dialog.candy-dialog[open] .candy-dialog-inner {
   justify-content: center;
   cursor: pointer;
   touch-action: none;
-  transition: transform 0.14s ease, background 0.14s ease;
+  transition: transform 0.17s cubic-bezier(0.22, 1, 0.36, 1), background 0.14s ease;
   animation: m3FallIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.m3-cell.swapping {
+  animation: none;
+  will-change: transform;
 }
 
 @keyframes m3FallIn {

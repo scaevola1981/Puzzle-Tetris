@@ -71,6 +71,15 @@ class CandyAudioEngine {
     return this.ctx;
   }
 
+  /** Shared unlocked AudioContext for Voice Engine so iOS Safari never suspends a secondary context */
+  public getSharedContext(): AudioContext | null {
+    const ctx = this.getContext();
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
   /** Must be called inside a user gesture (pointerdown / touchstart / click) on iOS Safari */
   public unlock(): void {
     const ctx = this.getContext();

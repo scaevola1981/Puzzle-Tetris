@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bomboane-bloc-v49';
+const CACHE_NAME = 'bomboane-bloc-v50';
 const STATIC_ASSETS = [
   './manifest.json',
   './ghicitori.json',
@@ -9,6 +9,9 @@ const STATIC_ASSETS = [
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
   './audio/muzica.mp3',
+  './audio/muzica_candy.mp3',
+  './audio/muzica_cristal.mp3',
+  './audio/muzica_chill.mp3',
   './audio/spargere-o-linie-V2.wav',
   './audio/sunet-spargere-doua-linii.wav',
   './audio/trecere-nivel-urmator.wav',

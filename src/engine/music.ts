@@ -6,7 +6,33 @@
  */
 
 const BASE = import.meta.env.BASE_URL || '/';
-const MUSIC_URL = `${BASE}audio/muzica.mp3`;
+const TRACK_STORAGE_KEY = 'bomboane_bloc_music_track_v1';
+
+export type MusicTrackId = 'original' | 'candy' | 'cristal' | 'chill';
+
+export interface MusicTrackOption {
+  id: MusicTrackId;
+  label: string;
+  emoji: string;
+  url: string;
+}
+
+export const MUSIC_TRACKS: MusicTrackOption[] = [
+  { id: 'original', label: 'Originală', emoji: '🎵', url: `${BASE}audio/muzica.mp3` },
+  { id: 'candy', label: 'Cofetăria Veselă', emoji: '🍬', url: `${BASE}audio/muzica_candy.mp3` },
+  { id: 'cristal', label: 'Palatul Cristalelor', emoji: '💎', url: `${BASE}audio/muzica_cristal.mp3` },
+  { id: 'chill', label: 'Vacanță Dulce', emoji: '🌴', url: `${BASE}audio/muzica_chill.mp3` },
+];
+
+function loadSavedTrackId(): MusicTrackId {
+  try {
+    const raw = localStorage.getItem(TRACK_STORAGE_KEY) as MusicTrackId | null;
+    if (raw && MUSIC_TRACKS.some((t) => t.id === raw)) return raw;
+  } catch {
+    // ignore
+  }
+  return 'original';
+}
 
 class CandyMusicEngine {
   private audio: HTMLAudioElement | null = null;
@@ -16,6 +42,7 @@ class CandyMusicEngine {
   private enabled = true;
   private volumePercent = 25; // 0..100
   private unlocked = false;
+  private currentTrackId: MusicTrackId = loadSavedTrackId();
 
   constructor() {
     if (typeof document !== 'undefined') {
@@ -35,10 +62,38 @@ class CandyMusicEngine {
     return (this.volumePercent / 100) * 0.85;
   }
 
+  private getTrackUrl(id: MusicTrackId): string {
+    return MUSIC_TRACKS.find((t) => t.id === id)?.url ?? MUSIC_TRACKS[0].url;
+  }
+
+  public getTrackId(): MusicTrackId {
+    return this.currentTrackId;
+  }
+
+  public setTrack(id: MusicTrackId): void {
+    this.currentTrackId = id;
+    try {
+      localStorage.setItem(TRACK_STORAGE_KEY, id);
+    } catch {
+      // ignore
+    }
+    const el = this.getAudio();
+    if (!el) return;
+    const wasPlaying = !el.paused || (this.enabled && this.volumePercent > 0);
+    el.pause();
+    el.src = this.getTrackUrl(id);
+    el.load();
+    this.unlocked = true;
+    this.ensureWebAudioGain();
+    if (wasPlaying && this.enabled && this.volumePercent > 0) {
+      this.play();
+    }
+  }
+
   private getAudio(): HTMLAudioElement | null {
     if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
     if (!this.audio) {
-      const el = new Audio(MUSIC_URL);
+      const el = new Audio(this.getTrackUrl(this.currentTrackId));
       el.loop = true;
       el.preload = 'auto';
       el.volume = Math.min(1, this.computeGain());

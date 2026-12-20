@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Mic, MicOff, Minus, Music, Plus, Volume2, VolumeX } from 'lucide-react';
 import { PlayerProfile } from '../types/game';
 import { soundEngine } from '../engine/sound';
-import { musicEngine } from '../engine/music';
+import { MUSIC_TRACKS, MusicTrackId, musicEngine } from '../engine/music';
 import { voiceEngine } from '../engine/voice';
 import { CandyModal } from './CandyModal';
 
@@ -28,6 +28,18 @@ export const AudioMixerModal: React.FC<AudioMixerModalProps> = ({
   const sfxVol = profile.soundEnabled ? profile.sfxVolume : 0;
   const musicVol = profile.musicEnabled ? profile.musicVolume : 0;
   const allMuted = sfxVol === 0 && musicVol === 0;
+  const [activeTrack, setActiveTrack] = useState<MusicTrackId>(() => musicEngine.getTrackId());
+
+  const handleSelectTrack = (id: MusicTrackId) => {
+    soundEngine.unlock();
+    soundEngine.playClick();
+    setActiveTrack(id);
+    if (musicVol <= 0) {
+      onChangeMusicVolume(25);
+      musicEngine.setVolume(25);
+    }
+    musicEngine.setTrack(id);
+  };
 
   const adjustSfx = (delta: number) => {
     soundEngine.unlock();
@@ -191,7 +203,43 @@ export const AudioMixerModal: React.FC<AudioMixerModalProps> = ({
             </button>
           </div>
           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-            Coloană sonoră de fundal (poți lăsa mai încet ca să se audă clar efectele)
+            Coloană sonoră de fundal — alege melodia preferată:
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7 }}>
+            {MUSIC_TRACKS.map((track) => {
+              const selected = activeTrack === track.id;
+              return (
+                <button
+                  key={track.id}
+                  type="button"
+                  onClick={() => handleSelectTrack(track.id)}
+                  style={{
+                    padding: '8px 10px',
+                    borderRadius: 12,
+                    border: selected
+                      ? '2px solid #FFE259'
+                      : '1px solid rgba(255, 255, 255, 0.16)',
+                    background: selected
+                      ? 'linear-gradient(135deg, rgba(255, 226, 89, 0.28), rgba(255, 106, 163, 0.22))'
+                      : 'rgba(255, 255, 255, 0.06)',
+                    color: selected ? '#FFF8D6' : '#E2E8F0',
+                    fontWeight: 800,
+                    fontSize: '0.78rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                  }}
+                >
+                  <span>{track.emoji}</span>
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {track.label}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 

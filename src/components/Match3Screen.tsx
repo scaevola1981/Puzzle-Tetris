@@ -193,6 +193,9 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
   const [shaking, setShaking] = useState(false);
   const [clearingKeys, setClearingKeys] = useState<Set<string>>(new Set());
   const [invalidPair, setInvalidPair] = useState<Set<string>>(new Set());
+  const [swapAnim, setSwapAnim] = useState<
+    Record<string, { dx: number; dy: number }>
+  >({});
   const [beams, setBeams] = useState<
     Array<{ id: string; axis: 'row' | 'col'; index: number; hex: string }>
   >([]);
@@ -604,34 +607,48 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
       setBusy(true);
       soundEngine.playPlace();
 
+      // Animate both candies sliding smoothly toward each other before committing the swap
+      const dx = b.c - a.c;
+      const dy = b.r - a.r;
+      setSwapAnim({
+        [`${a.r},${a.c}`]: { dx, dy },
+        [`${b.r},${b.c}`]: { dx: -dx, dy: -dy },
+      });
+      await sleep(170);
+      if (!mountedRef.current) return;
+
       const specialMatch = resolveSpecialSwap(board, a, b);
       const swapped = swapCells(board, a, b);
-      setBoard(swapped);
 
       if (specialMatch) {
+        setSwapAnim({});
+        setBoard(swapped);
         const nextMoves = movesLeft - 1;
         setMovesLeft(nextMoves);
-        await sleep(140);
+        await sleep(80);
         await runCascade(swapped, specialMatch, nextMoves, score);
         return;
       }
 
       const match = findMatches(swapped, [a, b]);
       if (!match) {
-        setInvalidPair(new Set([`${a.r},${a.c}`, `${b.r},${b.c}`]));
+        // Invalid swap -> smoothly slide both candies back to their original spots!
         soundEngine.playInvalid();
-        await sleep(220);
+        setInvalidPair(new Set([`${a.r},${a.c}`, `${b.r},${b.c}`]));
+        setSwapAnim({});
+        await sleep(200);
         if (mountedRef.current) {
-          setBoard(board);
           setInvalidPair(new Set());
           setBusy(false);
         }
         return;
       }
 
+      setSwapAnim({});
+      setBoard(swapped);
       const nextMoves = movesLeft - 1;
       setMovesLeft(nextMoves);
-      await sleep(130);
+      await sleep(70);
       await runCascade(swapped, match, nextMoves, score);
     },
     [board, busy, endState, movesLeft, runCascade, score]
@@ -935,6 +952,7 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
                   (hintPair[1].r === r && hintPair[1].c === c));
               const isClearing = clearingKeys.has(key);
               const isInvalid = invalidPair.has(key);
+              const cellSwap = swapAnim[key];
               const cellFigurine = cell ? COLOR_TO_FIGURINE[cell.color] : null;
               const isTargetColor =
                 cellFigurine !== null && (levelCfg.targets[cellFigurine] ?? 0) > 0;
@@ -945,13 +963,21 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
                   type="button"
                   className={`m3-cell ${isSelected ? 'selected' : ''} ${isHint ? 'hinted' : ''} ${
                     isClearing ? 'clearing' : ''
-                  } ${isInvalid ? 'invalid' : ''} ${cell?.justCreatedSpecial ? 'special-spawn' : ''}`}
+                  } ${isInvalid ? 'invalid' : ''} ${cellSwap ? 'swapping' : ''} ${
+                    cell?.justCreatedSpecial ? 'special-spawn' : ''
+                  }`}
                   style={
-                    cell?.fallDistance && cell.fallDistance > 0
-                      ? ({
-                          '--fall-rows': cell.fallDistance,
-                        } as React.CSSProperties)
-                      : undefined
+                    {
+                      ...(cell?.fallDistance && cell.fallDistance > 0
+                        ? { '--fall-rows': cell.fallDistance }
+                        : {}),
+                      ...(cellSwap
+                        ? {
+                            transform: `translate3d(${cellSwap.dx * 108}%, ${cellSwap.dy * 108}%, 0) scale(1.06)`,
+                            zIndex: 8,
+                          }
+                        : {}),
+                    } as React.CSSProperties
                   }
                   onPointerDown={(e) => handleCellPointerDown(e, r, c)}
                   onClick={() => handleCellClick(r, c)}
