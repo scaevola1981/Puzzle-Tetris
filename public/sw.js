@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bomboane-bloc-v45';
+const CACHE_NAME = 'bomboane-bloc-v47';
 const STATIC_ASSETS = [
   './manifest.json',
   './ghicitori.json',
@@ -13,8 +13,32 @@ const STATIC_ASSETS = [
   './audio/sunet-spargere-doua-linii.wav',
   './audio/trecere-nivel-urmator.wav',
   './audio/ratare-cerinte-nivel.wav',
-  './audio/voce/Combo_mutare.mp3.m4a',
-  './audio/voce/nivel_nou.mp3.m4a',
+  './audio/voce/linie_1.mp3',
+  './audio/voce/linie_2.mp3',
+  './audio/voce/linie_3.mp3',
+  './audio/voce/linie_4.mp3',
+  './audio/voce/explozie_culoare.mp3',
+  './audio/voce/tabla_curata.mp3',
+  './audio/voce/dulce.mp3',
+  './audio/voce/delicios.mp3',
+  './audio/voce/divin.mp3',
+  './audio/voce/fantastic.mp3',
+  './audio/voce/amestecare.mp3',
+  './audio/voce/victorie_normal.mp3',
+  './audio/voce/victorie_perfect.mp3',
+  './audio/voce/victorie_1v1.mp3',
+  './audio/voce/presiune_mutari.mp3',
+  './audio/voce/final_mutari.mp3',
+  './audio/voce/capcana_trimisa.mp3',
+  './audio/voce/capcana_primita.mp3',
+  './audio/voce/funny_1.mp3',
+  './audio/voce/funny_2.mp3',
+  './audio/voce/funny_3.mp3',
+  './audio/voce/funny_4.mp3',
+  './audio/voce/funny_victorie.mp3',
+  './audio/voce/funny_presiune.mp3',
+  './audio/voce/funny_gameover.mp3',
+  './audio/voce/funny_shuffle.mp3',
 ];
 
 self.addEventListener('install', (event) => {

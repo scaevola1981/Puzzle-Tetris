@@ -1257,3 +1257,317 @@ dialog.candy-dialog[open] .candy-dialog-inner {
   white-space: nowrap;
   border: 0;
 }
+
+
+/* =========================================================
+   CANDY SWAP (MATCH-3) MODE
+   ========================================================= */
+.match3-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  gap: 4px;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 6px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(35, 10, 62, 0.92), rgba(20, 5, 38, 0.96));
+  border: 2.5px solid rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.55), 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.m3-cell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.055);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: none;
+  transition: transform 0.14s ease, background 0.14s ease;
+  animation: m3FallIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes m3FallIn {
+  from {
+    transform: translateY(calc(var(--fall-rows, 0) * -100%));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.m3-cell.selected {
+  background: rgba(255, 226, 89, 0.28);
+  box-shadow: 0 0 0 2.5px #ffe259, 0 0 14px rgba(255, 226, 89, 0.65);
+  transform: scale(1.08);
+  z-index: 5;
+}
+
+.m3-cell.hinted {
+  animation: m3HintPulse 0.7s ease-in-out infinite alternate;
+  z-index: 4;
+}
+
+@keyframes m3HintPulse {
+  from {
+    box-shadow: 0 0 0 2px rgba(255, 226, 89, 0.6), 0 0 8px rgba(255, 226, 89, 0.4);
+    transform: scale(0.98);
+  }
+  to {
+    box-shadow: 0 0 0 3px #ffe259, 0 0 18px rgba(255, 226, 89, 0.9);
+    transform: scale(1.09);
+  }
+}
+
+.m3-cell.clearing {
+  animation: m3PopClear 0.23s ease-out forwards;
+}
+
+@keyframes m3PopClear {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  45% {
+    transform: scale(1.26);
+    filter: brightness(1.6);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.15);
+    opacity: 0;
+  }
+}
+
+.m3-cell.invalid {
+  animation: m3InvalidShake 0.22s ease;
+}
+
+@keyframes m3InvalidShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.m3-cell.special-spawn {
+  animation: m3SpecialSpawn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes m3SpecialSpawn {
+  0% { transform: scale(0.4); filter: brightness(1.8); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+/* Distinct Candy Crush-style glossy shapes per color */
+.m3-candy {
+  position: relative;
+  width: 90%;
+  height: 90%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    inset 0 3px 5px rgba(255, 255, 255, 0.55),
+    inset 0 -4px 6px rgba(0, 0, 0, 0.32),
+    0 3px 6px rgba(0, 0, 0, 0.35);
+}
+
+.m3-candy-shine {
+  position: absolute;
+  top: 13%;
+  left: 16%;
+  width: 34%;
+  height: 22%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.58);
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+
+.m3-color-rosu {
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 35% 30%, #ff8cb5, #ff2e73 55%, #b80f4c 100%);
+}
+
+.m3-color-albastru {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #8de0ff, #1ca6ff 55%, #0a58b8 100%);
+}
+
+.m3-color-galben {
+  border-radius: 50% 50% 50% 18%;
+  transform: rotate(-45deg) scale(0.84);
+  background: radial-gradient(circle at 35% 30%, #fff499, #ffcb1f 55%, #c97d00 100%);
+}
+
+.m3-color-verde {
+  border-radius: 10px;
+  background: radial-gradient(circle at 35% 30%, #8effb4, #22d466 55%, #0d823b 100%);
+}
+
+.m3-color-mov {
+  border-radius: 12px 4px 12px 4px;
+  background: radial-gradient(circle at 35% 30%, #e0a8ff, #a33dff 55%, #5b11a8 100%);
+}
+
+/* Striped Horizontal & Vertical Candies */
+.m3-striped-h::after,
+.m3-striped-v::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.m3-striped-h::after {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.65) 0px,
+    rgba(255, 255, 255, 0.65) 3px,
+    transparent 3px,
+    transparent 8px
+  );
+}
+
+.m3-striped-v::after {
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.65) 0px,
+    rgba(255, 255, 255, 0.65) 3px,
+    transparent 3px,
+    transparent 8px
+  );
+}
+
+.m3-stripe-arrow {
+  position: relative;
+  z-index: 2;
+  font-size: 0.85rem;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+/* Wrapped 3x3 Bomb Candy */
+.m3-wrapped {
+  box-shadow:
+    0 0 0 2px #ffe259,
+    0 0 12px rgba(255, 226, 89, 0.8),
+    inset 0 3px 5px rgba(255, 255, 255, 0.6);
+}
+
+.m3-wrapped-ring {
+  position: absolute;
+  inset: 18%;
+  border-radius: inherit;
+  border: 2px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.75);
+}
+
+/* Color Bomb (5-in-a-row Rainbow Chocolate Ball) */
+.m3-color-bomb {
+  position: relative;
+  width: 92%;
+  height: 92%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #7c3f1d, #3d1807 68%, #1d0902 100%);
+  border: 2px solid #ffe259;
+  box-shadow: 0 0 14px rgba(255, 226, 89, 0.85), inset 0 2px 6px rgba(255, 255, 255, 0.35);
+  animation: m3ColorBombGlow 1.3s ease-in-out infinite alternate;
+}
+
+@keyframes m3ColorBombGlow {
+  from { transform: scale(0.95); }
+  to { transform: scale(1.06); box-shadow: 0 0 20px rgba(255, 106, 163, 0.95); }
+}
+
+.m3-cb-dot {
+  position: absolute;
+  width: 24%;
+  height: 24%;
+  border-radius: 50%;
+  box-shadow: 0 0 5px currentColor;
+}
+.m3-cb-dot.d1 { top: 14%; left: 38%; background: #ff3b7b; color: #ff3b7b; }
+.m3-cb-dot.d2 { top: 32%; left: 16%; background: #24b4ff; color: #24b4ff; }
+.m3-cb-dot.d3 { top: 32%; right: 16%; background: #ffd426; color: #ffd426; }
+.m3-cb-dot.d4 { bottom: 20%; left: 22%; background: #2ee573; color: #2ee573; }
+.m3-cb-dot.d5 { bottom: 20%; right: 22%; background: #b252ff; color: #b252ff; }
+.m3-cb-dot.d6 { top: 44%; left: 40%; background: #ffffff; color: #ffffff; width: 20%; height: 20%; }
+
+/* Candy Crush-style Golden Praise Banner (DULCE! / DELICIOS! / DIVIN! / FANTASTIC!) */
+.m3-praise-banner {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 50;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  -webkit-text-stroke: 3px #4a1242;
+  paint-order: stroke fill;
+  animation: m3PraisePop 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.m3-praise-banner.tier-dulce {
+  font-size: 2.35rem;
+  color: #67e8f9;
+  text-shadow: 0 5px 0 #0e7490, 0 0 24px rgba(56, 189, 248, 0.9);
+}
+
+.m3-praise-banner.tier-delicios {
+  font-size: 2.55rem;
+  color: #fde047;
+  text-shadow: 0 5px 0 #b45309, 0 0 26px rgba(255, 212, 59, 0.95);
+}
+
+.m3-praise-banner.tier-divin {
+  font-size: 2.85rem;
+  background: linear-gradient(180deg, #fffbe6 0%, #ffe259 45%, #ff85b3 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 5px 0 #701a75) drop-shadow(0 0 26px rgba(255, 226, 89, 0.95));
+}
+
+.m3-praise-banner.tier-fantastic {
+  font-size: 3rem;
+  background: linear-gradient(180deg, #ffffff 0%, #ffe259 38%, #ff4d8d 78%, #c084fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 5px 0 #581c87) drop-shadow(0 0 30px rgba(255, 77, 141, 0.98));
+}
+
+@keyframes m3PraisePop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -25%) scale(0.35) rotate(-6deg);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -52%) scale(1.18) rotate(2deg);
+  }
+  36% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(-50%, -55%) scale(1.03) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -85%) scale(0.9) rotate(2deg);
+  }
+}

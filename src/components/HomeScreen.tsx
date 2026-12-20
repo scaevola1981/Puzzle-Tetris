@@ -29,6 +29,7 @@ interface HomeScreenProps {
   onOpenUpdateModal?: () => void;
   onOpenCampaign: () => void;
   onStartClassic: (resume: boolean) => void;
+  onStartMatch3: () => void;
   onStartDaily: () => void;
   onOpenLeaderboard: () => void;
   onOpenMultiplayer: () => void;
@@ -46,6 +47,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenUpdateModal,
   onOpenCampaign,
   onStartClassic,
+  onStartMatch3,
   onStartDaily,
   onOpenLeaderboard,
   onOpenMultiplayer,
@@ -336,6 +338,38 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </span>
           </button>
         )}
+
+        <button
+          type="button"
+          className="candy-btn candy-btn-gold"
+          style={{
+            width: '100%',
+            padding: '14px 20px',
+            fontSize: '1.08rem',
+            justifyContent: 'space-between',
+            background: 'linear-gradient(180deg, #FFB84D 0%, #F97316 100%)',
+            color: '#FFFFFF',
+          }}
+          onClick={() => {
+            soundEngine.playClick();
+            onStartMatch3();
+          }}
+        >
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+            <Sparkles size={21} aria-hidden="true" />
+            Candy Swap
+          </span>
+          <span
+            style={{
+              fontSize: '0.8rem',
+              padding: '3px 10px',
+              borderRadius: 999,
+              background: 'rgba(0,0,0,0.22)',
+            }}
+          >
+            Match-3 🍬
+          </span>
+        </button>
 
         <button
           type="button"

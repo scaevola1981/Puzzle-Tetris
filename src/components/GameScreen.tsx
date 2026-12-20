@@ -478,7 +478,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         const oppScore = opponent?.score ?? 0;
         if (score > oppScore) {
           soundEngine.playVictory();
-          voiceEngine.speak('victory', { force: true });
+          voiceEngine.speak('victory_1v1', { force: true });
           setEndState('victory');
           setEndReason('Timpul a expirat! Ai câștigat duelul la puncte!');
           onUpdateProfile((prev) => ({
@@ -487,7 +487,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           }));
         } else if (score === oppScore) {
           soundEngine.playVictory();
-          voiceEngine.speak('victory', { force: true });
+          voiceEngine.speak('victory_1v1', { force: true });
           setEndState('victory');
           setEndReason('Timpul a expirat! Egalitate perfectă!');
         } else {
@@ -535,7 +535,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     // Check if opponent lost
     if (opponent && !opponent.alive && roomState.status === 'finished') {
       soundEngine.playVictory();
-      voiceEngine.speak('victory', { force: true });
+      voiceEngine.speak('victory_1v1', { force: true });
       setEndState('victory');
       setEndReason(`${opponent.name} a rămas fără mutări!`);
       onUpdateProfile((prev) => ({
@@ -553,7 +553,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     for (const trap of incoming) {
       processedTrapIdsRef.current.add(trap.id);
       soundEngine.playTrapReceived();
-      voiceEngine.speak('pressure');
+      voiceEngine.speak('trap_received');
       triggerShake();
       const info = TRAP_INFO_RO[trap.type];
       spawnPopup(`${info.emoji} ${info.name}!`, 'danger', 50, 35, `De la ${trap.fromName}`);
@@ -771,12 +771,15 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           setLiveAnnouncement(`Explozie de culoare! Ai câștigat ${result.pointsEarned} puncte.`);
         } else if (result.totalLines >= 2) {
           soundEngine.playLineClear(result.totalLines, comboStreak);
-          voiceEngine.speak('combo');
+          voiceEngine.speak(
+            result.totalLines >= 4 ? 'line4' : result.totalLines === 3 ? 'line3' : 'line2'
+          );
           triggerShake();
           spawnPopup(`+${result.pointsEarned}`, 'gold', 50, 42, `${result.totalLines} Linii deodată!`);
           setLiveAnnouncement(`${result.totalLines} linii sparte! +${result.pointsEarned} puncte.`);
         } else {
           soundEngine.playLineClear(1, comboStreak);
+          voiceEngine.speak('line1');
           spawnPopup(`+${result.pointsEarned}`, 'gold', 50, 46);
         }
 
@@ -818,6 +821,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           deltaHammer += 1;
           deltaBomb += 1;
           deltaShuffle += 1;
+          voiceEngine.speak('all_clear', { force: true });
           spawnPopup('🌟 TABLĂ CURATĂ!', 'rainbow', 50, 22, 'JACKPOT: +1 🔨 +1 💣 +1 🔀');
         } else {
           if (result.hadColorExplosion || result.totalLines >= 3) {
@@ -1091,19 +1095,20 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           });
 
           const artifactReason = `Ai deblocat artefactul „${campaignLevel.nume_artefact}”!`;
+          const victoryVoice = starsEarned >= 3 ? 'victory_perfect' : 'victory';
           if (maxArrivalMs > 0) {
             setPendingVictory(true);
             const winTimerId = window.setTimeout(() => {
               setPendingVictory(false);
               soundEngine.playVictory();
-              voiceEngine.speak('victory', { force: true });
+              voiceEngine.speak(victoryVoice, { force: true });
               setEndState('victory');
               setEndReason(artifactReason);
             }, maxArrivalMs + 220);
             flightTimersRef.current.push(winTimerId);
           } else {
             soundEngine.playVictory();
-            voiceEngine.speak('victory', { force: true });
+            voiceEngine.speak(victoryVoice, { force: true });
             setEndState('victory');
             setEndReason(artifactReason);
           }
@@ -1295,6 +1300,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const handleSendTrap = async (trapType: TrapType) => {
     if (!roomConnection || !opponent || trapCharges <= 0) return;
     soundEngine.playTrapSent();
+    voiceEngine.speak('trap_sent');
     setTrapCharges((c) => Math.max(0, c - 1));
     await roomConnection.sendTrap(profile.name, opponent.id, trapType);
     const info = TRAP_INFO_RO[trapType];
@@ -1747,6 +1753,31 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       {mode === 'campaign' && campaignLevel && (
         campaignLevel.tip_provocare === 'colectare_figurine' && campaignLevel.tinte_figurine ? (
           <div className="candy-card figurine-hud-bar" aria-label="Obiective figurine">
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                alignItems: 'flex-start',
+                marginRight: 4,
+                lineHeight: 1.15,
+              }}
+            >
+              <span
+                style={{
+                  fontSize: '0.68rem',
+                  fontWeight: 900,
+                  letterSpacing: '0.06em',
+                  color: '#FFE259',
+                  textTransform: 'uppercase',
+                }}
+              >
+                🎯 Colectează
+              </span>
+              <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', fontWeight: 700 }}>
+                sparge linii
+              </span>
+            </div>
             {FIGURINE_IDS.filter((f) => (campaignLevel.tinte_figurine?.[f] ?? 0) > 0).map((f) => {
               const target = campaignLevel.tinte_figurine?.[f] ?? 0;
               const collected = displayedFigurineProgress[f] ?? 0;
@@ -2469,10 +2500,12 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         }
         onClose={onExit}
         closeable={false}
+        overlay={
+          <VictoryConfetti
+            active={endState === 'victory' || (mode === 'multiplayer_1v1' && endState !== 'none')}
+          />
+        }
       >
-        <VictoryConfetti
-          active={endState === 'victory' || (mode === 'multiplayer_1v1' && endState !== 'none')}
-        />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, textAlign: 'center' }}>
           {endState === 'victory' && mode === 'campaign' && (
             <>

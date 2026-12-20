@@ -22,6 +22,7 @@ import { CampaignMap } from './components/CampaignMap';
 import { MultiplayerHub } from './components/MultiplayerHub';
 import { LeaderboardScreen } from './components/LeaderboardScreen';
 import { GameScreen } from './components/GameScreen';
+import { Match3Screen } from './components/Match3Screen';
 import { ProfileModal } from './components/ProfileModal';
 import { AudioMixerModal } from './components/AudioMixerModal';
 import { UpdateModal } from './components/UpdateModal';
@@ -50,7 +51,7 @@ function writeVersionDecision(decision: VersionDecision) {
   }
 }
 
-type Screen = 'home' | 'campaign' | 'multiplayer' | 'leaderboard' | 'game';
+type Screen = 'home' | 'campaign' | 'multiplayer' | 'leaderboard' | 'game' | 'match3';
 
 export const App: React.FC = () => {
   const [profile, setProfile] = useState<PlayerProfile>(() => {
@@ -416,6 +417,7 @@ export const App: React.FC = () => {
   };
 
   const isChapter1Complete = useMemo(() => {
+    if (import.meta.env.DEV) return true;
     const ch1 = levels.filter((l) => (l.capitol ?? (l.nivel <= 20 ? 1 : 2)) === 1);
     return ch1.length >= 20 && ch1.every((l) => (profile.campaignProgress[l.nivel]?.stars ?? 0) > 0);
   }, [levels, profile.campaignProgress]);
@@ -476,7 +478,7 @@ export const App: React.FC = () => {
   const pendingUpdateVersion = isNewUpdateAvailable && updateInfo ? updateInfo.version : null;
 
   return (
-    <main className={`app-shell ${screen === 'game' ? 'gameplay-locked' : ''}`}>
+    <main className={`app-shell ${screen === 'game' || screen === 'match3' ? 'gameplay-locked' : ''}`}>
       {screen === 'home' && (
         <HomeScreen
           profile={profile}
@@ -486,6 +488,7 @@ export const App: React.FC = () => {
           onOpenUpdateModal={handleOpenPendingUpdate}
           onOpenCampaign={() => setScreen('campaign')}
           onStartClassic={handleStartClassic}
+          onStartMatch3={() => setScreen('match3')}
           onStartDaily={() => {
             setGameMode('daily_challenge');
             setScreen('game');
@@ -521,6 +524,14 @@ export const App: React.FC = () => {
           onBack={() => setScreen('home')}
           onStartAsyncChallenge={handleStartAsyncChallenge}
           onEnterLiveRoom={handleEnterLiveRoom}
+        />
+      )}
+
+      {screen === 'match3' && (
+        <Match3Screen
+          profile={profile}
+          onExit={() => setScreen('home')}
+          onToggleSound={handleOpenAudioMixer}
         />
       )}
 

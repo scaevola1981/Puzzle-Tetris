@@ -2,6 +2,7 @@ import { PlayerProfile, SavedClassicState } from '../types/game';
 
 const PROFILE_KEY = 'bomboane_bloc_profile_v1';
 const CLASSIC_SAVE_KEY = 'bomboane_bloc_classic_save_v1';
+const CHAPTER2_RESET_KEY = 'bomboane_bloc_ch2_reset_v133';
 
 const FIREBASE_DB_URL = (import.meta.env.VITE_FIREBASE_DB_URL as string | undefined)?.replace(/\/$/, '');
 
@@ -52,7 +53,25 @@ export function loadProfile(): PlayerProfile {
       return def;
     }
     const parsed = JSON.parse(raw) as Partial<PlayerProfile>;
-    return {
+    let campaignProgress = parsed.campaignProgress ?? {};
+
+    // One-time migration for v1.33.0: reset Chapter 2 (levels 21-40) back to level 21
+    // while keeping Chapter 1 (1-20) and all other stats 100% intact
+    let didResetCh2 = false;
+    if (localStorage.getItem(CHAPTER2_RESET_KEY) !== '1') {
+      const cleaned: PlayerProfile['campaignProgress'] = {};
+      for (const [k, v] of Object.entries(campaignProgress)) {
+        const lvlNum = Number(k);
+        if (!Number.isNaN(lvlNum) && lvlNum <= 20) {
+          cleaned[lvlNum] = v;
+        }
+      }
+      campaignProgress = cleaned;
+      localStorage.setItem(CHAPTER2_RESET_KEY, '1');
+      didResetCh2 = true;
+    }
+
+    const hydrated: PlayerProfile = {
       ...createDefaultProfile(),
       ...parsed,
       boosters: {
@@ -64,9 +83,15 @@ export function loadProfile(): PlayerProfile {
       unlockedAchievements: Array.isArray(parsed.unlockedAchievements)
         ? parsed.unlockedAchievements
         : [],
-      campaignProgress: parsed.campaignProgress ?? {},
+      campaignProgress,
       dailyBestScores: parsed.dailyBestScores ?? {},
     };
+
+    if (didResetCh2) {
+      saveProfile(hydrated);
+    }
+
+    return hydrated;
   } catch {
     return createDefaultProfile();
   }

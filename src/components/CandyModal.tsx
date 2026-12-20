@@ -6,6 +6,7 @@ interface CandyModalProps {
   title: string;
   onClose: () => void;
   closeable?: boolean;
+  overlay?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -19,6 +20,7 @@ export const CandyModal: React.FC<CandyModalProps> = ({
   title,
   onClose,
   closeable = true,
+  overlay,
   children,
 }) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
@@ -98,6 +100,7 @@ export const CandyModal: React.FC<CandyModalProps> = ({
       aria-labelledby={titleId}
       {...({ closedby: closeable ? 'any' : 'none' } as Record<string, string>)}
     >
+      {overlay}
       <div className="candy-dialog-inner">
         <div
           style={{

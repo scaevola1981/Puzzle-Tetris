@@ -16,6 +16,15 @@ export const CANDY_COLORS: CandyColor[] = ['rosu', 'albastru', 'galben', 'verde'
 
 export const FIGURINE_IDS: FigurineId[] = ['diamant', 'stea', 'rubin', 'smarald', 'ametist'];
 
+/** Strict 1-to-1 color pairing so each figurine always sits on its matching Candy color */
+export const FIGURINE_COLOR_MAP: Record<FigurineId, CandyColor> = {
+  diamant: 'albastru',
+  stea: 'galben',
+  rubin: 'rosu',
+  smarald: 'verde',
+  ametist: 'mov',
+};
+
 export function createEmptyFigurineCounts(): Record<FigurineId, number> {
   return {
     diamant: 0,
@@ -245,14 +254,19 @@ export function generatePieceBatch(
     }
 
     let figurine: FigurineId | undefined;
+    const currentFigurinePieces = batch.filter((p) => Boolean(p.figurine)).length;
+    // Cap at max 2 figurine pieces per 3-piece tray so plain pieces stay clean & targets stand out
     if (
       figurineOptions &&
       figurineOptions.activeFigurines.length > 0 &&
       figurineOptions.spawnRate > 0 &&
-      rng() < figurineOptions.spawnRate
+      currentFigurinePieces < 2 &&
+      rng() < Math.min(figurineOptions.spawnRate, 0.55)
     ) {
       const idx = Math.floor(rng() * figurineOptions.activeFigurines.length);
       figurine = figurineOptions.activeFigurines[idx];
+      // Always match block color to the figurine's natural color (zero visual confusion!)
+      color = FIGURINE_COLOR_MAP[figurine];
     }
 
     pieceUidCounter += 1;
@@ -275,9 +289,11 @@ export function generatePieceBatch(
   ) {
     const slotIdx = Math.floor(rng() * batch.length);
     const figIdx = Math.floor(rng() * figurineOptions.activeFigurines.length);
+    const chosenFig = figurineOptions.activeFigurines[figIdx];
     batch[slotIdx] = {
       ...batch[slotIdx],
-      figurine: figurineOptions.activeFigurines[figIdx],
+      color: FIGURINE_COLOR_MAP[chosenFig],
+      figurine: chosenFig,
     };
   }
 

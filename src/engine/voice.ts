@@ -1,102 +1,130 @@
 /**
- * Romanian Voice Commentary & Encouragement System
- * - Plays custom recorded audio clips from public/audio/voce/ when available
- * - Falls back seamlessly to Romanian Web Speech API (ro-RO) for other categories
+ * Romanian Voice Commentary & Encouragement System (ElevenLabs Brian + Lily Duo)
+ * - Uses Web Audio API (AudioContext + AudioBuffer) so clips play reliably on
+ *   iOS Safari, macOS Safari, and Chrome even inside async cascades & setTimeout
+ * - Zero robotic Web Speech API / TTS fallback
  * - Smart cooldown so lines never spam or overlap
- * - iOS Safari audio & speech unlock on first user touch
  */
 
-export type VoiceCategory = 'victory' | 'combo' | 'color_explosion' | 'pressure' | 'gameover';
+export type VoiceCategory =
+  | 'line1'
+  | 'line2'
+  | 'line3'
+  | 'line4'
+  | 'combo'
+  | 'color_explosion'
+  | 'all_clear'
+  | 'dulce'
+  | 'delicios'
+  | 'divin'
+  | 'fantastic'
+  | 'shuffle'
+  | 'victory'
+  | 'victory_perfect'
+  | 'victory_1v1'
+  | 'pressure'
+  | 'gameover'
+  | 'trap_sent'
+  | 'trap_received';
 
 const BASE = import.meta.env.BASE_URL || '/';
 
-const CUSTOM_CLIPS: Partial<Record<VoiceCategory, string[]>> = {
-  victory: [`${BASE}audio/voce/nivel_nou.mp3.m4a`],
-  combo: [`${BASE}audio/voce/Combo_mutare.mp3.m4a`],
-  color_explosion: [`${BASE}audio/voce/Combo_mutare.mp3.m4a`],
-};
-
-const PHRASES_RO: Record<VoiceCategory, string[]> = {
+const CUSTOM_CLIPS: Record<VoiceCategory, string[]> = {
+  // Lily (Velvety Actress) + Funny interjections
+  line1: [`${BASE}audio/voce/linie_1.mp3`],
+  line2: [
+    `${BASE}audio/voce/linie_2.mp3`,
+    `${BASE}audio/voce/linie_2.mp3`,
+    `${BASE}audio/voce/funny_1.mp3`,
+    `${BASE}audio/voce/funny_3.mp3`,
+  ],
+  dulce: [
+    `${BASE}audio/voce/dulce.mp3`,
+    `${BASE}audio/voce/dulce.mp3`,
+    `${BASE}audio/voce/funny_1.mp3`,
+  ],
+  delicios: [
+    `${BASE}audio/voce/delicios.mp3`,
+    `${BASE}audio/voce/delicios.mp3`,
+    `${BASE}audio/voce/funny_3.mp3`,
+  ],
+  shuffle: [`${BASE}audio/voce/amestecare.mp3`, `${BASE}audio/voce/funny_shuffle.mp3`],
   victory: [
-    'Bravo!',
-    'Superb, ai trecut mai departe!',
-    'Foarte tare!',
-    'Excelent, ai reușit!',
-    'Felicitări, nivel completat!',
-    'Ești de neoprit!',
+    `${BASE}audio/voce/victorie_normal.mp3`,
+    `${BASE}audio/voce/victorie_normal.mp3`,
+    `${BASE}audio/voce/funny_victorie.mp3`,
+  ],
+  pressure: [`${BASE}audio/voce/presiune_mutari.mp3`, `${BASE}audio/voce/funny_presiune.mp3`],
+  gameover: [`${BASE}audio/voce/final_mutari.mp3`, `${BASE}audio/voce/funny_gameover.mp3`],
+  trap_sent: [`${BASE}audio/voce/capcana_trimisa.mp3`],
+  trap_received: [`${BASE}audio/voce/capcana_primita.mp3`],
+
+  // Brian (Deep Velvet Announcer) + Funny interjections
+  line3: [
+    `${BASE}audio/voce/linie_3.mp3`,
+    `${BASE}audio/voce/linie_3.mp3`,
+    `${BASE}audio/voce/funny_2.mp3`,
+    `${BASE}audio/voce/funny_4.mp3`,
+  ],
+  line4: [
+    `${BASE}audio/voce/linie_4.mp3`,
+    `${BASE}audio/voce/funny_4.mp3`,
   ],
   combo: [
-    'Ești un geniu!',
-    'Ești cel mai tare!',
-    'Ce mutare!',
-    'Combo fantastic!',
-    'Asta da lovitură!',
-    'Superbă combinație!',
+    `${BASE}audio/voce/linie_2.mp3`,
+    `${BASE}audio/voce/linie_3.mp3`,
+    `${BASE}audio/voce/funny_2.mp3`,
   ],
-  color_explosion: [
-    'Explozie de culoare! Ești un geniu!',
-    'Incredibil! Culoare perfectă!',
-    'Ești cel mai tare! Ce explozie!',
-    'Uau, ce mutare genială!',
+  color_explosion: [`${BASE}audio/voce/explozie_culoare.mp3`],
+  all_clear: [`${BASE}audio/voce/tabla_curata.mp3`],
+  divin: [
+    `${BASE}audio/voce/divin.mp3`,
+    `${BASE}audio/voce/divin.mp3`,
+    `${BASE}audio/voce/funny_2.mp3`,
   ],
-  pressure: [
-    'Hai că poți!',
-    'Nu te opri, găsești tu locul!',
-    'Concentrare, mai ai o șansă!',
-    'Hai, nu renunța!',
-    'Găsești tu combinația perfectă!',
+  fantastic: [
+    `${BASE}audio/voce/fantastic.mp3`,
+    `${BASE}audio/voce/fantastic.mp3`,
+    `${BASE}audio/voce/funny_4.mp3`,
   ],
-  gameover: [
-    'Aproape! Mai încearcă o dată!',
-    'Data viitoare reușești sigur!',
-    'Nu te da bătut, ești din ce în ce mai bun!',
+  victory_perfect: [
+    `${BASE}audio/voce/victorie_perfect.mp3`,
+    `${BASE}audio/voce/funny_victorie.mp3`,
   ],
+  victory_1v1: [`${BASE}audio/voce/victorie_1v1.mp3`],
 };
 
 class RomanianVoiceEngine {
   private enabled = true;
-  private unlocked = false;
+  private ctx: AudioContext | null = null;
+  private gainNode: GainNode | null = null;
+  private bufferCache: Map<string, AudioBuffer> = new Map();
+  private loadingPromises: Map<string, Promise<AudioBuffer | null>> = new Map();
+  private currentSource: AudioBufferSourceNode | null = null;
+  private isPlaying = false;
   private lastSpokenAt = 0;
-  private lastPhraseByCategory: Partial<Record<VoiceCategory, string>> = {};
-  private cachedRoVoice: SpeechSynthesisVoice | null = null;
-  private audioCache: Map<string, HTMLAudioElement> = new Map();
-  private currentAudio: HTMLAudioElement | null = null;
+  private lastUrlPlayed = '';
 
-  constructor() {
-    if (typeof window !== 'undefined') {
-      if ('speechSynthesis' in window) {
-        this.pickRomanianVoice();
-        window.speechSynthesis.addEventListener?.('voiceschanged', () => {
-          this.pickRomanianVoice();
-        });
-      }
-      this.preloadCustomClips();
+  private ensureContext(): AudioContext | null {
+    if (typeof window === 'undefined') return null;
+    if (!this.ctx) {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return null;
+      this.ctx = new AudioCtx();
+      this.gainNode = this.ctx.createGain();
+      this.gainNode.gain.value = 1.05;
+      this.gainNode.connect(this.ctx.destination);
     }
-  }
-
-  private preloadCustomClips() {
-    if (typeof Audio === 'undefined') return;
-    const uniqueUrls = new Set<string>();
-    Object.values(CUSTOM_CLIPS).forEach((list) => list?.forEach((u) => uniqueUrls.add(u)));
-
-    uniqueUrls.forEach((url) => {
-      const audio = new Audio(url);
-      audio.preload = 'auto';
-      audio.volume = 1.0;
-      this.audioCache.set(url, audio);
-    });
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
   }
 
   public isSupported(): boolean {
     return typeof window !== 'undefined';
-  }
-
-  private isTtsSupported(): boolean {
-    return (
-      typeof window !== 'undefined' &&
-      'speechSynthesis' in window &&
-      typeof SpeechSynthesisUtterance !== 'undefined'
-    );
   }
 
   public setEnabled(enabled: boolean) {
@@ -111,133 +139,154 @@ class RomanianVoiceEngine {
   }
 
   private stopAll() {
-    if (this.currentAudio) {
+    if (this.currentSource) {
       try {
-        this.currentAudio.pause();
-        this.currentAudio.currentTime = 0;
+        this.currentSource.onended = null;
+        this.currentSource.stop();
+        this.currentSource.disconnect();
       } catch {
         // ignore
       }
-      this.currentAudio = null;
+      this.currentSource = null;
     }
-    if (this.isTtsSupported()) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {
-        // ignore
-      }
-    }
+    this.isPlaying = false;
   }
 
-  private pickRomanianVoice(): SpeechSynthesisVoice | null {
-    if (!this.isTtsSupported()) return null;
-    const voices = window.speechSynthesis.getVoices();
-    if (!voices || voices.length === 0) return this.cachedRoVoice;
-
-    const exact = voices.find((v) => v.lang.toLowerCase() === 'ro-ro');
-    const partial = voices.find((v) => v.lang.toLowerCase().startsWith('ro'));
-    this.cachedRoVoice = exact || partial || null;
-    return this.cachedRoVoice;
-  }
-
-  /** Must be called inside a user gesture (pointerdown / touchstart) on iOS Safari */
+  /** Must be called inside a user gesture (pointerdown / touchstart) on iOS/macOS Safari */
   public unlock(): void {
-    if (this.unlocked || typeof window === 'undefined') return;
-    this.unlocked = true;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
 
-    // Warm up HTMLAudio elements for iOS Safari
-    this.audioCache.forEach((audio) => {
-      try {
-        audio.load();
-      } catch {
-        // ignore
-      }
-    });
-
-    // Warm up Web Speech Synthesis for iOS Safari
-    if (this.isTtsSupported()) {
-      this.pickRomanianVoice();
-      try {
-        const utter = new SpeechSynthesisUtterance('');
-        utter.lang = 'ro-RO';
-        utter.volume = 0;
-        window.speechSynthesis.speak(utter);
-      } catch {
-        // ignore
-      }
-    }
-  }
-
-  private pickPhrase(category: VoiceCategory): string {
-    const list = PHRASES_RO[category];
-    const last = this.lastPhraseByCategory[category];
-    const candidates = list.length > 1 && last ? list.filter((p) => p !== last) : list;
-    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
-    this.lastPhraseByCategory[category] = chosen;
-    return chosen;
-  }
-
-  private isCurrentlySpeaking(): boolean {
-    const audioPlaying =
-      this.currentAudio !== null && !this.currentAudio.paused && !this.currentAudio.ended;
-    const ttsPlaying =
-      this.isTtsSupported() &&
-      (window.speechSynthesis.speaking || window.speechSynthesis.pending);
-    return audioPlaying || ttsPlaying;
-  }
-
-  private playCustomClip(category: VoiceCategory): boolean {
-    const clips = CUSTOM_CLIPS[category];
-    if (!clips || clips.length === 0) return false;
-
-    const url = clips[Math.floor(Math.random() * clips.length)];
-    const audio = this.audioCache.get(url) ?? new Audio(url);
-    this.audioCache.set(url, audio);
-
+    // Silent 1-sample unlock buffer for iOS Safari
     try {
-      audio.currentTime = 0;
-      audio.volume = 1.0;
-      this.currentAudio = audio;
-      const playPromise = audio.play();
-      if (playPromise) {
-        playPromise.catch(() => {
-          // Fallback to Romanian TTS if audio playback is blocked
-          const text = this.pickPhrase(category);
-          this.speakRaw(text, 1.06);
-        });
-      }
-      return true;
+      const buf = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.start(0);
     } catch {
-      return false;
+      // ignore
+    }
+
+    // Preload the most common voice clips right away
+    const priorityUrls = [
+      `${BASE}audio/voce/linie_1.mp3`,
+      `${BASE}audio/voce/linie_2.mp3`,
+      `${BASE}audio/voce/linie_3.mp3`,
+      `${BASE}audio/voce/dulce.mp3`,
+      `${BASE}audio/voce/delicios.mp3`,
+      `${BASE}audio/voce/divin.mp3`,
+      `${BASE}audio/voce/fantastic.mp3`,
+      `${BASE}audio/voce/victorie_normal.mp3`,
+      `${BASE}audio/voce/victorie_perfect.mp3`,
+    ];
+    priorityUrls.forEach((u) => {
+      this.loadBuffer(u);
+    });
+  }
+
+  private loadBuffer(url: string): Promise<AudioBuffer | null> {
+    const cached = this.bufferCache.get(url);
+    if (cached) return Promise.resolve(cached);
+
+    const pending = this.loadingPromises.get(url);
+    if (pending) return pending;
+
+    const ctx = this.ensureContext();
+    if (!ctx) return Promise.resolve(null);
+
+    const promise = fetch(url)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.arrayBuffer();
+      })
+      .then((arr) => ctx.decodeAudioData(arr))
+      .then((decoded) => {
+        this.bufferCache.set(url, decoded);
+        this.loadingPromises.delete(url);
+        return decoded;
+      })
+      .catch(() => {
+        this.loadingPromises.delete(url);
+        return null;
+      });
+
+    this.loadingPromises.set(url, promise);
+    return promise;
+  }
+
+  private playUrl(url: string) {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.gainNode) return;
+
+    const startPlayback = (buffer: AudioBuffer | null) => {
+      if (!buffer || !this.enabled || !this.ctx || !this.gainNode) return;
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      this.stopAll();
+      try {
+        const src = this.ctx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(this.gainNode);
+        this.currentSource = src;
+        this.isPlaying = true;
+        src.onended = () => {
+          if (this.currentSource === src) {
+            this.currentSource = null;
+            this.isPlaying = false;
+          }
+        };
+        src.start(0);
+      } catch {
+        this.isPlaying = false;
+      }
+    };
+
+    const cached = this.bufferCache.get(url);
+    if (cached) {
+      startPlayback(cached);
+    } else {
+      this.loadBuffer(url).then(startPlayback);
     }
   }
 
   public speak(category: VoiceCategory, options?: { force?: boolean }): void {
     if (!this.enabled || !this.isSupported()) return;
 
+    const clips = CUSTOM_CLIPS[category];
+    if (!clips || clips.length === 0) return;
+
     const now = Date.now();
-    const force = options?.force ?? (category === 'victory' || category === 'gameover');
-    const cooldownMs = category === 'pressure' ? 9000 : 4800;
+    const force =
+      options?.force ??
+      (category === 'victory' ||
+        category === 'victory_perfect' ||
+        category === 'victory_1v1' ||
+        category === 'gameover' ||
+        category === 'all_clear');
+    const cooldownMs =
+      category === 'pressure'
+        ? 12000
+        : category === 'line1'
+          ? 7000
+          : category === 'dulce' || category === 'delicios' || category === 'divin' || category === 'fantastic'
+            ? 2800
+            : 3800;
 
     if (!force) {
       if (now - this.lastSpokenAt < cooldownMs) return;
-      if (this.isCurrentlySpeaking()) return;
+      if (this.isPlaying) return;
     } else {
       this.stopAll();
     }
 
     this.lastSpokenAt = now;
-
-    // Prefer custom user recordings when available for this category
-    if (this.playCustomClip(category)) {
-      return;
-    }
-
-    // Fallback to Romanian Web Speech API
-    if (this.isTtsSupported()) {
-      const text = this.pickPhrase(category);
-      this.speakRaw(text, category === 'pressure' ? 1.02 : 1.08);
-    }
+    const pool = clips.filter((u) => u !== this.lastUrlPlayed);
+    const candidates = pool.length > 0 ? pool : clips;
+    const url = candidates[Math.floor(Math.random() * candidates.length)];
+    this.lastUrlPlayed = url;
+    this.playUrl(url);
   }
 
   public testVoice(): void {
@@ -245,29 +294,7 @@ class RomanianVoiceEngine {
     this.unlock();
     this.stopAll();
     this.lastSpokenAt = Date.now();
-    if (!this.playCustomClip('combo')) {
-      this.speakRaw('Salut! Sunt vocea ta încurajatoare. Hai să spargem niște bomboane!', 1.05);
-    }
-  }
-
-  private speakRaw(text: string, pitch: number): void {
-    if (!this.isTtsSupported()) return;
-    try {
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'ro-RO';
-      utter.rate = 1.04;
-      utter.pitch = pitch;
-      utter.volume = 0.95;
-
-      const roVoice = this.pickRomanianVoice();
-      if (roVoice) {
-        utter.voice = roVoice;
-      }
-
-      window.speechSynthesis.speak(utter);
-    } catch {
-      // ignore
-    }
+    this.playUrl(`${BASE}audio/voce/divin.mp3`);
   }
 }
 

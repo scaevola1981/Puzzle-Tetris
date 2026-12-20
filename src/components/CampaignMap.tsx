@@ -57,13 +57,17 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
   const chapter1Levels = levels.filter((l) => (l.capitol ?? (l.nivel <= 20 ? 1 : 2)) === 1);
   const chapter2Levels = levels.filter((l) => (l.capitol ?? (l.nivel <= 20 ? 1 : 2)) === 2);
 
+  const isDevLocalhost = import.meta.env.DEV;
+
   const chapter1CompletedCount = chapter1Levels.filter(
     (l) => (profile.campaignProgress[l.nivel]?.stars ?? 0) > 0
   ).length;
   const chapter1Completed =
-    chapter1Levels.length >= 20 && chapter1CompletedCount >= chapter1Levels.length;
+    isDevLocalhost ||
+    (chapter1Levels.length >= 20 && chapter1CompletedCount >= chapter1Levels.length);
 
   const isLevelUnlocked = (level: CampaignLevel): boolean => {
+    if (isDevLocalhost) return true;
     const ch = level.capitol ?? (level.nivel <= 20 ? 1 : 2);
     const alreadyCleared = (profile.campaignProgress[level.nivel]?.stars ?? 0) > 0;
     if (ch === 1) {
@@ -116,7 +120,9 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
         <div style={{ textAlign: 'center', flex: 1 }}>
           <h1 style={{ fontSize: '1.45rem' }}>Campanie cu Ghicitori</h1>
           <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-            Rezolvă ghicitorile și colecționează artefacte
+            {isDevLocalhost
+              ? '🧪 Mod Test Local — toate nivelele 1–40 deschise'
+              : 'Rezolvă ghicitorile și colecționează artefacte'}
           </div>
         </div>
         <div
