@@ -1321,13 +1321,47 @@ dialog.candy-dialog[open] .candy-dialog-inner {
   justify-content: center;
   cursor: pointer;
   touch-action: none;
-  transition: transform 0.17s cubic-bezier(0.22, 1, 0.36, 1), background 0.14s ease;
-  animation: m3FallIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.m3-cell.falling {
+  animation: m3FallIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .m3-cell.swapping {
-  animation: none;
+  z-index: 8;
   will-change: transform;
+  animation: m3SwapGlide 0.26s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+.m3-cell.swap-reject {
+  z-index: 8;
+  will-change: transform;
+  animation: m3SwapBounceBack 0.38s cubic-bezier(0.36, 0, 0.66, 1) forwards;
+}
+
+@keyframes m3SwapGlide {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(calc(var(--swap-x, 0%) * 0.55), calc(var(--swap-y, 0%) * 0.55), 0) scale(1.1);
+  }
+  100% {
+    transform: translate3d(var(--swap-x, 0%), var(--swap-y, 0%), 0) scale(1);
+  }
+}
+
+@keyframes m3SwapBounceBack {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  42% {
+    transform: translate3d(calc(var(--swap-x, 0%) * 0.82), calc(var(--swap-y, 0%) * 0.82), 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 
 @keyframes m3FallIn {

@@ -1,10 +1,9 @@
 {
-  "version": "1.34.0",
+  "version": "1.34.1",
   "date": "2026-12-20",
-  "title": "Campanie Candy Swap — 20 Nivele Provocatoare!",
+  "title": "Animații Fluide de Swap & Zbor Lin al Figurinelor!",
   "notes": [
-    "🍬 20 de nivele dedicate în modul Candy Swap (Match-3) cu hartă proprie, progres salvat (0–60 ⭐) și dificultate crescătoare!",
-    "❄️ Obstacole reale pe tablă: Gheață (îngheață bomboana pe loc până o spargi în linie de 3+) și Caramel (se sparge doar când spargi bomboane lângă el sau cu o Bomboană Specială) + nivele contra-cronometru!",
-    "🎵 Include cele 3 melodii noi de fundal, animația lină de swap și toate cele 26 de voci ElevenLabs."
+    "🍬 Reparat animația de glisare/swap în Candy Swap — bomboanele alunecă acum vizibil și fluid una spre cealaltă (inclusiv ricoșeu elastic la mutările invalide)!",
+    "💎 Încetinit zborul figurinelor (diamante, steluțe, rubine) către panoul de sus (~1.15s) ca să se vadă clar și spectaculos traseul fiecărei piese."
   ]
 }

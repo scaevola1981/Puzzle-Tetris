@@ -179,7 +179,9 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
   const [shaking, setShaking] = useState(false);
   const [clearingKeys, setClearingKeys] = useState<Set<string>>(new Set());
   const [invalidPair, setInvalidPair] = useState<Set<string>>(new Set());
-  const [swapAnim, setSwapAnim] = useState<Record<string, { dx: number; dy: number }>>({});
+  const [swapAnim, setSwapAnim] = useState<
+    Record<string, { dx: number; dy: number; reject?: boolean }>
+  >({});
   const [beams, setBeams] = useState<
     Array<{ id: string; axis: 'row' | 'col'; index: number; hex: string }>
   >([]);
@@ -379,9 +381,9 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
         const popY = -22 - (idx % 2) * 10;
         const midX = dx * 0.48 + arcSign * (28 + (idx % 3) * 12);
         const midY = dy * 0.45 - 38;
-        const tiltDeg = arcSign * 14;
-        const durationMs = 680;
-        const delayMs = Math.min(idx * 55, 320);
+        const tiltDeg = arcSign * 16;
+        const durationMs = 1150;
+        const delayMs = Math.min(idx * 95, 460);
         const fid = `m3fly_${now}_${idx}_${it.r}_${it.c}`;
 
         created.push({
@@ -593,7 +595,7 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
 
       if (allTargetsDone) {
         if (anyFlewThisTurn) {
-          await sleep(560);
+          await sleep(1050);
         }
         if (!mountedRef.current) return;
 
@@ -688,44 +690,38 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
 
       const dx = b.c - a.c;
       const dy = b.r - a.r;
-      setSwapAnim({
-        [`${a.r},${a.c}`]: { dx, dy },
-        [`${b.r},${b.c}`]: { dx: -dx, dy: -dy },
-      });
-      await sleep(170);
-      if (!mountedRef.current) return;
-
       const specialMatch = resolveSpecialSwap(board, a, b);
       const swapped = swapCells(board, a, b);
+      const match = specialMatch ?? findMatches(swapped, [a, b]);
 
-      if (specialMatch) {
-        setSwapAnim({});
-        setBoard(swapped);
-        const nextMoves = activeLevel.movesLimit !== null ? movesLeft - 1 : movesLeft;
-        if (activeLevel.movesLimit !== null) setMovesLeft(nextMoves);
-        await sleep(80);
-        await runCascade(swapped, specialMatch, nextMoves, score);
-        return;
-      }
-
-      const match = findMatches(swapped, [a, b]);
       if (!match) {
+        // Invalid swap: visibly glide toward each other then bounce smoothly back!
         soundEngine.playInvalid();
-        setInvalidPair(new Set([`${a.r},${a.c}`, `${b.r},${b.c}`]));
-        setSwapAnim({});
-        await sleep(200);
+        setSwapAnim({
+          [`${a.r},${a.c}`]: { dx, dy, reject: true },
+          [`${b.r},${b.c}`]: { dx: -dx, dy: -dy, reject: true },
+        });
+        await sleep(390);
         if (mountedRef.current) {
-          setInvalidPair(new Set());
+          setSwapAnim({});
           setBusy(false);
         }
         return;
       }
 
+      // Valid swap: visibly glide both candies smoothly into each other's slot (260ms)
+      setSwapAnim({
+        [`${a.r},${a.c}`]: { dx, dy },
+        [`${b.r},${b.c}`]: { dx: -dx, dy: -dy },
+      });
+      await sleep(265);
+      if (!mountedRef.current) return;
+
       setSwapAnim({});
       setBoard(swapped);
       const nextMoves = activeLevel.movesLimit !== null ? movesLeft - 1 : movesLeft;
       if (activeLevel.movesLimit !== null) setMovesLeft(nextMoves);
-      await sleep(70);
+      await sleep(75);
       await runCascade(swapped, match, nextMoves, score);
     },
     [activeLevel.movesLimit, board, busy, endState, movesLeft, runCascade, score]
@@ -1222,7 +1218,9 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
                   type="button"
                   className={`m3-cell ${isSelected ? 'selected' : ''} ${isHint ? 'hinted' : ''} ${
                     isClearing ? 'clearing' : ''
-                  } ${isInvalid ? 'invalid' : ''} ${cellSwap ? 'swapping' : ''} ${
+                  } ${isInvalid ? 'invalid' : ''} ${
+                    cellSwap ? (cellSwap.reject ? 'swap-reject' : 'swapping') : ''
+                  } ${!cellSwap && cell?.fallDistance && cell.fallDistance > 0 ? 'falling' : ''} ${
                     cell?.justCreatedSpecial ? 'special-spawn' : ''
                   }`}
                   style={
@@ -1232,8 +1230,8 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
                         : {}),
                       ...(cellSwap
                         ? {
-                            transform: `translate3d(${cellSwap.dx * 108}%, ${cellSwap.dy * 108}%, 0) scale(1.06)`,
-                            zIndex: 8,
+                            '--swap-x': `${cellSwap.dx * 108}%`,
+                            '--swap-y': `${cellSwap.dy * 108}%`,
                           }
                         : {}),
                     } as React.CSSProperties
