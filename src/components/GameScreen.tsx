@@ -1511,6 +1511,22 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     return 1;
   }, [campaignLevel, score]);
 
+  // Play ascending crystalline chime as each earned star lands into its top slot
+  useEffect(() => {
+    if (endState !== 'victory' || mode !== 'campaign' || earnedStars <= 0) return;
+    const timers: number[] = [];
+    for (let s = 1; s <= earnedStars; s++) {
+      timers.push(
+        window.setTimeout(() => {
+          soundEngine.playFigurineCollect(s);
+        }, 660 + (s - 1) * 340)
+      );
+    }
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, [endState, mode, earnedStars]);
+
   const dragLiftY = drag?.isTouch ? TOUCH_LIFT_OFFSET_Y : MOUSE_LIFT_OFFSET_Y;
 
   return (
@@ -2549,14 +2565,21 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                         color="rgba(255,255,255,0.28)"
                         aria-hidden="true"
                       />
-                      {/* Animated star flying up from bottom into place */}
+                      {/* Animated star flying up from bottom into place with golden impact burst */}
                       {isEarned && (
-                        <span
-                          className="victory-star-earned"
-                          style={{ animationDelay: `${160 + (s - 1) * 260}ms` }}
-                        >
-                          <Star size={40} fill="#FFE259" color="#FFF8D6" aria-hidden="true" />
-                        </span>
+                        <>
+                          <span
+                            className="victory-star-burst"
+                            style={{ animationDelay: `${660 + (s - 1) * 340}ms` }}
+                            aria-hidden="true"
+                          />
+                          <span
+                            className="victory-star-earned"
+                            style={{ animationDelay: `${160 + (s - 1) * 340}ms` }}
+                          >
+                            <Star size={42} fill="#FFE259" color="#FFF8D6" aria-hidden="true" />
+                          </span>
+                        </>
                       )}
                     </div>
                   );

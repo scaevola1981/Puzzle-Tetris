@@ -738,6 +738,22 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
         ? 2
         : 1;
 
+  // Play ascending crystalline chime as each earned star lands into its top slot
+  useEffect(() => {
+    if (endState !== 'victory' || earnedStars <= 0) return;
+    const timers: number[] = [];
+    for (let s = 1; s <= earnedStars; s++) {
+      timers.push(
+        window.setTimeout(() => {
+          soundEngine.playFigurineCollect(s);
+        }, 660 + (s - 1) * 340)
+      );
+    }
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, [endState, earnedStars]);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flex: 1, justifyContent: 'space-between' }}>
       {/* Top HUD */}
@@ -1089,12 +1105,19 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
                         aria-hidden="true"
                       />
                       {isEarned && (
-                        <span
-                          className="victory-star-earned"
-                          style={{ animationDelay: `${160 + (s - 1) * 260}ms` }}
-                        >
-                          <Star size={40} fill="#FFE259" color="#FFF8D6" aria-hidden="true" />
-                        </span>
+                        <>
+                          <span
+                            className="victory-star-burst"
+                            style={{ animationDelay: `${660 + (s - 1) * 340}ms` }}
+                            aria-hidden="true"
+                          />
+                          <span
+                            className="victory-star-earned"
+                            style={{ animationDelay: `${160 + (s - 1) * 340}ms` }}
+                          >
+                            <Star size={42} fill="#FFE259" color="#FFF8D6" aria-hidden="true" />
+                          </span>
+                        </>
                       )}
                     </div>
                   );
