@@ -1057,7 +1057,24 @@ export const GameScreen: React.FC<GameScreenProps> = ({
 
         if (wonLevel) {
           const [s1, s2, s3] = campaignLevel.prag_stele;
-          const starsEarned = nextScore >= s3 ? 3 : nextScore >= s2 ? 2 : nextScore >= s1 ? 1 : 1;
+          const remainingMoves = campaignLevel.limita_mutari
+            ? Math.max(0, campaignLevel.limita_mutari - nextMoves)
+            : 0;
+          const remainingSecs =
+            campaignLevel.limita_secunde && secondsLeft !== null ? Math.max(0, secondsLeft) : 0;
+          const efficiencyBonus =
+            remainingMoves > 0
+              ? remainingMoves * 120
+              : remainingSecs > 0
+                ? remainingSecs * 25
+                : 0;
+          const finalVictoryScore = nextScore + efficiencyBonus;
+          if (efficiencyBonus > 0) {
+            setScore(finalVictoryScore);
+          }
+
+          const starsEarned =
+            finalVictoryScore >= s3 ? 3 : finalVictoryScore >= s2 ? 2 : finalVictoryScore >= s1 ? 1 : 1;
           const prevStars = profile.campaignProgress[campaignLevel.nivel]?.stars ?? 0;
 
           // Star-tier booster rewards (only in Chapter 1 where boosters are enabled)
@@ -1087,14 +1104,20 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                 ...prev.campaignProgress,
                 [campaignLevel.nivel]: {
                   stars: Math.max(existing?.stars ?? 0, starsEarned),
-                  bestScore: Math.max(existing?.bestScore ?? 0, nextScore),
+                  bestScore: Math.max(existing?.bestScore ?? 0, finalVictoryScore),
                   artifactUnlocked: true,
                 },
               },
             };
           });
 
-          const artifactReason = `Ai deblocat artefactul „${campaignLevel.nume_artefact}”!`;
+          const bonusNote =
+            remainingMoves > 0
+              ? ` (+${efficiencyBonus} pct bonus ${remainingMoves} mutări rămase)`
+              : remainingSecs > 0
+                ? ` (+${efficiencyBonus} pct bonus ${remainingSecs}s rămase)`
+                : '';
+          const artifactReason = `Ai deblocat artefactul „${campaignLevel.nume_artefact}”!${bonusNote}`;
           const victoryVoice = starsEarned >= 3 ? 'victory_perfect' : 'victory';
           if (maxArrivalMs > 0) {
             setPendingVictory(true);

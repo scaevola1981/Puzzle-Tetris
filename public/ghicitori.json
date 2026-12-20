@@ -12,7 +12,11 @@
     "obstacole_initiale": [],
     "blocuri_initiale_random": 0,
     "nume_artefact": "Cristalul Apei",
-    "prag_stele": [500, 1000, 1800]
+    "prag_stele": [
+      500,
+      1000,
+      1800
+    ]
   },
   {
     "nivel": 2,
@@ -25,12 +29,24 @@
     "limita_mutari": 22,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 3, "c": 3, "tip": "caramel" },
-      { "r": 4, "c": 4, "tip": "caramel" }
+      {
+        "r": 3,
+        "c": 3,
+        "tip": "caramel"
+      },
+      {
+        "r": 4,
+        "c": 4,
+        "tip": "caramel"
+      }
     ],
     "blocuri_initiale_random": 4,
     "nume_artefact": "Rubinul Zmeurii",
-    "prag_stele": [700, 1300, 2100]
+    "prag_stele": [
+      700,
+      1300,
+      2100
+    ]
   },
   {
     "nivel": 3,
@@ -45,7 +61,11 @@
     "obstacole_initiale": [],
     "blocuri_initiale_random": 7,
     "nume_artefact": "Medalionul Soarelui",
-    "prag_stele": [1600, 2400, 3500]
+    "prag_stele": [
+      1600,
+      2150,
+      2700
+    ]
   },
   {
     "nivel": 4,
@@ -58,14 +78,34 @@
     "limita_mutari": 24,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 0, "c": 0, "tip": "gheata" },
-      { "r": 0, "c": 7, "tip": "gheata" },
-      { "r": 7, "c": 0, "tip": "gheata" },
-      { "r": 7, "c": 7, "tip": "gheata" }
+      {
+        "r": 0,
+        "c": 0,
+        "tip": "gheata"
+      },
+      {
+        "r": 0,
+        "c": 7,
+        "tip": "gheata"
+      },
+      {
+        "r": 7,
+        "c": 0,
+        "tip": "gheata"
+      },
+      {
+        "r": 7,
+        "c": 7,
+        "tip": "gheata"
+      }
     ],
     "blocuri_initiale_random": 9,
     "nume_artefact": "Frunza de Smarald",
-    "prag_stele": [900, 1600, 2500]
+    "prag_stele": [
+      900,
+      1600,
+      2500
+    ]
   },
   {
     "nivel": 5,
@@ -78,12 +118,24 @@
     "limita_mutari": 26,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 3, "c": 0, "tip": "caramel" },
-      { "r": 4, "c": 7, "tip": "caramel" }
+      {
+        "r": 3,
+        "c": 0,
+        "tip": "caramel"
+      },
+      {
+        "r": 4,
+        "c": 7,
+        "tip": "caramel"
+      }
     ],
     "blocuri_initiale_random": 11,
     "nume_artefact": "Fulgerul de Zahăr",
-    "prag_stele": [1200, 2200, 3400]
+    "prag_stele": [
+      1200,
+      2200,
+      3400
+    ]
   },
   {
     "nivel": 6,
@@ -96,16 +148,44 @@
     "limita_mutari": 24,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 2, "c": 2, "tip": "gheata" },
-      { "r": 2, "c": 5, "tip": "gheata" },
-      { "r": 3, "c": 3, "tip": "caramel" },
-      { "r": 4, "c": 4, "tip": "caramel" },
-      { "r": 5, "c": 2, "tip": "gheata" },
-      { "r": 5, "c": 5, "tip": "gheata" }
+      {
+        "r": 2,
+        "c": 2,
+        "tip": "gheata"
+      },
+      {
+        "r": 2,
+        "c": 5,
+        "tip": "gheata"
+      },
+      {
+        "r": 3,
+        "c": 3,
+        "tip": "caramel"
+      },
+      {
+        "r": 4,
+        "c": 4,
+        "tip": "caramel"
+      },
+      {
+        "r": 5,
+        "c": 2,
+        "tip": "gheata"
+      },
+      {
+        "r": 5,
+        "c": 5,
+        "tip": "gheata"
+      }
     ],
     "blocuri_initiale_random": 12,
     "nume_artefact": "Sceptrul de Gheață",
-    "prag_stele": [1100, 1900, 2900]
+    "prag_stele": [
+      1100,
+      1900,
+      2900
+    ]
   },
   {
     "nivel": 7,
@@ -120,7 +200,11 @@
     "obstacole_initiale": [],
     "blocuri_initiale_random": 14,
     "nume_artefact": "Prisma Curcubeului",
-    "prag_stele": [1000, 2000, 3200]
+    "prag_stele": [
+      1000,
+      2000,
+      3200
+    ]
   },
   {
     "nivel": 8,
@@ -133,12 +217,24 @@
     "limita_mutari": null,
     "limita_secunde": 110,
     "obstacole_initiale": [
-      { "r": 1, "c": 1, "tip": "caramel" },
-      { "r": 6, "c": 6, "tip": "caramel" }
+      {
+        "r": 1,
+        "c": 1,
+        "tip": "caramel"
+      },
+      {
+        "r": 6,
+        "c": 6,
+        "tip": "caramel"
+      }
     ],
     "blocuri_initiale_random": 16,
     "nume_artefact": "Coroana de Prună",
-    "prag_stele": [1400, 2400, 3800]
+    "prag_stele": [
+      1400,
+      2400,
+      3800
+    ]
   },
   {
     "nivel": 9,
@@ -151,18 +247,54 @@
     "limita_mutari": 26,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 2, "c": 1, "tip": "caramel" },
-      { "r": 2, "c": 3, "tip": "gheata" },
-      { "r": 2, "c": 4, "tip": "gheata" },
-      { "r": 2, "c": 6, "tip": "caramel" },
-      { "r": 5, "c": 1, "tip": "caramel" },
-      { "r": 5, "c": 3, "tip": "gheata" },
-      { "r": 5, "c": 4, "tip": "gheata" },
-      { "r": 5, "c": 6, "tip": "caramel" }
+      {
+        "r": 2,
+        "c": 1,
+        "tip": "caramel"
+      },
+      {
+        "r": 2,
+        "c": 3,
+        "tip": "gheata"
+      },
+      {
+        "r": 2,
+        "c": 4,
+        "tip": "gheata"
+      },
+      {
+        "r": 2,
+        "c": 6,
+        "tip": "caramel"
+      },
+      {
+        "r": 5,
+        "c": 1,
+        "tip": "caramel"
+      },
+      {
+        "r": 5,
+        "c": 3,
+        "tip": "gheata"
+      },
+      {
+        "r": 5,
+        "c": 4,
+        "tip": "gheata"
+      },
+      {
+        "r": 5,
+        "c": 6,
+        "tip": "caramel"
+      }
     ],
     "blocuri_initiale_random": 18,
     "nume_artefact": "Cheia Cetății",
-    "prag_stele": [1600, 2700, 4200]
+    "prag_stele": [
+      1600,
+      2700,
+      4200
+    ]
   },
   {
     "nivel": 10,
@@ -175,14 +307,34 @@
     "limita_mutari": 30,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 3, "c": 3, "tip": "gheata" },
-      { "r": 3, "c": 4, "tip": "gheata" },
-      { "r": 4, "c": 3, "tip": "gheata" },
-      { "r": 4, "c": 4, "tip": "gheata" }
+      {
+        "r": 3,
+        "c": 3,
+        "tip": "gheata"
+      },
+      {
+        "r": 3,
+        "c": 4,
+        "tip": "gheata"
+      },
+      {
+        "r": 4,
+        "c": 3,
+        "tip": "gheata"
+      },
+      {
+        "r": 4,
+        "c": 4,
+        "tip": "gheata"
+      }
     ],
     "blocuri_initiale_random": 20,
     "nume_artefact": "Trofeul Maestrului Dulce",
-    "prag_stele": [3500, 5000, 7000]
+    "prag_stele": [
+      3500,
+      4200,
+      4950
+    ]
   },
   {
     "nivel": 11,
@@ -195,14 +347,34 @@
     "limita_mutari": 28,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 1, "c": 3, "tip": "gheata" },
-      { "r": 1, "c": 4, "tip": "gheata" },
-      { "r": 6, "c": 3, "tip": "gheata" },
-      { "r": 6, "c": 4, "tip": "gheata" }
+      {
+        "r": 1,
+        "c": 3,
+        "tip": "gheata"
+      },
+      {
+        "r": 1,
+        "c": 4,
+        "tip": "gheata"
+      },
+      {
+        "r": 6,
+        "c": 3,
+        "tip": "gheata"
+      },
+      {
+        "r": 6,
+        "c": 4,
+        "tip": "gheata"
+      }
     ],
     "blocuri_initiale_random": 16,
     "nume_artefact": "Steaua Afinii",
-    "prag_stele": [1800, 3000, 4600]
+    "prag_stele": [
+      1800,
+      3000,
+      4600
+    ]
   },
   {
     "nivel": 12,
@@ -215,12 +387,24 @@
     "limita_mutari": null,
     "limita_secunde": 85,
     "obstacole_initiale": [
-      { "r": 0, "c": 3, "tip": "caramel" },
-      { "r": 7, "c": 4, "tip": "caramel" }
+      {
+        "r": 0,
+        "c": 3,
+        "tip": "caramel"
+      },
+      {
+        "r": 7,
+        "c": 4,
+        "tip": "caramel"
+      }
     ],
     "blocuri_initiale_random": 14,
     "nume_artefact": "Clepsidra de Aur",
-    "prag_stele": [2800, 4200, 6000]
+    "prag_stele": [
+      2800,
+      3550,
+      4300
+    ]
   },
   {
     "nivel": 13,
@@ -233,20 +417,64 @@
     "limita_mutari": 28,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 1, "c": 1, "tip": "caramel" },
-      { "r": 1, "c": 6, "tip": "caramel" },
-      { "r": 3, "c": 2, "tip": "caramel" },
-      { "r": 3, "c": 5, "tip": "caramel" },
-      { "r": 4, "c": 2, "tip": "gheata" },
-      { "r": 4, "c": 5, "tip": "gheata" },
-      { "r": 6, "c": 1, "tip": "caramel" },
-      { "r": 6, "c": 6, "tip": "caramel" },
-      { "r": 0, "c": 7, "tip": "gheata" },
-      { "r": 7, "c": 0, "tip": "gheata" }
+      {
+        "r": 1,
+        "c": 1,
+        "tip": "caramel"
+      },
+      {
+        "r": 1,
+        "c": 6,
+        "tip": "caramel"
+      },
+      {
+        "r": 3,
+        "c": 2,
+        "tip": "caramel"
+      },
+      {
+        "r": 3,
+        "c": 5,
+        "tip": "caramel"
+      },
+      {
+        "r": 4,
+        "c": 2,
+        "tip": "gheata"
+      },
+      {
+        "r": 4,
+        "c": 5,
+        "tip": "gheata"
+      },
+      {
+        "r": 6,
+        "c": 1,
+        "tip": "caramel"
+      },
+      {
+        "r": 6,
+        "c": 6,
+        "tip": "caramel"
+      },
+      {
+        "r": 0,
+        "c": 7,
+        "tip": "gheata"
+      },
+      {
+        "r": 7,
+        "c": 0,
+        "tip": "gheata"
+      }
     ],
     "blocuri_initiale_random": 14,
     "nume_artefact": "Potirul de Caramel",
-    "prag_stele": [2000, 3400, 5200]
+    "prag_stele": [
+      2000,
+      3400,
+      5200
+    ]
   },
   {
     "nivel": 14,
@@ -259,12 +487,24 @@
     "limita_mutari": 30,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 3, "c": 3, "tip": "gheata" },
-      { "r": 4, "c": 4, "tip": "gheata" }
+      {
+        "r": 3,
+        "c": 3,
+        "tip": "gheata"
+      },
+      {
+        "r": 4,
+        "c": 4,
+        "tip": "gheata"
+      }
     ],
     "blocuri_initiale_random": 16,
     "nume_artefact": "Bagueta Ritmului",
-    "prag_stele": [2200, 3600, 5500]
+    "prag_stele": [
+      2200,
+      3600,
+      5500
+    ]
   },
   {
     "nivel": 15,
@@ -277,14 +517,34 @@
     "limita_mutari": 30,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 2, "c": 0, "tip": "gheata" },
-      { "r": 2, "c": 7, "tip": "gheata" },
-      { "r": 5, "c": 0, "tip": "gheata" },
-      { "r": 5, "c": 7, "tip": "gheata" }
+      {
+        "r": 2,
+        "c": 0,
+        "tip": "gheata"
+      },
+      {
+        "r": 2,
+        "c": 7,
+        "tip": "gheata"
+      },
+      {
+        "r": 5,
+        "c": 0,
+        "tip": "gheata"
+      },
+      {
+        "r": 5,
+        "c": 7,
+        "tip": "gheata"
+      }
     ],
     "blocuri_initiale_random": 18,
     "nume_artefact": "Diamantul Zmeurii",
-    "prag_stele": [2400, 3800, 5800]
+    "prag_stele": [
+      2400,
+      3800,
+      5800
+    ]
   },
   {
     "nivel": 16,
@@ -299,7 +559,11 @@
     "obstacole_initiale": [],
     "blocuri_initiale_random": 12,
     "nume_artefact": "Coroana Curcubeului",
-    "prag_stele": [2200, 3800, 6000]
+    "prag_stele": [
+      2200,
+      3800,
+      6000
+    ]
   },
   {
     "nivel": 17,
@@ -312,12 +576,24 @@
     "limita_mutari": null,
     "limita_secunde": 100,
     "obstacole_initiale": [
-      { "r": 3, "c": 1, "tip": "caramel" },
-      { "r": 4, "c": 6, "tip": "caramel" }
+      {
+        "r": 3,
+        "c": 1,
+        "tip": "caramel"
+      },
+      {
+        "r": 4,
+        "c": 6,
+        "tip": "caramel"
+      }
     ],
     "blocuri_initiale_random": 18,
     "nume_artefact": "Inelul de Smarald",
-    "prag_stele": [2400, 4000, 6200]
+    "prag_stele": [
+      2400,
+      4000,
+      6200
+    ]
   },
   {
     "nivel": 18,
@@ -330,22 +606,74 @@
     "limita_mutari": 30,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 1, "c": 2, "tip": "gheata" },
-      { "r": 1, "c": 5, "tip": "gheata" },
-      { "r": 2, "c": 1, "tip": "gheata" },
-      { "r": 2, "c": 6, "tip": "gheata" },
-      { "r": 3, "c": 3, "tip": "caramel" },
-      { "r": 3, "c": 4, "tip": "caramel" },
-      { "r": 4, "c": 3, "tip": "caramel" },
-      { "r": 4, "c": 4, "tip": "caramel" },
-      { "r": 5, "c": 1, "tip": "gheata" },
-      { "r": 5, "c": 6, "tip": "gheata" },
-      { "r": 6, "c": 2, "tip": "gheata" },
-      { "r": 6, "c": 5, "tip": "gheata" }
+      {
+        "r": 1,
+        "c": 2,
+        "tip": "gheata"
+      },
+      {
+        "r": 1,
+        "c": 5,
+        "tip": "gheata"
+      },
+      {
+        "r": 2,
+        "c": 1,
+        "tip": "gheata"
+      },
+      {
+        "r": 2,
+        "c": 6,
+        "tip": "gheata"
+      },
+      {
+        "r": 3,
+        "c": 3,
+        "tip": "caramel"
+      },
+      {
+        "r": 3,
+        "c": 4,
+        "tip": "caramel"
+      },
+      {
+        "r": 4,
+        "c": 3,
+        "tip": "caramel"
+      },
+      {
+        "r": 4,
+        "c": 4,
+        "tip": "caramel"
+      },
+      {
+        "r": 5,
+        "c": 1,
+        "tip": "gheata"
+      },
+      {
+        "r": 5,
+        "c": 6,
+        "tip": "gheata"
+      },
+      {
+        "r": 6,
+        "c": 2,
+        "tip": "gheata"
+      },
+      {
+        "r": 6,
+        "c": 5,
+        "tip": "gheata"
+      }
     ],
     "blocuri_initiale_random": 14,
     "nume_artefact": "Sfera de Gheață",
-    "prag_stele": [2600, 4200, 6400]
+    "prag_stele": [
+      2200,
+      3600,
+      5000
+    ]
   },
   {
     "nivel": 19,
@@ -358,14 +686,34 @@
     "limita_mutari": 32,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 0, "c": 0, "tip": "caramel" },
-      { "r": 0, "c": 7, "tip": "caramel" },
-      { "r": 7, "c": 0, "tip": "caramel" },
-      { "r": 7, "c": 7, "tip": "caramel" }
+      {
+        "r": 0,
+        "c": 0,
+        "tip": "caramel"
+      },
+      {
+        "r": 0,
+        "c": 7,
+        "tip": "caramel"
+      },
+      {
+        "r": 7,
+        "c": 0,
+        "tip": "caramel"
+      },
+      {
+        "r": 7,
+        "c": 7,
+        "tip": "caramel"
+      }
     ],
     "blocuri_initiale_random": 20,
     "nume_artefact": "Amuleta Prunei",
-    "prag_stele": [3000, 4800, 7200]
+    "prag_stele": [
+      2600,
+      4200,
+      5800
+    ]
   },
   {
     "nivel": 20,
@@ -378,14 +726,34 @@
     "limita_mutari": 34,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 2, "c": 2, "tip": "gheata" },
-      { "r": 2, "c": 5, "tip": "gheata" },
-      { "r": 5, "c": 2, "tip": "gheata" },
-      { "r": 5, "c": 5, "tip": "gheata" }
+      {
+        "r": 2,
+        "c": 2,
+        "tip": "gheata"
+      },
+      {
+        "r": 2,
+        "c": 5,
+        "tip": "gheata"
+      },
+      {
+        "r": 5,
+        "c": 2,
+        "tip": "gheata"
+      },
+      {
+        "r": 5,
+        "c": 5,
+        "tip": "gheata"
+      }
     ],
     "blocuri_initiale_random": 22,
     "nume_artefact": "Coroana Supremă a Cofetarului",
-    "prag_stele": [5000, 7000, 9500]
+    "prag_stele": [
+      5000,
+      5900,
+      6800
+    ]
   },
   {
     "nivel": 21,
@@ -396,20 +764,78 @@
     "tip_provocare": "colectare_figurine",
     "culoare_tinta": null,
     "cantitate_tinta": 12,
-    "tinte_figurine": { "diamant": 12 },
+    "tinte_figurine": {
+      "diamant": 12
+    },
     "celule_initiale": [
-      { "r": 1, "c": 2, "color": "albastru", "figurine": "diamant" },
-      { "r": 1, "c": 5, "color": "albastru", "figurine": "diamant" },
-      { "r": 2, "c": 3, "color": "galben" },
-      { "r": 2, "c": 4, "color": "galben" },
-      { "r": 3, "c": 1, "color": "albastru", "figurine": "diamant" },
-      { "r": 3, "c": 6, "color": "albastru", "figurine": "diamant" },
-      { "r": 4, "c": 1, "color": "albastru", "figurine": "diamant" },
-      { "r": 4, "c": 6, "color": "albastru", "figurine": "diamant" },
-      { "r": 5, "c": 3, "color": "verde" },
-      { "r": 5, "c": 4, "color": "verde" },
-      { "r": 6, "c": 2, "color": "albastru", "figurine": "diamant" },
-      { "r": 6, "c": 5, "color": "albastru", "figurine": "diamant" }
+      {
+        "r": 1,
+        "c": 2,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 1,
+        "c": 5,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 2,
+        "c": 3,
+        "color": "galben"
+      },
+      {
+        "r": 2,
+        "c": 4,
+        "color": "galben"
+      },
+      {
+        "r": 3,
+        "c": 1,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 3,
+        "c": 6,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 4,
+        "c": 1,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 4,
+        "c": 6,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 5,
+        "c": 3,
+        "color": "verde"
+      },
+      {
+        "r": 5,
+        "c": 4,
+        "color": "verde"
+      },
+      {
+        "r": 6,
+        "c": 2,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 6,
+        "c": 5,
+        "color": "albastru",
+        "figurine": "diamant"
+      }
     ],
     "rata_figurine_tava": 0.65,
     "fara_boostere": true,
@@ -418,7 +844,11 @@
     "obstacole_initiale": [],
     "blocuri_initiale_random": 0,
     "nume_artefact": "Cheia de Diamant",
-    "prag_stele": [1200, 2200, 3400]
+    "prag_stele": [
+      700,
+      1600,
+      2500
+    ]
   },
   {
     "nivel": 22,
@@ -429,28 +859,82 @@
     "tip_provocare": "colectare_figurine",
     "culoare_tinta": null,
     "cantitate_tinta": 15,
-    "tinte_figurine": { "stea": 15 },
+    "tinte_figurine": {
+      "stea": 15
+    },
     "celule_initiale": [
-      { "r": 0, "c": 1, "color": "galben", "figurine": "stea" },
-      { "r": 0, "c": 6, "color": "galben", "figurine": "stea" },
-      { "r": 2, "c": 2, "color": "galben", "figurine": "stea" },
-      { "r": 2, "c": 5, "color": "galben", "figurine": "stea" },
-      { "r": 5, "c": 2, "color": "galben", "figurine": "stea" },
-      { "r": 5, "c": 5, "color": "galben", "figurine": "stea" },
-      { "r": 7, "c": 1, "color": "galben", "figurine": "stea" },
-      { "r": 7, "c": 6, "color": "galben", "figurine": "stea" }
+      {
+        "r": 0,
+        "c": 1,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 0,
+        "c": 6,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 2,
+        "c": 2,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 2,
+        "c": 5,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 5,
+        "c": 2,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 5,
+        "c": 5,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 7,
+        "c": 1,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 7,
+        "c": 6,
+        "color": "galben",
+        "figurine": "stea"
+      }
     ],
     "rata_figurine_tava": 0.65,
     "fara_boostere": true,
     "limita_mutari": 25,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 3, "c": 3, "tip": "caramel" },
-      { "r": 4, "c": 4, "tip": "caramel" }
+      {
+        "r": 3,
+        "c": 3,
+        "tip": "caramel"
+      },
+      {
+        "r": 4,
+        "c": 4,
+        "tip": "caramel"
+      }
     ],
     "blocuri_initiale_random": 4,
     "nume_artefact": "Steaua Polară",
-    "prag_stele": [1400, 2500, 3800]
+    "prag_stele": [
+      900,
+      1850,
+      2800
+    ]
   },
   {
     "nivel": 23,
@@ -461,16 +945,58 @@
     "tip_provocare": "colectare_figurine",
     "culoare_tinta": null,
     "cantitate_tinta": 16,
-    "tinte_figurine": { "rubin": 16 },
+    "tinte_figurine": {
+      "rubin": 16
+    },
     "celule_initiale": [
-      { "r": 1, "c": 1, "color": "rosu", "figurine": "rubin" },
-      { "r": 1, "c": 6, "color": "rosu", "figurine": "rubin" },
-      { "r": 3, "c": 2, "color": "rosu", "figurine": "rubin" },
-      { "r": 3, "c": 5, "color": "rosu", "figurine": "rubin" },
-      { "r": 4, "c": 2, "color": "rosu", "figurine": "rubin" },
-      { "r": 4, "c": 5, "color": "rosu", "figurine": "rubin" },
-      { "r": 6, "c": 1, "color": "rosu", "figurine": "rubin" },
-      { "r": 6, "c": 6, "color": "rosu", "figurine": "rubin" }
+      {
+        "r": 1,
+        "c": 1,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 1,
+        "c": 6,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 3,
+        "c": 2,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 3,
+        "c": 5,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 4,
+        "c": 2,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 4,
+        "c": 5,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 6,
+        "c": 1,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 6,
+        "c": 6,
+        "color": "rosu",
+        "figurine": "rubin"
+      }
     ],
     "rata_figurine_tava": 0.68,
     "fara_boostere": true,
@@ -479,7 +1005,11 @@
     "obstacole_initiale": [],
     "blocuri_initiale_random": 6,
     "nume_artefact": "Inima de Rubin",
-    "prag_stele": [1500, 2600, 4000]
+    "prag_stele": [
+      1000,
+      2000,
+      3000
+    ]
   },
   {
     "nivel": 24,
@@ -490,32 +1020,104 @@
     "tip_provocare": "colectare_figurine",
     "culoare_tinta": null,
     "cantitate_tinta": 18,
-    "tinte_figurine": { "smarald": 18 },
+    "tinte_figurine": {
+      "smarald": 18
+    },
     "celule_initiale": [
-      { "r": 1, "c": 3, "color": "verde", "figurine": "smarald" },
-      { "r": 1, "c": 4, "color": "verde", "figurine": "smarald" },
-      { "r": 2, "c": 1, "color": "verde", "figurine": "smarald" },
-      { "r": 2, "c": 6, "color": "verde", "figurine": "smarald" },
-      { "r": 3, "c": 3, "color": "verde", "figurine": "smarald" },
-      { "r": 4, "c": 4, "color": "verde", "figurine": "smarald" },
-      { "r": 5, "c": 1, "color": "verde", "figurine": "smarald" },
-      { "r": 5, "c": 6, "color": "verde", "figurine": "smarald" },
-      { "r": 6, "c": 3, "color": "verde", "figurine": "smarald" },
-      { "r": 6, "c": 4, "color": "verde", "figurine": "smarald" }
+      {
+        "r": 1,
+        "c": 3,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 1,
+        "c": 4,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 2,
+        "c": 1,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 2,
+        "c": 6,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 3,
+        "c": 3,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 4,
+        "c": 4,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 5,
+        "c": 1,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 5,
+        "c": 6,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 6,
+        "c": 3,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 6,
+        "c": 4,
+        "color": "verde",
+        "figurine": "smarald"
+      }
     ],
     "rata_figurine_tava": 0.68,
     "fara_boostere": true,
     "limita_mutari": 26,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 0, "c": 0, "tip": "gheata" },
-      { "r": 0, "c": 7, "tip": "gheata" },
-      { "r": 7, "c": 0, "tip": "gheata" },
-      { "r": 7, "c": 7, "tip": "gheata" }
+      {
+        "r": 0,
+        "c": 0,
+        "tip": "gheata"
+      },
+      {
+        "r": 0,
+        "c": 7,
+        "tip": "gheata"
+      },
+      {
+        "r": 7,
+        "c": 0,
+        "tip": "gheata"
+      },
+      {
+        "r": 7,
+        "c": 7,
+        "tip": "gheata"
+      }
     ],
     "blocuri_initiale_random": 6,
     "nume_artefact": "Sigiliul de Smarald",
-    "prag_stele": [1600, 2800, 4200]
+    "prag_stele": [
+      1100,
+      2150,
+      3200
+    ]
   },
   {
     "nivel": 25,
@@ -526,32 +1128,107 @@
     "tip_provocare": "colectare_figurine",
     "culoare_tinta": null,
     "cantitate_tinta": 24,
-    "tinte_figurine": { "diamant": 12, "stea": 12 },
+    "tinte_figurine": {
+      "diamant": 12,
+      "stea": 12
+    },
     "celule_initiale": [
-      { "r": 1, "c": 1, "color": "albastru", "figurine": "diamant" },
-      { "r": 1, "c": 2, "color": "galben", "figurine": "stea" },
-      { "r": 1, "c": 5, "color": "galben", "figurine": "stea" },
-      { "r": 1, "c": 6, "color": "albastru", "figurine": "diamant" },
-      { "r": 3, "c": 2, "color": "albastru", "figurine": "diamant" },
-      { "r": 3, "c": 5, "color": "galben", "figurine": "stea" },
-      { "r": 4, "c": 2, "color": "galben", "figurine": "stea" },
-      { "r": 4, "c": 5, "color": "albastru", "figurine": "diamant" },
-      { "r": 6, "c": 1, "color": "galben", "figurine": "stea" },
-      { "r": 6, "c": 2, "color": "albastru", "figurine": "diamant" },
-      { "r": 6, "c": 5, "color": "albastru", "figurine": "diamant" },
-      { "r": 6, "c": 6, "color": "galben", "figurine": "stea" }
+      {
+        "r": 1,
+        "c": 1,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 1,
+        "c": 2,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 1,
+        "c": 5,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 1,
+        "c": 6,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 3,
+        "c": 2,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 3,
+        "c": 5,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 4,
+        "c": 2,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 4,
+        "c": 5,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 6,
+        "c": 1,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 6,
+        "c": 2,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 6,
+        "c": 5,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 6,
+        "c": 6,
+        "color": "galben",
+        "figurine": "stea"
+      }
     ],
     "rata_figurine_tava": 0.72,
     "fara_boostere": true,
     "limita_mutari": 28,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 3, "c": 0, "tip": "caramel" },
-      { "r": 4, "c": 7, "tip": "caramel" }
+      {
+        "r": 3,
+        "c": 0,
+        "tip": "caramel"
+      },
+      {
+        "r": 4,
+        "c": 7,
+        "tip": "caramel"
+      }
     ],
     "blocuri_initiale_random": 6,
     "nume_artefact": "Diadema Stelei",
-    "prag_stele": [1800, 3100, 4600]
+    "prag_stele": [
+      1300,
+      2400,
+      3500
+    ]
   },
   {
     "nivel": 26,
@@ -562,34 +1239,117 @@
     "tip_provocare": "colectare_figurine",
     "culoare_tinta": null,
     "cantitate_tinta": 28,
-    "tinte_figurine": { "stea": 14, "rubin": 14 },
+    "tinte_figurine": {
+      "stea": 14,
+      "rubin": 14
+    },
     "celule_initiale": [
-      { "r": 1, "c": 2, "color": "galben", "figurine": "stea" },
-      { "r": 1, "c": 5, "color": "rosu", "figurine": "rubin" },
-      { "r": 2, "c": 1, "color": "rosu", "figurine": "rubin" },
-      { "r": 2, "c": 6, "color": "galben", "figurine": "stea" },
-      { "r": 3, "c": 3, "color": "galben", "figurine": "stea" },
-      { "r": 3, "c": 4, "color": "rosu", "figurine": "rubin" },
-      { "r": 4, "c": 3, "color": "rosu", "figurine": "rubin" },
-      { "r": 4, "c": 4, "color": "galben", "figurine": "stea" },
-      { "r": 5, "c": 1, "color": "galben", "figurine": "stea" },
-      { "r": 5, "c": 6, "color": "rosu", "figurine": "rubin" },
-      { "r": 6, "c": 2, "color": "rosu", "figurine": "rubin" },
-      { "r": 6, "c": 5, "color": "galben", "figurine": "stea" }
+      {
+        "r": 1,
+        "c": 2,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 1,
+        "c": 5,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 2,
+        "c": 1,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 2,
+        "c": 6,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 3,
+        "c": 3,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 3,
+        "c": 4,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 4,
+        "c": 3,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 4,
+        "c": 4,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 5,
+        "c": 1,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 5,
+        "c": 6,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 6,
+        "c": 2,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 6,
+        "c": 5,
+        "color": "galben",
+        "figurine": "stea"
+      }
     ],
     "rata_figurine_tava": 0.75,
     "fara_boostere": true,
     "limita_mutari": null,
     "limita_secunde": 105,
     "obstacole_initiale": [
-      { "r": 2, "c": 2, "tip": "gheata" },
-      { "r": 2, "c": 5, "tip": "gheata" },
-      { "r": 5, "c": 2, "tip": "gheata" },
-      { "r": 5, "c": 5, "tip": "gheata" }
+      {
+        "r": 2,
+        "c": 2,
+        "tip": "gheata"
+      },
+      {
+        "r": 2,
+        "c": 5,
+        "tip": "gheata"
+      },
+      {
+        "r": 5,
+        "c": 2,
+        "tip": "gheata"
+      },
+      {
+        "r": 5,
+        "c": 5,
+        "tip": "gheata"
+      }
     ],
     "blocuri_initiale_random": 6,
     "nume_artefact": "Medalionul Solar",
-    "prag_stele": [2000, 3400, 5000]
+    "prag_stele": [
+      1500,
+      2650,
+      3800
+    ]
   },
   {
     "nivel": 27,
@@ -600,36 +1360,129 @@
     "tip_provocare": "colectare_figurine",
     "culoare_tinta": null,
     "cantitate_tinta": 30,
-    "tinte_figurine": { "rubin": 15, "smarald": 15 },
+    "tinte_figurine": {
+      "rubin": 15,
+      "smarald": 15
+    },
     "celule_initiale": [
-      { "r": 0, "c": 2, "color": "rosu", "figurine": "rubin" },
-      { "r": 0, "c": 5, "color": "verde", "figurine": "smarald" },
-      { "r": 1, "c": 1, "color": "verde", "figurine": "smarald" },
-      { "r": 1, "c": 6, "color": "rosu", "figurine": "rubin" },
-      { "r": 2, "c": 3, "color": "rosu", "figurine": "rubin" },
-      { "r": 2, "c": 4, "color": "verde", "figurine": "smarald" },
-      { "r": 3, "c": 2, "color": "verde", "figurine": "smarald" },
-      { "r": 3, "c": 5, "color": "rosu", "figurine": "rubin" },
-      { "r": 4, "c": 2, "color": "rosu", "figurine": "rubin" },
-      { "r": 4, "c": 5, "color": "verde", "figurine": "smarald" },
-      { "r": 5, "c": 3, "color": "verde", "figurine": "smarald" },
-      { "r": 5, "c": 4, "color": "rosu", "figurine": "rubin" },
-      { "r": 7, "c": 2, "color": "verde", "figurine": "smarald" },
-      { "r": 7, "c": 5, "color": "rosu", "figurine": "rubin" }
+      {
+        "r": 0,
+        "c": 2,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 0,
+        "c": 5,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 1,
+        "c": 1,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 1,
+        "c": 6,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 2,
+        "c": 3,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 2,
+        "c": 4,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 3,
+        "c": 2,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 3,
+        "c": 5,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 4,
+        "c": 2,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 4,
+        "c": 5,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 5,
+        "c": 3,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 5,
+        "c": 4,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 7,
+        "c": 2,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 7,
+        "c": 5,
+        "color": "rosu",
+        "figurine": "rubin"
+      }
     ],
     "rata_figurine_tava": 0.75,
     "fara_boostere": true,
     "limita_mutari": 30,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 1, "c": 3, "tip": "caramel" },
-      { "r": 1, "c": 4, "tip": "caramel" },
-      { "r": 6, "c": 3, "tip": "caramel" },
-      { "r": 6, "c": 4, "tip": "caramel" }
+      {
+        "r": 1,
+        "c": 3,
+        "tip": "caramel"
+      },
+      {
+        "r": 1,
+        "c": 4,
+        "tip": "caramel"
+      },
+      {
+        "r": 6,
+        "c": 3,
+        "tip": "caramel"
+      },
+      {
+        "r": 6,
+        "c": 4,
+        "tip": "caramel"
+      }
     ],
     "blocuri_initiale_random": 6,
     "nume_artefact": "Pocalul de Smarald",
-    "prag_stele": [2200, 3600, 5400]
+    "prag_stele": [
+      1650,
+      2850,
+      4100
+    ]
   },
   {
     "nivel": 28,
@@ -640,36 +1493,129 @@
     "tip_provocare": "colectare_figurine",
     "culoare_tinta": null,
     "cantitate_tinta": 32,
-    "tinte_figurine": { "smarald": 16, "ametist": 16 },
+    "tinte_figurine": {
+      "smarald": 16,
+      "ametist": 16
+    },
     "celule_initiale": [
-      { "r": 0, "c": 1, "color": "verde", "figurine": "smarald" },
-      { "r": 0, "c": 6, "color": "mov", "figurine": "ametist" },
-      { "r": 2, "c": 0, "color": "mov", "figurine": "ametist" },
-      { "r": 2, "c": 3, "color": "verde", "figurine": "smarald" },
-      { "r": 2, "c": 4, "color": "mov", "figurine": "ametist" },
-      { "r": 2, "c": 7, "color": "verde", "figurine": "smarald" },
-      { "r": 3, "c": 2, "color": "verde", "figurine": "smarald" },
-      { "r": 3, "c": 5, "color": "mov", "figurine": "ametist" },
-      { "r": 4, "c": 2, "color": "mov", "figurine": "ametist" },
-      { "r": 4, "c": 5, "color": "verde", "figurine": "smarald" },
-      { "r": 5, "c": 0, "color": "verde", "figurine": "smarald" },
-      { "r": 5, "c": 7, "color": "mov", "figurine": "ametist" },
-      { "r": 7, "c": 1, "color": "mov", "figurine": "ametist" },
-      { "r": 7, "c": 6, "color": "verde", "figurine": "smarald" }
+      {
+        "r": 0,
+        "c": 1,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 0,
+        "c": 6,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 2,
+        "c": 0,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 2,
+        "c": 3,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 2,
+        "c": 4,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 2,
+        "c": 7,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 3,
+        "c": 2,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 3,
+        "c": 5,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 4,
+        "c": 2,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 4,
+        "c": 5,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 5,
+        "c": 0,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 5,
+        "c": 7,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 7,
+        "c": 1,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 7,
+        "c": 6,
+        "color": "verde",
+        "figurine": "smarald"
+      }
     ],
     "rata_figurine_tava": 0.78,
     "fara_boostere": true,
     "limita_mutari": 30,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 1, "c": 2, "tip": "gheata" },
-      { "r": 1, "c": 5, "tip": "gheata" },
-      { "r": 6, "c": 2, "tip": "gheata" },
-      { "r": 6, "c": 5, "tip": "gheata" }
+      {
+        "r": 1,
+        "c": 2,
+        "tip": "gheata"
+      },
+      {
+        "r": 1,
+        "c": 5,
+        "tip": "gheata"
+      },
+      {
+        "r": 6,
+        "c": 2,
+        "tip": "gheata"
+      },
+      {
+        "r": 6,
+        "c": 5,
+        "tip": "gheata"
+      }
     ],
     "blocuri_initiale_random": 6,
     "nume_artefact": "Globul de Ametist",
-    "prag_stele": [2300, 3800, 5600]
+    "prag_stele": [
+      1800,
+      3050,
+      4350
+    ]
   },
   {
     "nivel": 29,
@@ -680,30 +1626,142 @@
     "tip_provocare": "colectare_figurine",
     "culoare_tinta": null,
     "cantitate_tinta": 36,
-    "tinte_figurine": { "diamant": 12, "stea": 12, "rubin": 12 },
+    "tinte_figurine": {
+      "diamant": 12,
+      "stea": 12,
+      "rubin": 12
+    },
     "celule_initiale": [
-      { "r": 0, "c": 1, "color": "galben", "figurine": "stea" },
-      { "r": 0, "c": 3, "color": "albastru" },
-      { "r": 0, "c": 4, "color": "albastru" },
-      { "r": 0, "c": 6, "color": "galben", "figurine": "stea" },
-      { "r": 1, "c": 2, "color": "albastru", "figurine": "diamant" },
-      { "r": 1, "c": 5, "color": "albastru", "figurine": "diamant" },
-      { "r": 2, "c": 1, "color": "albastru", "figurine": "diamant" },
-      { "r": 2, "c": 6, "color": "albastru", "figurine": "diamant" },
-      { "r": 3, "c": 1, "color": "rosu", "figurine": "rubin" },
-      { "r": 3, "c": 2, "color": "galben", "figurine": "stea" },
-      { "r": 3, "c": 5, "color": "galben", "figurine": "stea" },
-      { "r": 3, "c": 6, "color": "rosu", "figurine": "rubin" },
-      { "r": 4, "c": 0, "color": "rosu", "figurine": "rubin" },
-      { "r": 4, "c": 2, "color": "albastru", "figurine": "diamant" },
-      { "r": 4, "c": 5, "color": "albastru", "figurine": "diamant" },
-      { "r": 4, "c": 7, "color": "rosu", "figurine": "rubin" },
-      { "r": 6, "c": 0, "color": "galben", "figurine": "stea" },
-      { "r": 6, "c": 3, "color": "rosu", "figurine": "rubin" },
-      { "r": 6, "c": 4, "color": "rosu", "figurine": "rubin" },
-      { "r": 6, "c": 7, "color": "galben", "figurine": "stea" },
-      { "r": 7, "c": 1, "color": "galben", "figurine": "stea" },
-      { "r": 7, "c": 6, "color": "galben", "figurine": "stea" }
+      {
+        "r": 0,
+        "c": 1,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 0,
+        "c": 3,
+        "color": "albastru"
+      },
+      {
+        "r": 0,
+        "c": 4,
+        "color": "albastru"
+      },
+      {
+        "r": 0,
+        "c": 6,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 1,
+        "c": 2,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 1,
+        "c": 5,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 2,
+        "c": 1,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 2,
+        "c": 6,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 3,
+        "c": 1,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 3,
+        "c": 2,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 3,
+        "c": 5,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 3,
+        "c": 6,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 4,
+        "c": 0,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 4,
+        "c": 2,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 4,
+        "c": 5,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 4,
+        "c": 7,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 6,
+        "c": 0,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 6,
+        "c": 3,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 6,
+        "c": 4,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 6,
+        "c": 7,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 7,
+        "c": 1,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 7,
+        "c": 6,
+        "color": "galben",
+        "figurine": "stea"
+      }
     ],
     "rata_figurine_tava": 0.8,
     "fara_boostere": true,
@@ -712,7 +1770,11 @@
     "obstacole_initiale": [],
     "blocuri_initiale_random": 4,
     "nume_artefact": "Tridentul Cristalelor",
-    "prag_stele": [2500, 4100, 6000]
+    "prag_stele": [
+      2000,
+      3300,
+      4650
+    ]
   },
   {
     "nivel": 30,
@@ -723,40 +1785,154 @@
     "tip_provocare": "colectare_figurine",
     "culoare_tinta": null,
     "cantitate_tinta": 42,
-    "tinte_figurine": { "diamant": 14, "stea": 14, "rubin": 14 },
+    "tinte_figurine": {
+      "diamant": 14,
+      "stea": 14,
+      "rubin": 14
+    },
     "celule_initiale": [
-      { "r": 0, "c": 2, "color": "albastru", "figurine": "diamant" },
-      { "r": 0, "c": 5, "color": "galben", "figurine": "stea" },
-      { "r": 1, "c": 1, "color": "rosu", "figurine": "rubin" },
-      { "r": 1, "c": 6, "color": "albastru", "figurine": "diamant" },
-      { "r": 2, "c": 0, "color": "galben", "figurine": "stea" },
-      { "r": 2, "c": 3, "color": "rosu", "figurine": "rubin" },
-      { "r": 2, "c": 4, "color": "albastru", "figurine": "diamant" },
-      { "r": 2, "c": 7, "color": "galben", "figurine": "stea" },
-      { "r": 4, "c": 1, "color": "albastru", "figurine": "diamant" },
-      { "r": 4, "c": 3, "color": "galben", "figurine": "stea" },
-      { "r": 4, "c": 4, "color": "rosu", "figurine": "rubin" },
-      { "r": 4, "c": 6, "color": "rosu", "figurine": "rubin" },
-      { "r": 5, "c": 0, "color": "rosu", "figurine": "rubin" },
-      { "r": 5, "c": 7, "color": "albastru", "figurine": "diamant" },
-      { "r": 6, "c": 2, "color": "galben", "figurine": "stea" },
-      { "r": 6, "c": 5, "color": "rosu", "figurine": "rubin" },
-      { "r": 7, "c": 3, "color": "albastru", "figurine": "diamant" },
-      { "r": 7, "c": 4, "color": "galben", "figurine": "stea" }
+      {
+        "r": 0,
+        "c": 2,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 0,
+        "c": 5,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 1,
+        "c": 1,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 1,
+        "c": 6,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 2,
+        "c": 0,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 2,
+        "c": 3,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 2,
+        "c": 4,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 2,
+        "c": 7,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 4,
+        "c": 1,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 4,
+        "c": 3,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 4,
+        "c": 4,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 4,
+        "c": 6,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 5,
+        "c": 0,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 5,
+        "c": 7,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 6,
+        "c": 2,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 6,
+        "c": 5,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 7,
+        "c": 3,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 7,
+        "c": 4,
+        "color": "galben",
+        "figurine": "stea"
+      }
     ],
     "rata_figurine_tava": 0.82,
     "fara_boostere": true,
     "limita_mutari": null,
     "limita_secunde": 120,
     "obstacole_initiale": [
-      { "r": 3, "c": 2, "tip": "gheata" },
-      { "r": 3, "c": 5, "tip": "gheata" },
-      { "r": 6, "c": 1, "tip": "gheata" },
-      { "r": 6, "c": 6, "tip": "gheata" }
+      {
+        "r": 3,
+        "c": 2,
+        "tip": "gheata"
+      },
+      {
+        "r": 3,
+        "c": 5,
+        "tip": "gheata"
+      },
+      {
+        "r": 6,
+        "c": 1,
+        "tip": "gheata"
+      },
+      {
+        "r": 6,
+        "c": 6,
+        "tip": "gheata"
+      }
     ],
     "blocuri_initiale_random": 4,
     "nume_artefact": "Busola Nestematelor",
-    "prag_stele": [2700, 4400, 6400]
+    "prag_stele": [
+      2200,
+      3600,
+      5000
+    ]
   },
   {
     "nivel": 31,
@@ -767,40 +1943,154 @@
     "tip_provocare": "colectare_figurine",
     "culoare_tinta": null,
     "cantitate_tinta": 45,
-    "tinte_figurine": { "stea": 15, "rubin": 15, "smarald": 15 },
+    "tinte_figurine": {
+      "stea": 15,
+      "rubin": 15,
+      "smarald": 15
+    },
     "celule_initiale": [
-      { "r": 0, "c": 1, "color": "galben", "figurine": "stea" },
-      { "r": 0, "c": 6, "color": "rosu", "figurine": "rubin" },
-      { "r": 1, "c": 2, "color": "verde", "figurine": "smarald" },
-      { "r": 1, "c": 5, "color": "galben", "figurine": "stea" },
-      { "r": 2, "c": 0, "color": "rosu", "figurine": "rubin" },
-      { "r": 2, "c": 4, "color": "verde", "figurine": "smarald" },
-      { "r": 2, "c": 7, "color": "galben", "figurine": "stea" },
-      { "r": 3, "c": 1, "color": "verde", "figurine": "smarald" },
-      { "r": 3, "c": 3, "color": "rosu", "figurine": "rubin" },
-      { "r": 3, "c": 6, "color": "verde", "figurine": "smarald" },
-      { "r": 4, "c": 1, "color": "galben", "figurine": "stea" },
-      { "r": 4, "c": 4, "color": "rosu", "figurine": "rubin" },
-      { "r": 4, "c": 6, "color": "galben", "figurine": "stea" },
-      { "r": 5, "c": 2, "color": "rosu", "figurine": "rubin" },
-      { "r": 5, "c": 5, "color": "verde", "figurine": "smarald" },
-      { "r": 6, "c": 1, "color": "rosu", "figurine": "rubin" },
-      { "r": 6, "c": 6, "color": "verde", "figurine": "smarald" },
-      { "r": 7, "c": 3, "color": "galben", "figurine": "stea" }
+      {
+        "r": 0,
+        "c": 1,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 0,
+        "c": 6,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 1,
+        "c": 2,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 1,
+        "c": 5,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 2,
+        "c": 0,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 2,
+        "c": 4,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 2,
+        "c": 7,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 3,
+        "c": 1,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 3,
+        "c": 3,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 3,
+        "c": 6,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 4,
+        "c": 1,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 4,
+        "c": 4,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 4,
+        "c": 6,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 5,
+        "c": 2,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 5,
+        "c": 5,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 6,
+        "c": 1,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 6,
+        "c": 6,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 7,
+        "c": 3,
+        "color": "galben",
+        "figurine": "stea"
+      }
     ],
     "rata_figurine_tava": 0.82,
     "fara_boostere": true,
     "limita_mutari": 34,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 1, "c": 3, "tip": "caramel" },
-      { "r": 3, "c": 5, "tip": "caramel" },
-      { "r": 4, "c": 2, "tip": "caramel" },
-      { "r": 6, "c": 4, "tip": "caramel" }
+      {
+        "r": 1,
+        "c": 3,
+        "tip": "caramel"
+      },
+      {
+        "r": 3,
+        "c": 5,
+        "tip": "caramel"
+      },
+      {
+        "r": 4,
+        "c": 2,
+        "tip": "caramel"
+      },
+      {
+        "r": 6,
+        "c": 4,
+        "tip": "caramel"
+      }
     ],
     "blocuri_initiale_random": 4,
     "nume_artefact": "Sceptrul Solar",
-    "prag_stele": [2900, 4600, 6800]
+    "prag_stele": [
+      2350,
+      3800,
+      5300
+    ]
   },
   {
     "nivel": 32,
@@ -811,42 +2101,164 @@
     "tip_provocare": "colectare_figurine",
     "culoare_tinta": null,
     "cantitate_tinta": 48,
-    "tinte_figurine": { "diamant": 16, "smarald": 16, "ametist": 16 },
+    "tinte_figurine": {
+      "diamant": 16,
+      "smarald": 16,
+      "ametist": 16
+    },
     "celule_initiale": [
-      { "r": 0, "c": 0, "color": "albastru", "figurine": "diamant" },
-      { "r": 0, "c": 4, "color": "verde", "figurine": "smarald" },
-      { "r": 0, "c": 7, "color": "mov", "figurine": "ametist" },
-      { "r": 1, "c": 2, "color": "mov", "figurine": "ametist" },
-      { "r": 1, "c": 5, "color": "albastru", "figurine": "diamant" },
-      { "r": 2, "c": 1, "color": "verde", "figurine": "smarald" },
-      { "r": 2, "c": 6, "color": "mov", "figurine": "ametist" },
-      { "r": 3, "c": 0, "color": "mov", "figurine": "ametist" },
-      { "r": 3, "c": 3, "color": "albastru", "figurine": "diamant" },
-      { "r": 3, "c": 7, "color": "verde", "figurine": "smarald" },
-      { "r": 4, "c": 0, "color": "verde", "figurine": "smarald" },
-      { "r": 4, "c": 4, "color": "mov", "figurine": "ametist" },
-      { "r": 4, "c": 7, "color": "albastru", "figurine": "diamant" },
-      { "r": 5, "c": 1, "color": "albastru", "figurine": "diamant" },
-      { "r": 5, "c": 6, "color": "verde", "figurine": "smarald" },
-      { "r": 6, "c": 2, "color": "verde", "figurine": "smarald" },
-      { "r": 6, "c": 5, "color": "mov", "figurine": "ametist" },
-      { "r": 7, "c": 3, "color": "albastru", "figurine": "diamant" }
+      {
+        "r": 0,
+        "c": 0,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 0,
+        "c": 4,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 0,
+        "c": 7,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 1,
+        "c": 2,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 1,
+        "c": 5,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 2,
+        "c": 1,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 2,
+        "c": 6,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 3,
+        "c": 0,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 3,
+        "c": 3,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 3,
+        "c": 7,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 4,
+        "c": 0,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 4,
+        "c": 4,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 4,
+        "c": 7,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 5,
+        "c": 1,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 5,
+        "c": 6,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 6,
+        "c": 2,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 6,
+        "c": 5,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 7,
+        "c": 3,
+        "color": "albastru",
+        "figurine": "diamant"
+      }
     ],
     "rata_figurine_tava": 0.85,
     "fara_boostere": true,
     "limita_mutari": null,
     "limita_secunde": 125,
     "obstacole_initiale": [
-      { "r": 1, "c": 1, "tip": "gheata" },
-      { "r": 1, "c": 6, "tip": "caramel" },
-      { "r": 3, "c": 4, "tip": "gheata" },
-      { "r": 4, "c": 3, "tip": "caramel" },
-      { "r": 6, "c": 1, "tip": "caramel" },
-      { "r": 6, "c": 6, "tip": "gheata" }
+      {
+        "r": 1,
+        "c": 1,
+        "tip": "gheata"
+      },
+      {
+        "r": 1,
+        "c": 6,
+        "tip": "caramel"
+      },
+      {
+        "r": 3,
+        "c": 4,
+        "tip": "gheata"
+      },
+      {
+        "r": 4,
+        "c": 3,
+        "tip": "caramel"
+      },
+      {
+        "r": 6,
+        "c": 1,
+        "tip": "caramel"
+      },
+      {
+        "r": 6,
+        "c": 6,
+        "tip": "gheata"
+      }
     ],
     "blocuri_initiale_random": 4,
     "nume_artefact": "Lampa Aurorei",
-    "prag_stele": [3100, 4900, 7200]
+    "prag_stele": [
+      2500,
+      4050,
+      5600
+    ]
   },
   {
     "nivel": 33,
@@ -857,42 +2269,166 @@
     "tip_provocare": "colectare_figurine",
     "culoare_tinta": null,
     "cantitate_tinta": 54,
-    "tinte_figurine": { "diamant": 18, "stea": 18, "rubin": 18 },
+    "tinte_figurine": {
+      "diamant": 18,
+      "stea": 18,
+      "rubin": 18
+    },
     "celule_initiale": [
-      { "r": 0, "c": 1, "color": "albastru", "figurine": "diamant" },
-      { "r": 0, "c": 3, "color": "galben", "figurine": "stea" },
-      { "r": 0, "c": 6, "color": "rosu", "figurine": "rubin" },
-      { "r": 1, "c": 0, "color": "rosu", "figurine": "rubin" },
-      { "r": 1, "c": 4, "color": "albastru", "figurine": "diamant" },
-      { "r": 1, "c": 7, "color": "galben", "figurine": "stea" },
-      { "r": 2, "c": 2, "color": "galben", "figurine": "stea" },
-      { "r": 2, "c": 5, "color": "rosu", "figurine": "rubin" },
-      { "r": 3, "c": 1, "color": "albastru", "figurine": "diamant" },
-      { "r": 3, "c": 3, "color": "rosu", "figurine": "rubin" },
-      { "r": 3, "c": 6, "color": "albastru", "figurine": "diamant" },
-      { "r": 4, "c": 1, "color": "galben", "figurine": "stea" },
-      { "r": 4, "c": 4, "color": "albastru", "figurine": "diamant" },
-      { "r": 4, "c": 6, "color": "rosu", "figurine": "rubin" },
-      { "r": 5, "c": 2, "color": "rosu", "figurine": "rubin" },
-      { "r": 5, "c": 5, "color": "galben", "figurine": "stea" },
-      { "r": 6, "c": 0, "color": "albastru", "figurine": "diamant" },
-      { "r": 6, "c": 7, "color": "rosu", "figurine": "rubin" },
-      { "r": 7, "c": 2, "color": "galben", "figurine": "stea" },
-      { "r": 7, "c": 5, "color": "albastru", "figurine": "diamant" }
+      {
+        "r": 0,
+        "c": 1,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 0,
+        "c": 3,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 0,
+        "c": 6,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 1,
+        "c": 0,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 1,
+        "c": 4,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 1,
+        "c": 7,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 2,
+        "c": 2,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 2,
+        "c": 5,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 3,
+        "c": 1,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 3,
+        "c": 3,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 3,
+        "c": 6,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 4,
+        "c": 1,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 4,
+        "c": 4,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 4,
+        "c": 6,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 5,
+        "c": 2,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 5,
+        "c": 5,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 6,
+        "c": 0,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 6,
+        "c": 7,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 7,
+        "c": 2,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 7,
+        "c": 5,
+        "color": "albastru",
+        "figurine": "diamant"
+      }
     ],
     "rata_figurine_tava": 0.86,
     "fara_boostere": true,
     "limita_mutari": 36,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 2, "c": 1, "tip": "gheata" },
-      { "r": 2, "c": 6, "tip": "gheata" },
-      { "r": 5, "c": 1, "tip": "gheata" },
-      { "r": 5, "c": 6, "tip": "gheata" }
+      {
+        "r": 2,
+        "c": 1,
+        "tip": "gheata"
+      },
+      {
+        "r": 2,
+        "c": 6,
+        "tip": "gheata"
+      },
+      {
+        "r": 5,
+        "c": 1,
+        "tip": "gheata"
+      },
+      {
+        "r": 5,
+        "c": 6,
+        "tip": "gheata"
+      }
     ],
     "blocuri_initiale_random": 4,
     "nume_artefact": "Cheia Seifului",
-    "prag_stele": [3300, 5200, 7600]
+    "prag_stele": [
+      2700,
+      4300,
+      5950
+    ]
   },
   {
     "nivel": 34,
@@ -903,38 +2439,143 @@
     "tip_provocare": "colectare_figurine",
     "culoare_tinta": null,
     "cantitate_tinta": 48,
-    "tinte_figurine": { "diamant": 12, "stea": 12, "rubin": 12, "smarald": 12 },
+    "tinte_figurine": {
+      "diamant": 12,
+      "stea": 12,
+      "rubin": 12,
+      "smarald": 12
+    },
     "celule_initiale": [
-      { "r": 0, "c": 2, "color": "albastru", "figurine": "diamant" },
-      { "r": 0, "c": 5, "color": "galben", "figurine": "stea" },
-      { "r": 1, "c": 1, "color": "rosu", "figurine": "rubin" },
-      { "r": 1, "c": 6, "color": "verde", "figurine": "smarald" },
-      { "r": 2, "c": 0, "color": "verde", "figurine": "smarald" },
-      { "r": 2, "c": 3, "color": "albastru", "figurine": "diamant" },
-      { "r": 2, "c": 4, "color": "galben", "figurine": "stea" },
-      { "r": 2, "c": 7, "color": "rosu", "figurine": "rubin" },
-      { "r": 5, "c": 0, "color": "rosu", "figurine": "rubin" },
-      { "r": 5, "c": 3, "color": "verde", "figurine": "smarald" },
-      { "r": 5, "c": 4, "color": "albastru", "figurine": "diamant" },
-      { "r": 5, "c": 7, "color": "galben", "figurine": "stea" },
-      { "r": 6, "c": 1, "color": "galben", "figurine": "stea" },
-      { "r": 6, "c": 6, "color": "rosu", "figurine": "rubin" },
-      { "r": 7, "c": 2, "color": "verde", "figurine": "smarald" },
-      { "r": 7, "c": 5, "color": "albastru", "figurine": "diamant" }
+      {
+        "r": 0,
+        "c": 2,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 0,
+        "c": 5,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 1,
+        "c": 1,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 1,
+        "c": 6,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 2,
+        "c": 0,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 2,
+        "c": 3,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 2,
+        "c": 4,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 2,
+        "c": 7,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 5,
+        "c": 0,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 5,
+        "c": 3,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 5,
+        "c": 4,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 5,
+        "c": 7,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 6,
+        "c": 1,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 6,
+        "c": 6,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 7,
+        "c": 2,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 7,
+        "c": 5,
+        "color": "albastru",
+        "figurine": "diamant"
+      }
     ],
     "rata_figurine_tava": 0.88,
     "fara_boostere": true,
     "limita_mutari": 36,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 3, "c": 2, "tip": "caramel" },
-      { "r": 3, "c": 5, "tip": "caramel" },
-      { "r": 4, "c": 2, "tip": "caramel" },
-      { "r": 4, "c": 5, "tip": "caramel" }
+      {
+        "r": 3,
+        "c": 2,
+        "tip": "caramel"
+      },
+      {
+        "r": 3,
+        "c": 5,
+        "tip": "caramel"
+      },
+      {
+        "r": 4,
+        "c": 2,
+        "tip": "caramel"
+      },
+      {
+        "r": 4,
+        "c": 5,
+        "tip": "caramel"
+      }
     ],
     "blocuri_initiale_random": 4,
     "nume_artefact": "Sigiliul Celor Patru",
-    "prag_stele": [3500, 5500, 8000]
+    "prag_stele": [
+      2900,
+      4600,
+      6300
+    ]
   },
   {
     "nivel": 35,
@@ -945,42 +2586,167 @@
     "tip_provocare": "colectare_figurine",
     "culoare_tinta": null,
     "cantitate_tinta": 56,
-    "tinte_figurine": { "stea": 14, "rubin": 14, "smarald": 14, "ametist": 14 },
+    "tinte_figurine": {
+      "stea": 14,
+      "rubin": 14,
+      "smarald": 14,
+      "ametist": 14
+    },
     "celule_initiale": [
-      { "r": 0, "c": 1, "color": "galben", "figurine": "stea" },
-      { "r": 0, "c": 6, "color": "rosu", "figurine": "rubin" },
-      { "r": 1, "c": 2, "color": "verde", "figurine": "smarald" },
-      { "r": 1, "c": 5, "color": "mov", "figurine": "ametist" },
-      { "r": 2, "c": 1, "color": "mov", "figurine": "ametist" },
-      { "r": 2, "c": 3, "color": "galben", "figurine": "stea" },
-      { "r": 2, "c": 4, "color": "rosu", "figurine": "rubin" },
-      { "r": 2, "c": 6, "color": "verde", "figurine": "smarald" },
-      { "r": 3, "c": 0, "color": "rosu", "figurine": "rubin" },
-      { "r": 3, "c": 7, "color": "galben", "figurine": "stea" },
-      { "r": 4, "c": 0, "color": "verde", "figurine": "smarald" },
-      { "r": 4, "c": 7, "color": "mov", "figurine": "ametist" },
-      { "r": 5, "c": 1, "color": "galben", "figurine": "stea" },
-      { "r": 5, "c": 3, "color": "mov", "figurine": "ametist" },
-      { "r": 5, "c": 4, "color": "verde", "figurine": "smarald" },
-      { "r": 5, "c": 6, "color": "rosu", "figurine": "rubin" },
-      { "r": 6, "c": 2, "color": "rosu", "figurine": "rubin" },
-      { "r": 6, "c": 5, "color": "galben", "figurine": "stea" },
-      { "r": 7, "c": 1, "color": "verde", "figurine": "smarald" },
-      { "r": 7, "c": 6, "color": "mov", "figurine": "ametist" }
+      {
+        "r": 0,
+        "c": 1,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 0,
+        "c": 6,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 1,
+        "c": 2,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 1,
+        "c": 5,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 2,
+        "c": 1,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 2,
+        "c": 3,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 2,
+        "c": 4,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 2,
+        "c": 6,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 3,
+        "c": 0,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 3,
+        "c": 7,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 4,
+        "c": 0,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 4,
+        "c": 7,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 5,
+        "c": 1,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 5,
+        "c": 3,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 5,
+        "c": 4,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 5,
+        "c": 6,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 6,
+        "c": 2,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 6,
+        "c": 5,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 7,
+        "c": 1,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 7,
+        "c": 6,
+        "color": "mov",
+        "figurine": "ametist"
+      }
     ],
     "rata_figurine_tava": 0.9,
     "fara_boostere": true,
     "limita_mutari": null,
     "limita_secunde": 135,
     "obstacole_initiale": [
-      { "r": 0, "c": 0, "tip": "gheata" },
-      { "r": 0, "c": 7, "tip": "gheata" },
-      { "r": 7, "c": 0, "tip": "gheata" },
-      { "r": 7, "c": 7, "tip": "gheata" }
+      {
+        "r": 0,
+        "c": 0,
+        "tip": "gheata"
+      },
+      {
+        "r": 0,
+        "c": 7,
+        "tip": "gheata"
+      },
+      {
+        "r": 7,
+        "c": 0,
+        "tip": "gheata"
+      },
+      {
+        "r": 7,
+        "c": 7,
+        "tip": "gheata"
+      }
     ],
     "blocuri_initiale_random": 4,
     "nume_artefact": "Orbita Cristalelor",
-    "prag_stele": [3700, 5800, 8400]
+    "prag_stele": [
+      3100,
+      4850,
+      6650
+    ]
   },
   {
     "nivel": 36,
@@ -991,44 +2757,177 @@
     "tip_provocare": "colectare_figurine",
     "culoare_tinta": null,
     "cantitate_tinta": 60,
-    "tinte_figurine": { "diamant": 15, "stea": 15, "smarald": 15, "ametist": 15 },
+    "tinte_figurine": {
+      "diamant": 15,
+      "stea": 15,
+      "smarald": 15,
+      "ametist": 15
+    },
     "celule_initiale": [
-      { "r": 0, "c": 1, "color": "albastru", "figurine": "diamant" },
-      { "r": 0, "c": 4, "color": "galben", "figurine": "stea" },
-      { "r": 0, "c": 6, "color": "verde", "figurine": "smarald" },
-      { "r": 1, "c": 2, "color": "mov", "figurine": "ametist" },
-      { "r": 1, "c": 5, "color": "albastru", "figurine": "diamant" },
-      { "r": 2, "c": 0, "color": "galben", "figurine": "stea" },
-      { "r": 2, "c": 7, "color": "mov", "figurine": "ametist" },
-      { "r": 3, "c": 1, "color": "verde", "figurine": "smarald" },
-      { "r": 3, "c": 3, "color": "albastru", "figurine": "diamant" },
-      { "r": 3, "c": 4, "color": "galben", "figurine": "stea" },
-      { "r": 3, "c": 6, "color": "mov", "figurine": "ametist" },
-      { "r": 4, "c": 1, "color": "mov", "figurine": "ametist" },
-      { "r": 4, "c": 3, "color": "verde", "figurine": "smarald" },
-      { "r": 4, "c": 4, "color": "albastru", "figurine": "diamant" },
-      { "r": 4, "c": 6, "color": "galben", "figurine": "stea" },
-      { "r": 5, "c": 0, "color": "albastru", "figurine": "diamant" },
-      { "r": 5, "c": 7, "color": "verde", "figurine": "smarald" },
-      { "r": 6, "c": 2, "color": "galben", "figurine": "stea" },
-      { "r": 6, "c": 5, "color": "verde", "figurine": "smarald" },
-      { "r": 7, "c": 3, "color": "mov", "figurine": "ametist" }
+      {
+        "r": 0,
+        "c": 1,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 0,
+        "c": 4,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 0,
+        "c": 6,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 1,
+        "c": 2,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 1,
+        "c": 5,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 2,
+        "c": 0,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 2,
+        "c": 7,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 3,
+        "c": 1,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 3,
+        "c": 3,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 3,
+        "c": 4,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 3,
+        "c": 6,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 4,
+        "c": 1,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 4,
+        "c": 3,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 4,
+        "c": 4,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 4,
+        "c": 6,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 5,
+        "c": 0,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 5,
+        "c": 7,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 6,
+        "c": 2,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 6,
+        "c": 5,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 7,
+        "c": 3,
+        "color": "mov",
+        "figurine": "ametist"
+      }
     ],
     "rata_figurine_tava": 0.9,
     "fara_boostere": true,
     "limita_mutari": 38,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 2, "c": 2, "tip": "caramel" },
-      { "r": 2, "c": 3, "tip": "gheata" },
-      { "r": 2, "c": 5, "tip": "caramel" },
-      { "r": 5, "c": 2, "tip": "gheata" },
-      { "r": 5, "c": 4, "tip": "caramel" },
-      { "r": 5, "c": 5, "tip": "gheata" }
+      {
+        "r": 2,
+        "c": 2,
+        "tip": "caramel"
+      },
+      {
+        "r": 2,
+        "c": 3,
+        "tip": "gheata"
+      },
+      {
+        "r": 2,
+        "c": 5,
+        "tip": "caramel"
+      },
+      {
+        "r": 5,
+        "c": 2,
+        "tip": "gheata"
+      },
+      {
+        "r": 5,
+        "c": 4,
+        "tip": "caramel"
+      },
+      {
+        "r": 5,
+        "c": 5,
+        "tip": "gheata"
+      }
     ],
     "blocuri_initiale_random": 4,
     "nume_artefact": "Turnul de Jad",
-    "prag_stele": [3900, 6100, 8800]
+    "prag_stele": [
+      3300,
+      5150,
+      7000
+    ]
   },
   {
     "nivel": 37,
@@ -1039,44 +2938,177 @@
     "tip_provocare": "colectare_figurine",
     "culoare_tinta": null,
     "cantitate_tinta": 64,
-    "tinte_figurine": { "diamant": 16, "rubin": 16, "smarald": 16, "ametist": 16 },
+    "tinte_figurine": {
+      "diamant": 16,
+      "rubin": 16,
+      "smarald": 16,
+      "ametist": 16
+    },
     "celule_initiale": [
-      { "r": 0, "c": 2, "color": "albastru", "figurine": "diamant" },
-      { "r": 0, "c": 5, "color": "rosu", "figurine": "rubin" },
-      { "r": 1, "c": 0, "color": "verde", "figurine": "smarald" },
-      { "r": 1, "c": 3, "color": "mov", "figurine": "ametist" },
-      { "r": 1, "c": 4, "color": "albastru", "figurine": "diamant" },
-      { "r": 1, "c": 7, "color": "rosu", "figurine": "rubin" },
-      { "r": 2, "c": 1, "color": "rosu", "figurine": "rubin" },
-      { "r": 2, "c": 6, "color": "verde", "figurine": "smarald" },
-      { "r": 3, "c": 2, "color": "mov", "figurine": "ametist" },
-      { "r": 3, "c": 5, "color": "albastru", "figurine": "diamant" },
-      { "r": 4, "c": 2, "color": "verde", "figurine": "smarald" },
-      { "r": 4, "c": 5, "color": "mov", "figurine": "ametist" },
-      { "r": 5, "c": 1, "color": "albastru", "figurine": "diamant" },
-      { "r": 5, "c": 6, "color": "rosu", "figurine": "rubin" },
-      { "r": 6, "c": 0, "color": "mov", "figurine": "ametist" },
-      { "r": 6, "c": 3, "color": "rosu", "figurine": "rubin" },
-      { "r": 6, "c": 4, "color": "verde", "figurine": "smarald" },
-      { "r": 6, "c": 7, "color": "albastru", "figurine": "diamant" },
-      { "r": 7, "c": 2, "color": "verde", "figurine": "smarald" },
-      { "r": 7, "c": 5, "color": "mov", "figurine": "ametist" }
+      {
+        "r": 0,
+        "c": 2,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 0,
+        "c": 5,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 1,
+        "c": 0,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 1,
+        "c": 3,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 1,
+        "c": 4,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 1,
+        "c": 7,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 2,
+        "c": 1,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 2,
+        "c": 6,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 3,
+        "c": 2,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 3,
+        "c": 5,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 4,
+        "c": 2,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 4,
+        "c": 5,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 5,
+        "c": 1,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 5,
+        "c": 6,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 6,
+        "c": 0,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 6,
+        "c": 3,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 6,
+        "c": 4,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 6,
+        "c": 7,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 7,
+        "c": 2,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 7,
+        "c": 5,
+        "color": "mov",
+        "figurine": "ametist"
+      }
     ],
     "rata_figurine_tava": 0.92,
     "fara_boostere": true,
     "limita_mutari": null,
     "limita_secunde": 140,
     "obstacole_initiale": [
-      { "r": 2, "c": 3, "tip": "gheata" },
-      { "r": 2, "c": 4, "tip": "caramel" },
-      { "r": 3, "c": 1, "tip": "caramel" },
-      { "r": 4, "c": 6, "tip": "caramel" },
-      { "r": 5, "c": 3, "tip": "caramel" },
-      { "r": 5, "c": 4, "tip": "gheata" }
+      {
+        "r": 2,
+        "c": 3,
+        "tip": "gheata"
+      },
+      {
+        "r": 2,
+        "c": 4,
+        "tip": "caramel"
+      },
+      {
+        "r": 3,
+        "c": 1,
+        "tip": "caramel"
+      },
+      {
+        "r": 4,
+        "c": 6,
+        "tip": "caramel"
+      },
+      {
+        "r": 5,
+        "c": 3,
+        "tip": "caramel"
+      },
+      {
+        "r": 5,
+        "c": 4,
+        "tip": "gheata"
+      }
     ],
     "blocuri_initiale_random": 4,
     "nume_artefact": "Vârtejul de Cristal",
-    "prag_stele": [4200, 6600, 9400]
+    "prag_stele": [
+      3500,
+      5450,
+      7400
+    ]
   },
   {
     "nivel": 38,
@@ -1087,42 +3119,168 @@
     "tip_provocare": "colectare_figurine",
     "culoare_tinta": null,
     "cantitate_tinta": 60,
-    "tinte_figurine": { "diamant": 12, "stea": 12, "rubin": 12, "smarald": 12, "ametist": 12 },
+    "tinte_figurine": {
+      "diamant": 12,
+      "stea": 12,
+      "rubin": 12,
+      "smarald": 12,
+      "ametist": 12
+    },
     "celule_initiale": [
-      { "r": 0, "c": 1, "color": "albastru", "figurine": "diamant" },
-      { "r": 0, "c": 3, "color": "galben", "figurine": "stea" },
-      { "r": 0, "c": 6, "color": "rosu", "figurine": "rubin" },
-      { "r": 1, "c": 2, "color": "verde", "figurine": "smarald" },
-      { "r": 1, "c": 5, "color": "mov", "figurine": "ametist" },
-      { "r": 2, "c": 0, "color": "rosu", "figurine": "rubin" },
-      { "r": 2, "c": 4, "color": "albastru", "figurine": "diamant" },
-      { "r": 2, "c": 7, "color": "galben", "figurine": "stea" },
-      { "r": 3, "c": 1, "color": "mov", "figurine": "ametist" },
-      { "r": 3, "c": 6, "color": "verde", "figurine": "smarald" },
-      { "r": 4, "c": 1, "color": "verde", "figurine": "smarald" },
-      { "r": 4, "c": 6, "color": "mov", "figurine": "ametist" },
-      { "r": 5, "c": 0, "color": "galben", "figurine": "stea" },
-      { "r": 5, "c": 3, "color": "rosu", "figurine": "rubin" },
-      { "r": 5, "c": 7, "color": "albastru", "figurine": "diamant" },
-      { "r": 6, "c": 2, "color": "albastru", "figurine": "diamant" },
-      { "r": 6, "c": 5, "color": "galben", "figurine": "stea" },
-      { "r": 7, "c": 1, "color": "mov", "figurine": "ametist" },
-      { "r": 7, "c": 4, "color": "verde", "figurine": "smarald" },
-      { "r": 7, "c": 6, "color": "rosu", "figurine": "rubin" }
+      {
+        "r": 0,
+        "c": 1,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 0,
+        "c": 3,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 0,
+        "c": 6,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 1,
+        "c": 2,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 1,
+        "c": 5,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 2,
+        "c": 0,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 2,
+        "c": 4,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 2,
+        "c": 7,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 3,
+        "c": 1,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 3,
+        "c": 6,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 4,
+        "c": 1,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 4,
+        "c": 6,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 5,
+        "c": 0,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 5,
+        "c": 3,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 5,
+        "c": 7,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 6,
+        "c": 2,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 6,
+        "c": 5,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 7,
+        "c": 1,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 7,
+        "c": 4,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 7,
+        "c": 6,
+        "color": "rosu",
+        "figurine": "rubin"
+      }
     ],
     "rata_figurine_tava": 0.95,
     "fara_boostere": true,
     "limita_mutari": 40,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 3, "c": 3, "tip": "caramel" },
-      { "r": 3, "c": 4, "tip": "caramel" },
-      { "r": 4, "c": 3, "tip": "caramel" },
-      { "r": 4, "c": 4, "tip": "caramel" }
+      {
+        "r": 3,
+        "c": 3,
+        "tip": "caramel"
+      },
+      {
+        "r": 3,
+        "c": 4,
+        "tip": "caramel"
+      },
+      {
+        "r": 4,
+        "c": 3,
+        "tip": "caramel"
+      },
+      {
+        "r": 4,
+        "c": 4,
+        "tip": "caramel"
+      }
     ],
     "blocuri_initiale_random": 4,
     "nume_artefact": "Harpa Cristalelor",
-    "prag_stele": [4400, 6900, 9800]
+    "prag_stele": [
+      3700,
+      5750,
+      7800
+    ]
   },
   {
     "nivel": 39,
@@ -1133,44 +3291,178 @@
     "tip_provocare": "colectare_figurine",
     "culoare_tinta": null,
     "cantitate_tinta": 70,
-    "tinte_figurine": { "diamant": 14, "stea": 14, "rubin": 14, "smarald": 14, "ametist": 14 },
+    "tinte_figurine": {
+      "diamant": 14,
+      "stea": 14,
+      "rubin": 14,
+      "smarald": 14,
+      "ametist": 14
+    },
     "celule_initiale": [
-      { "r": 0, "c": 0, "color": "albastru", "figurine": "diamant" },
-      { "r": 0, "c": 4, "color": "galben", "figurine": "stea" },
-      { "r": 0, "c": 7, "color": "rosu", "figurine": "rubin" },
-      { "r": 1, "c": 1, "color": "verde", "figurine": "smarald" },
-      { "r": 1, "c": 6, "color": "mov", "figurine": "ametist" },
-      { "r": 2, "c": 2, "color": "albastru", "figurine": "diamant" },
-      { "r": 2, "c": 5, "color": "galben", "figurine": "stea" },
-      { "r": 3, "c": 0, "color": "mov", "figurine": "ametist" },
-      { "r": 3, "c": 3, "color": "rosu", "figurine": "rubin" },
-      { "r": 3, "c": 7, "color": "verde", "figurine": "smarald" },
-      { "r": 4, "c": 0, "color": "verde", "figurine": "smarald" },
-      { "r": 4, "c": 4, "color": "albastru", "figurine": "diamant" },
-      { "r": 4, "c": 7, "color": "rosu", "figurine": "rubin" },
-      { "r": 5, "c": 2, "color": "galben", "figurine": "stea" },
-      { "r": 5, "c": 5, "color": "mov", "figurine": "ametist" },
-      { "r": 6, "c": 1, "color": "rosu", "figurine": "rubin" },
-      { "r": 6, "c": 6, "color": "albastru", "figurine": "diamant" },
-      { "r": 7, "c": 0, "color": "mov", "figurine": "ametist" },
-      { "r": 7, "c": 3, "color": "verde", "figurine": "smarald" },
-      { "r": 7, "c": 7, "color": "galben", "figurine": "stea" }
+      {
+        "r": 0,
+        "c": 0,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 0,
+        "c": 4,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 0,
+        "c": 7,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 1,
+        "c": 1,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 1,
+        "c": 6,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 2,
+        "c": 2,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 2,
+        "c": 5,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 3,
+        "c": 0,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 3,
+        "c": 3,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 3,
+        "c": 7,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 4,
+        "c": 0,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 4,
+        "c": 4,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 4,
+        "c": 7,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 5,
+        "c": 2,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 5,
+        "c": 5,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 6,
+        "c": 1,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 6,
+        "c": 6,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 7,
+        "c": 0,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 7,
+        "c": 3,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 7,
+        "c": 7,
+        "color": "galben",
+        "figurine": "stea"
+      }
     ],
     "rata_figurine_tava": 0.95,
     "fara_boostere": true,
     "limita_mutari": null,
     "limita_secunde": 150,
     "obstacole_initiale": [
-      { "r": 1, "c": 3, "tip": "gheata" },
-      { "r": 1, "c": 4, "tip": "gheata" },
-      { "r": 3, "c": 1, "tip": "gheata" },
-      { "r": 4, "c": 6, "tip": "gheata" },
-      { "r": 6, "c": 3, "tip": "gheata" },
-      { "r": 6, "c": 4, "tip": "gheata" }
+      {
+        "r": 1,
+        "c": 3,
+        "tip": "gheata"
+      },
+      {
+        "r": 1,
+        "c": 4,
+        "tip": "gheata"
+      },
+      {
+        "r": 3,
+        "c": 1,
+        "tip": "gheata"
+      },
+      {
+        "r": 4,
+        "c": 6,
+        "tip": "gheata"
+      },
+      {
+        "r": 6,
+        "c": 3,
+        "tip": "gheata"
+      },
+      {
+        "r": 6,
+        "c": 4,
+        "tip": "gheata"
+      }
     ],
     "blocuri_initiale_random": 4,
     "nume_artefact": "Clepsidra de Platină",
-    "prag_stele": [4800, 7400, 10500]
+    "prag_stele": [
+      4000,
+      6100,
+      8200
+    ]
   },
   {
     "nivel": 40,
@@ -1181,41 +3473,167 @@
     "tip_provocare": "colectare_figurine",
     "culoare_tinta": null,
     "cantitate_tinta": 80,
-    "tinte_figurine": { "diamant": 16, "stea": 16, "rubin": 16, "smarald": 16, "ametist": 16 },
+    "tinte_figurine": {
+      "diamant": 16,
+      "stea": 16,
+      "rubin": 16,
+      "smarald": 16,
+      "ametist": 16
+    },
     "celule_initiale": [
-      { "r": 0, "c": 1, "color": "albastru", "figurine": "diamant" },
-      { "r": 0, "c": 3, "color": "galben", "figurine": "stea" },
-      { "r": 0, "c": 6, "color": "rosu", "figurine": "rubin" },
-      { "r": 1, "c": 0, "color": "verde", "figurine": "smarald" },
-      { "r": 1, "c": 4, "color": "mov", "figurine": "ametist" },
-      { "r": 1, "c": 7, "color": "albastru", "figurine": "diamant" },
-      { "r": 2, "c": 2, "color": "galben", "figurine": "stea" },
-      { "r": 2, "c": 5, "color": "rosu", "figurine": "rubin" },
-      { "r": 3, "c": 0, "color": "mov", "figurine": "ametist" },
-      { "r": 3, "c": 2, "color": "verde", "figurine": "smarald" },
-      { "r": 3, "c": 5, "color": "albastru", "figurine": "diamant" },
-      { "r": 3, "c": 7, "color": "galben", "figurine": "stea" },
-      { "r": 4, "c": 0, "color": "rosu", "figurine": "rubin" },
-      { "r": 4, "c": 2, "color": "mov", "figurine": "ametist" },
-      { "r": 4, "c": 5, "color": "verde", "figurine": "smarald" },
-      { "r": 4, "c": 7, "color": "albastru", "figurine": "diamant" },
-      { "r": 5, "c": 2, "color": "rosu", "figurine": "rubin" },
-      { "r": 5, "c": 5, "color": "galben", "figurine": "stea" },
-      { "r": 6, "c": 1, "color": "verde", "figurine": "smarald" },
-      { "r": 6, "c": 6, "color": "mov", "figurine": "ametist" }
+      {
+        "r": 0,
+        "c": 1,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 0,
+        "c": 3,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 0,
+        "c": 6,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 1,
+        "c": 0,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 1,
+        "c": 4,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 1,
+        "c": 7,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 2,
+        "c": 2,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 2,
+        "c": 5,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 3,
+        "c": 0,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 3,
+        "c": 2,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 3,
+        "c": 5,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 3,
+        "c": 7,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 4,
+        "c": 0,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 4,
+        "c": 2,
+        "color": "mov",
+        "figurine": "ametist"
+      },
+      {
+        "r": 4,
+        "c": 5,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 4,
+        "c": 7,
+        "color": "albastru",
+        "figurine": "diamant"
+      },
+      {
+        "r": 5,
+        "c": 2,
+        "color": "rosu",
+        "figurine": "rubin"
+      },
+      {
+        "r": 5,
+        "c": 5,
+        "color": "galben",
+        "figurine": "stea"
+      },
+      {
+        "r": 6,
+        "c": 1,
+        "color": "verde",
+        "figurine": "smarald"
+      },
+      {
+        "r": 6,
+        "c": 6,
+        "color": "mov",
+        "figurine": "ametist"
+      }
     ],
     "rata_figurine_tava": 1.0,
     "fara_boostere": true,
     "limita_mutari": 44,
     "limita_secunde": null,
     "obstacole_initiale": [
-      { "r": 3, "c": 3, "tip": "gheata" },
-      { "r": 3, "c": 4, "tip": "gheata" },
-      { "r": 4, "c": 3, "tip": "gheata" },
-      { "r": 4, "c": 4, "tip": "gheata" }
+      {
+        "r": 3,
+        "c": 3,
+        "tip": "gheata"
+      },
+      {
+        "r": 3,
+        "c": 4,
+        "tip": "gheata"
+      },
+      {
+        "r": 4,
+        "c": 3,
+        "tip": "gheata"
+      },
+      {
+        "r": 4,
+        "c": 4,
+        "tip": "gheata"
+      }
     ],
     "blocuri_initiale_random": 4,
     "nume_artefact": "Coroana Palatului Cristalelor",
-    "prag_stele": [5500, 8500, 12000]
+    "prag_stele": [
+      4400,
+      6600,
+      8800
+    ]
   }
 ]
