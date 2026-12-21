@@ -1,4 +1,5 @@
 import { PlayerProfile } from '../types/game';
+import { loadMatch3Progress } from '../engine/match3Levels';
 import { isCloudConfigured } from './storage';
 
 const FIREBASE_DB_URL = (import.meta.env.VITE_FIREBASE_DB_URL as string | undefined)?.replace(/\/$/, '');
@@ -12,6 +13,8 @@ export interface LeaderboardEntry {
   dailyScore: number;
   dailyStreak: number;
   totalStars: number;
+  match3Score?: number;
+  match3Stars?: number;
   updatedAt: number;
 }
 
@@ -44,6 +47,9 @@ export function formatRomanianDate(dateKey: string): string {
 export function profileToLeaderboardEntry(profile: PlayerProfile): LeaderboardEntry {
   const today = getTodayDateKey();
   const totalStars = Object.values(profile.campaignProgress).reduce((s, p) => s + p.stars, 0);
+  const m3Prog = loadMatch3Progress();
+  const match3Score = Object.values(m3Prog).reduce((s, p) => s + (p.bestScore ?? 0), 0);
+  const match3Stars = Object.values(m3Prog).reduce((s, p) => s + (p.stars ?? 0), 0);
   return {
     recoveryCode: profile.recoveryCode,
     name: profile.name.slice(0, 20),
@@ -53,6 +59,8 @@ export function profileToLeaderboardEntry(profile: PlayerProfile): LeaderboardEn
     dailyScore: profile.dailyBestScores[today] ?? 0,
     dailyStreak: profile.dailyStreak ?? 0,
     totalStars,
+    match3Score,
+    match3Stars,
     updatedAt: Date.now(),
   };
 }

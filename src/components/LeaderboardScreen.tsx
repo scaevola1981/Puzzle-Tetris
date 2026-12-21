@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Calendar, Crown, RefreshCw, Swords, Trophy } from 'lucide-react';
+import { ArrowLeft, Calendar, Crown, RefreshCw, Sparkles, Swords, Trophy } from 'lucide-react';
 import { PlayerProfile } from '../types/game';
 import {
   LeaderboardEntry,
@@ -15,7 +15,7 @@ interface LeaderboardScreenProps {
   onBack: () => void;
 }
 
-type BoardTab = 'classic' | 'wins' | 'daily';
+type BoardTab = 'classic' | 'match3' | 'wins' | 'daily';
 
 export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ profile, onBack }) => {
   const [tab, setTab] = useState<BoardTab>('classic');
@@ -44,6 +44,12 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ profile, o
     const copy = [...entries];
     if (tab === 'classic') {
       copy.sort((a, b) => b.highScoreClassic - a.highScoreClassic);
+    } else if (tab === 'match3') {
+      copy.sort(
+        (a, b) =>
+          (b.match3Score ?? 0) - (a.match3Score ?? 0) ||
+          (b.match3Stars ?? 0) - (a.match3Stars ?? 0)
+      );
     } else if (tab === 'wins') {
       copy.sort((a, b) => b.multiplayerWins - a.multiplayerWins || b.highScoreClassic - a.highScoreClassic);
     } else {
@@ -58,6 +64,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ profile, o
 
   const getValueForTab = (entry: LeaderboardEntry) => {
     if (tab === 'classic') return `${entry.highScoreClassic} pct`;
+    if (tab === 'match3') return `${entry.match3Score ?? 0} pct`;
     if (tab === 'wins') return `${entry.multiplayerWins} victorii`;
     const sc = entry.dailyDate === today ? entry.dailyScore : 0;
     return `${sc} pct`;
@@ -106,13 +113,13 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ profile, o
         </button>
       </header>
 
-      {/* Category Tabs */}
+      {/* Category Tabs (2x2 for crisp readability on iPhone) */}
       <div
         role="tablist"
         aria-label="Categorii clasament"
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
+          gridTemplateColumns: 'repeat(2, 1fr)',
           gap: 6,
           padding: 5,
           borderRadius: 18,
@@ -124,7 +131,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ profile, o
           role="tab"
           aria-selected={tab === 'classic'}
           className={`candy-btn ${tab === 'classic' ? 'candy-btn-gold' : 'candy-btn-ghost'}`}
-          style={{ padding: '9px 6px', fontSize: '0.82rem' }}
+          style={{ padding: '9px 8px', fontSize: '0.84rem' }}
           onClick={() => {
             soundEngine.playClick();
             setTab('classic');
@@ -137,9 +144,30 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ profile, o
         <button
           type="button"
           role="tab"
+          aria-selected={tab === 'match3'}
+          className={`candy-btn ${tab === 'match3' ? 'candy-btn-purple' : 'candy-btn-ghost'}`}
+          style={{
+            padding: '9px 8px',
+            fontSize: '0.84rem',
+            ...(tab === 'match3'
+              ? { background: 'linear-gradient(180deg, #FFB84D 0%, #F97316 100%)', color: '#fff' }
+              : {}),
+          }}
+          onClick={() => {
+            soundEngine.playClick();
+            setTab('match3');
+          }}
+        >
+          <Sparkles size={15} aria-hidden="true" />
+          Candy Swap
+        </button>
+
+        <button
+          type="button"
+          role="tab"
           aria-selected={tab === 'wins'}
           className={`candy-btn ${tab === 'wins' ? 'candy-btn-pink' : 'candy-btn-ghost'}`}
-          style={{ padding: '9px 6px', fontSize: '0.82rem' }}
+          style={{ padding: '9px 8px', fontSize: '0.84rem' }}
           onClick={() => {
             soundEngine.playClick();
             setTab('wins');
@@ -154,7 +182,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ profile, o
           role="tab"
           aria-selected={tab === 'daily'}
           className={`candy-btn ${tab === 'daily' ? 'candy-btn-blue' : 'candy-btn-ghost'}`}
-          style={{ padding: '9px 6px', fontSize: '0.82rem' }}
+          style={{ padding: '9px 8px', fontSize: '0.84rem' }}
           onClick={() => {
             soundEngine.playClick();
             setTab('daily');
@@ -164,6 +192,19 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ profile, o
           Zilnic
         </button>
       </div>
+
+      {tab === 'match3' && (
+        <div
+          style={{
+            textAlign: 'center',
+            fontSize: '0.82rem',
+            color: '#FFE259',
+            fontWeight: 800,
+          }}
+        >
+          🍬 Top 10 Candy Swap — Scor total &amp; Stele (20 Nivele)
+        </div>
+      )}
 
       {tab === 'daily' && (
         <div
@@ -251,7 +292,9 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ profile, o
                       {entry.name} {isMe ? '(Tu)' : ''}
                     </div>
                     <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                      ⭐ {entry.totalStars} stele • 🔥 {entry.dailyStreak} zile
+                      {tab === 'match3'
+                        ? `🍬 ⭐ ${entry.match3Stars ?? 0}/60 stele Candy Swap`
+                        : `⭐ ${entry.totalStars} stele • 🔥 ${entry.dailyStreak} zile`}
                     </div>
                   </div>
                 </div>

@@ -39,6 +39,7 @@ import {
 } from '../engine/match3Logic';
 import { soundEngine } from '../engine/sound';
 import { voiceEngine } from '../engine/voice';
+import { submitLeaderboardEntry } from '../services/leaderboard';
 import { CandyModal } from './CandyModal';
 import { VictoryConfetti } from './VictoryConfetti';
 import { FIGURINE_META, FigurineIcon } from './FigurineIcon';
@@ -618,6 +619,7 @@ export const Match3Screen: React.FC<Match3ScreenProps> = ({
             },
           };
           saveMatch3Progress(updated);
+          submitLeaderboardEntry(profile).catch(() => {});
           return updated;
         });
 

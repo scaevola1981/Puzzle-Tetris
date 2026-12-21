@@ -62,9 +62,10 @@ npm run build    # Verificare TypeScript + build de producție
 
 ## 📋 Istoric Iterații (Changelog)
 
-### Iterația 34 — Campanie Candy Swap cu 20 Nivele Provocatoare, Obstacole Gheață & Caramel (`v1.34.0`)
-- Extins modul **🍬 Candy Swap (Match-3)** într-o campanie dedicată de **20 de nivele cu dificultate ridicată** (`src/engine/match3Levels.ts`, `Match3Screen.tsx`), cu hartă proprie, deblocare progresivă (`1 → 20`) și progres salvat (`0–60 ⭐`).
-- Adăugate obstacole tactice în motorul Match-3 (`match3Logic.ts`): **❄️ Gheață** (blochează mutarea celulei până la spargerea într-o linie 3+) și **🍯 Caramel** (celulă solidă ce se sparge la match-uri adiacente sau prin Bomboane Speciale), combinate cu 2–5 figurine țintă, limite strânse de mutări și nivele contra-cronometru (`6, 11, 14, 17, 19`).
+### Iterația 34 — Campanie Candy Swap cu 20 Nivele Provocatoare, Obstacole Gheață & Caramel, Voce Google Gemini (Aoede) & Clasament Candy Swap (`v1.34.4`)
+- Extins modul **🍬 Candy Swap (Match-3)** într-o campanie dedicată de **20 de nivele cu dificultate ridicată** (`src/engine/match3Levels.ts`, `Match3Screen.tsx`), cu hartă proprie, deblocare progresivă (`1 → 20`), progres salvat (`0–60 ⭐`) și **tab dedicat în Clasamentul Global** (`LeaderboardScreen.tsx`, `leaderboard.ts`) sincronizat live prin Firebase.
+- Adăugate obstacole tactice în motorul Match-3 (`match3Logic.ts`): **❄️ Gheață** (blochează mutarea celulei până la spargerea într-o linie 3+) și **🍯 Caramel** (celulă solidă ce se sparge la match-uri adiacente sau prin Bomboane Speciale), animații fluide de swap (`m3SwapGlide` / `m3SwapBounceBack`), zbor lin al figurinelor (`1.15s`) și 5 nivele contra-cronometru (`6, 11, 14, 17, 19`).
+- Adăugată regula strategică pe Nivelele 21–40 (colectare figurine doar la închiderea liniei cu culoarea/figurina potrivită) și integrate 6 replici principale cu vocea **Google Gemini 3.8 Flash TTS (`Aoede`)**.
 
 ### Iterația 33 — Mod Nou „Candy Swap (Match-3)”, 26 Replici Vocale ElevenLabs, 4 Melodii de Fundal & Echilibrare 3 Stele (`v1.33.3`)
 - Adăugat modul dedicat **🍬 Candy Swap (Match-3)** pe Ecranul Principal (`match3Logic.ts`, `Match3Screen.tsx`): glisare/swap animat lin (inclusiv ricoșeu la mutări invalide), gravitație cu cascade, bomboane speciale (Dungată, Explozivă 3×3, Curcubeu), panou de colectare figurine cu zbor în arc + starburst, fascicule luminoase, popup-uri scor și steluțe animate cu explozie aurie la victorie.
