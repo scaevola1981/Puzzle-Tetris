@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bomboane-bloc-v53';
+const CACHE_NAME = 'bomboane-bloc-v54';
 const STATIC_ASSETS = [
   './manifest.json',
   './ghicitori.json',
